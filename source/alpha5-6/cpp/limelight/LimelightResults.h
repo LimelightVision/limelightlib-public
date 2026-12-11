@@ -5,6 +5,7 @@
 #pragma once
 
 #include <cstdint>
+#include <limits>
 #include <string>
 #include <vector>
 
@@ -170,13 +171,33 @@ class LimelightResults {
   std::string error;
 
   /**
-   * @return Seconds since this frame arrived. If this value keeps growing, the
-   *         camera has stopped sending frames. Possible causes: disconnected,
-   *         stopped, or renamed.
+   * @return Seconds since this frame arrived, or positive infinity if no frame
+   *         has been received yet. If this value keeps growing, the camera has
+   *         stopped sending frames. Possible causes: disconnected, stopped, or
+   *         renamed.
    */
   wpi::units::second_t GetAge() const {
+    if (receiveTimestamp.value() == 0) {
+      return wpi::units::second_t{std::numeric_limits<double>::infinity()};
+    }
     return wpi::units::second_t{wpi::nt::Now() / NT_TICKS_PER_SECOND} -
            receiveTimestamp;
+  }
+
+  /** @return The ID of the primary AprilTag, the tag that tx, ty, and ta
+   *          describe. The camera sorts the fiducial list with the primary tag
+   *          first. -1 if this frame has no fiducials, or if a priority tag
+   *          ID is set and that tag is not in view (the camera then zeroes
+   *          tx, ty, and ta) */
+  int GetPrimaryTagID() const {
+    // The camera clears the primary target when the priority tag is absent.
+    // The fiducial list still holds the other tags, so the cleared target is
+    // the only sign.
+    bool cleared = txNoCrosshair.value() == 0 && tyNoCrosshair.value() == 0 &&
+                   targetAreaPercent == 0;
+    return valid && !fiducialTargets.empty() && !cleared
+               ? fiducialTargets[0].fiducialId
+               : -1;
   }
 
   /** @return Total number of retro, fiducial, detector, classifier, and

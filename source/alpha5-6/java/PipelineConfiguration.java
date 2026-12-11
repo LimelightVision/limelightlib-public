@@ -5,6 +5,7 @@
 package com.limelightvision;
 
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Path;
 
 /**
  * An immutable, validated pipeline configuration override. It holds the contents of a .vpr file.
@@ -24,12 +25,14 @@ import java.nio.charset.StandardCharsets;
  */
 public final class PipelineConfiguration {
   final String contents;
+  private final int byteLength;
   private final LoadStatus status;
 
   // might add builder style api someday bh
 
-  private PipelineConfiguration(String contents, LoadStatus status) {
+  private PipelineConfiguration(String contents, int byteLength, LoadStatus status) {
     this.contents = contents;
+    this.byteLength = byteLength;
     this.status = status;
   }
 
@@ -43,17 +46,17 @@ public final class PipelineConfiguration {
   public static PipelineConfiguration fromString(String contents) {
     if (contents == null || contents.isEmpty()) {
       Limelight.reportWarning("Limelight - pipeline configuration rejected: no contents");
-      return new PipelineConfiguration(null, LoadStatus.NO_CONTENTS);
+      return new PipelineConfiguration(null, 0, LoadStatus.NO_CONTENTS);
     }
-    if (contents.getBytes(StandardCharsets.UTF_8).length
-        > Limelight.MAX_PIPELINE_CONFIGURATION_OVERRIDE_BYTES) {
+    int length = contents.getBytes(StandardCharsets.UTF_8).length;
+    if (length > Limelight.MAX_PIPELINE_CONFIGURATION_OVERRIDE_BYTES) {
       Limelight.reportWarning(
           "Limelight - pipeline configuration rejected: larger than "
               + Limelight.MAX_PIPELINE_CONFIGURATION_OVERRIDE_BYTES
               + " bytes");
-      return new PipelineConfiguration(null, LoadStatus.TOO_LARGE);
+      return new PipelineConfiguration(null, 0, LoadStatus.TOO_LARGE);
     }
-    return new PipelineConfiguration(contents, LoadStatus.OK);
+    return new PipelineConfiguration(contents, length, LoadStatus.OK);
   }
 
   /**
@@ -68,14 +71,19 @@ public final class PipelineConfiguration {
   public static PipelineConfiguration fromDeployFolder(String deployRelativePath) {
     if (deployRelativePath == null || deployRelativePath.isEmpty()) {
       Limelight.reportWarning("Limelight - no pipeline configuration file name given");
-      return new PipelineConfiguration(null, LoadStatus.NO_CONTENTS);
+      return new PipelineConfiguration(null, 0, LoadStatus.NO_CONTENTS);
     }
-    String contents =
-        Limelight.readFileForNT(
-            Limelight.deployPath(deployRelativePath, ".vpr", "pipeline configuration"),
-            "pipeline configuration");
+    Path path = Limelight.deployPath(deployRelativePath, ".vpr", "pipeline configuration");
+    if (Limelight.isFileTooLarge(path, Limelight.MAX_PIPELINE_CONFIGURATION_OVERRIDE_BYTES)) {
+      Limelight.reportWarning(
+          "Limelight - pipeline configuration rejected: larger than "
+              + Limelight.MAX_PIPELINE_CONFIGURATION_OVERRIDE_BYTES
+              + " bytes");
+      return new PipelineConfiguration(null, 0, LoadStatus.TOO_LARGE);
+    }
+    String contents = Limelight.readFileForNT(path, "pipeline configuration");
     if (contents == null) {
-      return new PipelineConfiguration(null, LoadStatus.READ_FAILED);
+      return new PipelineConfiguration(null, 0, LoadStatus.READ_FAILED);
     }
     return fromString(contents);
   }
@@ -99,11 +107,21 @@ public final class PipelineConfiguration {
   }
 
   /**
+   * Returns the pipeline configuration file contents, or an empty string when this instance is not
+   * valid. The simulation reads the file through this accessor.
+   *
+   * @return The file contents that will be published
+   */
+  public String getContents() {
+    return contents == null ? "" : contents;
+  }
+
+  /**
    * Returns the configuration's size in bytes, or 0 when invalid.
    *
    * @return The configuration's size in bytes, or 0 when invalid
    */
   public int sizeBytes() {
-    return contents == null ? 0 : contents.getBytes(StandardCharsets.UTF_8).length;
+    return byteLength;
   }
 }

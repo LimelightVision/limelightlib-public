@@ -1,6 +1,7 @@
 var classlimelight_1_1LimelightResults =
 [
     [ "GetAge", "classlimelight_1_1LimelightResults.html#a5c598d4c14d81395f204dddef28f03b9", null ],
+    [ "GetPrimaryTagID", "classlimelight_1_1LimelightResults.html#a71d3784d7c7ee4f5ab97b835a985f02d", null ],
     [ "GetTargetCount", "classlimelight_1_1LimelightResults.html#a4428857e0a276a1a19a158543de587e9", null ],
     [ "GetRobotPose_MT1", "classlimelight_1_1LimelightResults.html#a1830b1a378640c659d995837cd06890b", null ],
     [ "GetRobotPose_MT2", "classlimelight_1_1LimelightResults.html#ad01ce370a5b57168bd9925b8c4c9601d", null ],

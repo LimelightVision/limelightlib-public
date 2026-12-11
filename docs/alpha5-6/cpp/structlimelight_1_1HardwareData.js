@@ -3,6 +3,7 @@ var structlimelight_1_1HardwareData =
     [ "cpuTemp", "structlimelight_1_1HardwareData.html#a20e9742707bfae192468c7fd6c4298a8", null ],
     [ "cpuUsagePercent", "structlimelight_1_1HardwareData.html#ae78494c7f65acd1500c83f1b0af0ebc5", null ],
     [ "ramUsagePercent", "structlimelight_1_1HardwareData.html#abf209064470762200def58fc47edfcb8", null ],
+    [ "fps", "structlimelight_1_1HardwareData.html#acba2b34b5ec9d4f2fda02b921a36ffd5", null ],
     [ "diskFreeMB", "structlimelight_1_1HardwareData.html#a9d7be60e59e575ec60c71de1aa45e396", null ],
     [ "diskTotalMB", "structlimelight_1_1HardwareData.html#a999f24175f7905b6a41f620df7a30874", null ],
     [ "cameraId", "structlimelight_1_1HardwareData.html#a57aeb73ca4eae41b788bd06b6682edcc", null ],

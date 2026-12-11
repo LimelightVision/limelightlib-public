@@ -408,16 +408,20 @@ class MsgPackReader {
         SkipBytes(1 + static_cast<int64_t>(U32()));
         return;
       case 0xDC:
-        SkipValues(CheckedCount(U16(), 1, "skipped array"));
+        SkipValues(
+            static_cast<size_t>(CheckedCount(U16(), 1, "skipped array")));
         return;
       case 0xDD:
-        SkipValues(CheckedCount(static_cast<int>(U32()), 1, "skipped array"));
+        SkipValues(static_cast<size_t>(
+            CheckedCount(static_cast<int>(U32()), 1, "skipped array")));
         return;
       case 0xDE:
-        SkipValues(2 * CheckedCount(U16(), 2, "skipped map"));
+        SkipValues(2 *
+                   static_cast<size_t>(CheckedCount(U16(), 2, "skipped map")));
         return;
       case 0xDF:
-        SkipValues(2 * CheckedCount(static_cast<int>(U32()), 2, "skipped map"));
+        SkipValues(2 * static_cast<size_t>(CheckedCount(static_cast<int>(U32()),
+                                                        2, "skipped map")));
         return;
       default:
         throw BadToken("value", b);
@@ -432,8 +436,8 @@ class MsgPackReader {
     m_pos += static_cast<size_t>(count);
   }
 
-  void SkipValues(int count) {
-    for (int i = 0; i < count; i++) {
+  void SkipValues(size_t count) {
+    for (size_t i = 0; i < count; i++) {
       SkipValue();
     }
   }

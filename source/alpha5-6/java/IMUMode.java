@@ -30,11 +30,13 @@ public enum IMUMode {
   }
 
   static IMUMode fromNtValue(int value) {
-    for (IMUMode mode : values()) {
-      if (mode.ntValue == value && mode != UNKNOWN) {
-        return mode;
-      }
-    }
-    return UNKNOWN;
+    return switch (value) {
+      case 0 -> EXTERNAL;
+      case 1 -> EXTERNAL_SEED_INTERNAL;
+      case 2 -> INTERNAL;
+      case 3 -> INTERNAL_MT1_ASSIST;
+      case 4 -> INTERNAL_EXTERNAL_ASSIST;
+      default -> UNKNOWN;
+    };
   }
 }

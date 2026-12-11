@@ -1,5 +1,20 @@
 var searchData=
 [
   ['latency_0',['latency',['../classlimelight_1_1PoseEstimate.html#a0cd2f24b8737b13b043bc0eee4e93d61',1,'limelight::PoseEstimate']]],
-  ['latencypenalty_1',['latencyPenalty',['../structlimelight_1_1RewindData.html#ae76daa6563da2cd1b782e4d2b11d8544',1,'limelight::RewindData']]]
+  ['latencypenalty_1',['latencyPenalty',['../structlimelight_1_1RewindData.html#ae76daa6563da2cd1b782e4d2b11d8544',1,'limelight::RewindData']]],
+  ['limelight_5f2_5fplus_2',['LIMELIGHT_2_PLUS',['../classlimelight_1_1sim_1_1Hardware.html#a3731fba4a9105f2263bac63ea2a5c9df',1,'limelight::sim::Hardware']]],
+  ['limelight_5f3_3',['LIMELIGHT_3',['../classlimelight_1_1sim_1_1Hardware.html#a2041b360a977ef565beb0f319251841d',1,'limelight::sim::Hardware']]],
+  ['limelight_5f3a_4',['LIMELIGHT_3A',['../classlimelight_1_1sim_1_1Hardware.html#ada2a1b76409e573c5c84ad34d0d2d5e3',1,'limelight::sim::Hardware']]],
+  ['limelight_5f3g_5',['LIMELIGHT_3G',['../classlimelight_1_1sim_1_1Hardware.html#aea63af3bce85e7e033d439c47744c4ec',1,'limelight::sim::Hardware']]],
+  ['limelight_5f4_6',['LIMELIGHT_4',['../classlimelight_1_1sim_1_1Hardware.html#a1aac2bea645f0def00666caa34a4afc8',1,'limelight::sim::Hardware']]],
+  ['logi_5fc270_5fhd_5f720p_5fmodel_5fc_7',['LOGI_C270_HD_720P_MODEL_C',['../classlimelight_1_1sim_1_1Hardware.html#a98c7ae2ac5d14012b014f1ba65379f7d',1,'limelight::sim::Hardware']]],
+  ['logitech_5f1080p_5fpro_5fstream_8',['LOGITECH_1080P_PRO_STREAM',['../classlimelight_1_1sim_1_1Hardware.html#a4f4ad82e4fc590d6ca204185f5b0560a',1,'limelight::sim::Hardware']]],
+  ['logitech_5fbrio_5f100_9',['LOGITECH_BRIO_100',['../classlimelight_1_1sim_1_1Hardware.html#acdc3cb5f06aa6639c84d545be630e96e',1,'limelight::sim::Hardware']]],
+  ['logitech_5fbrio_5f101_10',['LOGITECH_BRIO_101',['../classlimelight_1_1sim_1_1Hardware.html#aaa13e5b136a47bcadee0dd23dbfac240',1,'limelight::sim::Hardware']]],
+  ['logitech_5fc270_5f720p_5fmodel_5fb_11',['LOGITECH_C270_720P_MODEL_B',['../classlimelight_1_1sim_1_1Hardware.html#a827bbe807844f8be8a6a19a4af695f62',1,'limelight::sim::Hardware']]],
+  ['logitech_5fc270_5f960p_5fmodel_5fa_12',['LOGITECH_C270_960P_MODEL_A',['../classlimelight_1_1sim_1_1Hardware.html#a806c82aa68fbe6a708e15ed81869100c',1,'limelight::sim::Hardware']]],
+  ['logitech_5fc310_13',['LOGITECH_C310',['../classlimelight_1_1sim_1_1Hardware.html#aa8c26b606ce212ebb64fa9307b17e6c7',1,'limelight::sim::Hardware']]],
+  ['logitech_5fc920_14',['LOGITECH_C920',['../classlimelight_1_1sim_1_1Hardware.html#a0a5db2b2d3677e3d8a262cdedec7924e',1,'limelight::sim::Hardware']]],
+  ['logitech_5fc922_5fpro_5fstream_15',['LOGITECH_C922_PRO_STREAM',['../classlimelight_1_1sim_1_1Hardware.html#affa53508045b5e22f7c9d678e49581f5',1,'limelight::sim::Hardware']]],
+  ['logitech_5fc930_16',['LOGITECH_C930',['../classlimelight_1_1sim_1_1Hardware.html#abb242d8c2a09b4794c86ea2374e6b1b2',1,'limelight::sim::Hardware']]]
 ];

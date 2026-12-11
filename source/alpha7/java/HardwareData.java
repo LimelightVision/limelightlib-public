@@ -15,6 +15,12 @@ public class HardwareData {
   /** RAM usage percentage. */
   public double ramUsagePercent;
 
+  /**
+   * Frames the camera processes per second, averaged over 32 frames. 0 before the first average or
+   * when the camera software does not report it.
+   */
+  public double fps;
+
   /** Free disk space in MB. */
   public long diskFreeMB;
 

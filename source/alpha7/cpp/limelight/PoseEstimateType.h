@@ -45,10 +45,6 @@ constexpr bool UsesMT2(PoseEstimateType type) {
   }
 }
 
-constexpr bool CenteredOrigin(PoseEstimateType) {
-  return false;
-}
-
 constexpr std::string_view PoseEstimateTypeName(PoseEstimateType type) {
   switch (type) {
     case PoseEstimateType::MT1_WPIBLUE:

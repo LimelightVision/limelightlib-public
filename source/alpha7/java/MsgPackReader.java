@@ -225,7 +225,10 @@ final class MsgPackReader {
       case 0xCE:
         return u32();
       case 0xCF:
-        return u64();
+        {
+          long unsigned = u64();
+          return unsigned >= 0 ? unsigned : (unsigned >>> 1) * 2.0 + (unsigned & 1L);
+        }
       case 0xD0:
         return (byte) u8();
       case 0xD1:

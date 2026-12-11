@@ -164,9 +164,8 @@ public class PoseEstimateConfig {
   }
 
   /**
-   * Rejects estimates outside the field. The bounds depend on the coordinate origin of the
-   * estimate. Corner origins (wpiblue, wpired) span [0, length] x [0, width]. Centered origins span
-   * +/-length/2 x +/-width/2.
+   * Rejects estimates outside the field. Corner origins (wpiblue, wpired) span [0, length] x [0,
+   * width].
    *
    * <p>A zero length or width disables this check.
    *
@@ -201,9 +200,14 @@ public class PoseEstimateConfig {
   private int evaluate(PoseEstimate estimate) {
     int flags = 0;
     double maxFieldedAmbiguity = 0;
+    boolean nonFiniteAmbiguity = false;
     for (FiducialTarget fiducial : estimate.rawFiducials) {
       if (fiducial.fielded) {
-        maxFieldedAmbiguity = Math.max(maxFieldedAmbiguity, fiducial.ambiguity);
+        if (!Double.isFinite(fiducial.ambiguity)) {
+          nonFiniteAmbiguity = true;
+        } else {
+          maxFieldedAmbiguity = Math.max(maxFieldedAmbiguity, fiducial.ambiguity);
+        }
       }
     }
     int contributingTags = estimate.fieldedTagCount;
@@ -213,7 +217,7 @@ public class PoseEstimateConfig {
     }
     if (maxSingleTagAmbiguity < 1.0
         && contributingTags == 1
-        && maxFieldedAmbiguity > maxSingleTagAmbiguity) {
+        && (nonFiniteAmbiguity || maxFieldedAmbiguity > maxSingleTagAmbiguity)) {
       flags |= REJECT_AMBIGUITY;
     }
     if (maxSingleTagDistance > 0
@@ -224,24 +228,19 @@ public class PoseEstimateConfig {
     if (maxAvgTagDistance > 0 && estimate.avgTagDistanceMeters > maxAvgTagDistance) {
       flags |= REJECT_TAG_DISTANCE;
     }
-    if (minAvgTagArea > 0 && estimate.avgTagAreaPercent < minAvgTagArea) {
+    if (minAvgTagArea > 0
+        && (!Double.isFinite(estimate.avgTagAreaPercent)
+            || estimate.avgTagAreaPercent < minAvgTagArea)) {
       flags |= REJECT_TAG_AREA;
     }
     if (fieldLengthMeters > 0 && fieldWidthMeters > 0) {
       double x = estimate.pose.getX();
       double y = estimate.pose.getY();
-      boolean outOfBounds;
-      if (Limelight.centeredOrigin(estimate.type)) {
-        outOfBounds =
-            Math.abs(x) > fieldLengthMeters / 2 + fieldBoundsMarginMeters
-                || Math.abs(y) > fieldWidthMeters / 2 + fieldBoundsMarginMeters;
-      } else {
-        outOfBounds =
-            x < -fieldBoundsMarginMeters
-                || x > fieldLengthMeters + fieldBoundsMarginMeters
-                || y < -fieldBoundsMarginMeters
-                || y > fieldWidthMeters + fieldBoundsMarginMeters;
-      }
+      boolean outOfBounds =
+          x < -fieldBoundsMarginMeters
+              || x > fieldLengthMeters + fieldBoundsMarginMeters
+              || y < -fieldBoundsMarginMeters
+              || y > fieldWidthMeters + fieldBoundsMarginMeters;
       if (outOfBounds) {
         flags |= REJECT_FIELD_BOUNDS;
       }
@@ -343,9 +342,9 @@ public class PoseEstimateConfig {
   private double maxScalingDistance = Double.MAX_VALUE;
   private double tagCountExponent = 0.5;
   private double minXYStdDev = MIN_XY_STD_DEV;
-  private double maxXYStdDev = Double.MAX_VALUE;
+  private double maxXYStdDev = UNTRUSTED;
   private double minThetaStdDev = MIN_THETA_STD_DEV;
-  private double maxThetaStdDev = Double.MAX_VALUE;
+  private double maxThetaStdDev = UNTRUSTED;
 
   /**
    * Sets the base XY standard deviation in meters. When distance scaling is active, this value is
@@ -437,7 +436,10 @@ public class PoseEstimateConfig {
       scale /= Math.pow(estimate.fieldedTagCount, tagCountExponent);
     }
     double xy = clamp(xyStdDev * scale, minXYStdDev, maxXYStdDev);
-    double theta = clamp(thetaStdDev * scale, minThetaStdDev, maxThetaStdDev);
+    double theta =
+        thetaStdDev >= UNTRUSTED
+            ? UNTRUSTED
+            : clamp(thetaStdDev * scale, minThetaStdDev, maxThetaStdDev);
     return VecBuilder.fill(xy, xy, theta);
   }
 

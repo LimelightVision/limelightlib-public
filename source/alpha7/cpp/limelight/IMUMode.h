@@ -31,6 +31,8 @@ enum class IMUMode {
   UNKNOWN = -1
 };
 
+namespace detail {
+
 inline IMUMode IMUModeFromNT(int value) {
   switch (value) {
     case 0:
@@ -47,5 +49,7 @@ inline IMUMode IMUModeFromNT(int value) {
       return IMUMode::UNKNOWN;
   }
 }
+
+}  // namespace detail
 
 }  // namespace limelight

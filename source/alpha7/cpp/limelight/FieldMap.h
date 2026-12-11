@@ -5,12 +5,11 @@
 #pragma once
 
 #include <cstddef>
-#include <optional>
 #include <string>
 #include <string_view>
 
 #include "limelight/LoadStatus.h"
-#include "limelight/detail/Loaders.h"
+
 namespace limelight {
 
 /**
@@ -20,6 +19,7 @@ namespace limelight {
  * SetSharedMap(const FieldMap&):
  * @code
  * // RobotInit
+ * using limelight::FieldMap;
  * using limelight::Limelight;
  * auto fieldMap = FieldMap::FromDeployFolder("field");
  * Limelight::SetSharedMap(fieldMap);
@@ -37,23 +37,7 @@ class FieldMap {
    * @return The wrapped field map. Not valid when the contents are empty or
    *         too large
    */
-  static FieldMap FromString(std::string_view contents) {
-    if (contents.empty()) {
-      detail::WarnLoader("field map rejected: no contents");
-      return FieldMap{};
-    }
-    if (contents.size() > detail::kMaxSharedMapBytes) {
-      detail::WarnLoader("field map rejected: larger than " +
-                         std::to_string(detail::kMaxSharedMapBytes) + " bytes");
-      FieldMap bad;
-      bad.m_status = LoadStatus::TOO_LARGE;
-      return bad;
-    }
-    FieldMap map;
-    map.m_contents = std::string{contents};
-    map.m_status = LoadStatus::OK;
-    return map;
-  }
+  static FieldMap FromString(std::string_view contents);
 
   /**
    * Reads an .fmap field map file from the deploy directory of the robot
@@ -65,26 +49,18 @@ class FieldMap {
    *        added when missing
    * @return The loaded field map. Check IsValid()
    */
-  static FieldMap FromDeployFolder(std::string_view deployRelativePath) {
-    if (deployRelativePath.empty()) {
-      detail::WarnLoader("no field map file name given");
-      return FieldMap{};
-    }
-    std::optional<std::string> contents =
-        detail::ReadDeployFileForNT(deployRelativePath, ".fmap", "field map");
-    if (!contents) {
-      FieldMap bad;
-      bad.m_status = LoadStatus::READ_FAILED;
-      return bad;
-    }
-    return FromString(*contents);
-  }
+  static FieldMap FromDeployFolder(std::string_view deployRelativePath);
 
   /** @return True if this holds a usable field map */
   bool IsValid() const { return m_status == LoadStatus::OK; }
 
   /** @return Why this field map is or is not usable */
   LoadStatus GetLoadStatus() const { return m_status; }
+
+  /** @return The field map file contents, or an empty string when this
+   *         instance is not valid. The simulation reads the file through
+   *         this accessor. */
+  std::string_view GetContents() const { return m_contents; }
 
   /** @return The field map's size in bytes, or 0 when invalid */
   size_t SizeBytes() const { return m_contents.size(); }
@@ -96,3 +72,5 @@ class FieldMap {
 };
 
 }  // namespace limelight
+
+#include "limelight/detail/FieldMapImpl.h"

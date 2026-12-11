@@ -1,7 +1,7 @@
 var structlimelight_1_1FiducialTarget =
 [
-    [ "GetDistanceToCamera", "structlimelight_1_1FiducialTarget.html#a5054adffb01c38af6d8c3848e7f1c89c", null ],
-    [ "GetDistanceToRobot", "structlimelight_1_1FiducialTarget.html#a6a31a8a5154ae2da21e0461e0f01415b", null ],
+    [ "GetDistanceToCamera", "structlimelight_1_1FiducialTarget.html#a6743137072e37041fbd1dba5acc11f8c", null ],
+    [ "GetDistanceToRobot", "structlimelight_1_1FiducialTarget.html#ac89bcbcc0e4aa415161523a205d5cbf8", null ],
     [ "GetCameraPose_TargetSpace", "structlimelight_1_1FiducialTarget.html#abb4e0214056c390773e5fb06dd91393d", null ],
     [ "GetTargetPose_CameraSpace", "structlimelight_1_1FiducialTarget.html#a4e855065c2de480217384d4e82b2a5c6", null ],
     [ "GetTargetPose_RobotSpace", "structlimelight_1_1FiducialTarget.html#a537a4a50ba3aa57a2edd7a9c0e3a7104", null ],
@@ -18,5 +18,8 @@ var structlimelight_1_1FiducialTarget =
     [ "targetPoseRobotSpace", "structlimelight_1_1FiducialTarget.html#a3f48b46e3ec4a2a82f6bcdfbd3b5665d", null ],
     [ "robotPoseTargetSpace", "structlimelight_1_1FiducialTarget.html#ab930c4a792db513c3e03d0bd0ab5a8b2", null ],
     [ "robotPoseFieldSpace", "structlimelight_1_1FiducialTarget.html#ade853cc07706b2f075c9a167b0a46184", null ],
-    [ "robotPoseFieldSpaceMT2", "structlimelight_1_1FiducialTarget.html#ad176c3fb6034330319b077375f03c392", null ]
+    [ "robotPoseFieldSpaceMT2", "structlimelight_1_1FiducialTarget.html#ad176c3fb6034330319b077375f03c392", null ],
+    [ "cornerNoisePixels", "structlimelight_1_1FiducialTarget.html#a63e3df6c230cb3dadf9a3e5381c5fa64", null ],
+    [ "cornerNoiseFrameCount", "structlimelight_1_1FiducialTarget.html#a6a12d8ea4863834b7e498a76445c137b", null ],
+    [ "tiltSigma", "structlimelight_1_1FiducialTarget.html#a157a3a81b923618d6399671db61930f2", null ]
 ];

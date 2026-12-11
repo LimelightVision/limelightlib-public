@@ -144,6 +144,12 @@ inline std::vector<FiducialTarget> DecodeFiducialTargets(MsgPackReader& r) {
         t.ambiguity = r.ReadDouble();
       } else if (key == "fielded") {
         t.fielded = r.ReadLong() != 0;
+      } else if (key == "cnoise") {
+        t.cornerNoisePixels = r.ReadDouble();
+      } else if (key == "cnoise_n") {
+        t.cornerNoiseFrameCount = static_cast<int>(r.ReadLong());
+      } else if (key == "tiltsig") {
+        t.tiltSigma = wpi::units::degree_t{r.ReadDouble()};
       } else if (key == "t6c_ts") {
         t.cameraPoseTargetSpace = r.ReadPoseArray();
       } else if (key == "t6t_cs") {
@@ -333,7 +339,10 @@ inline void DecodeIMU(MsgPackReader& r, IMUData& imu) {
   for (int i = 0; i < n; i++) {
     std::string_view key = r.ReadString();
     if (key == "quat") {
-      imu.quaternion = r.ReadDoubleArray();
+      std::vector<double> q = r.ReadDoubleArray();
+      if (q.size() >= 4) {
+        imu.quaternion = std::move(q);
+      }
     } else if (key == "yaw_offset") {
       imu.yawOffset = wpi::units::degree_t{r.ReadDouble()};
     } else if (key == "data") {
@@ -368,6 +377,8 @@ inline void DecodeHardware(MsgPackReader& r, HardwareData& hw) {
       hw.cpuUsagePercent = r.ReadDouble();
     } else if (key == "ram") {
       hw.ramUsagePercent = r.ReadDouble();
+    } else if (key == "fps") {
+      hw.fps = r.ReadDouble();
     } else if (key == "dfree") {
       hw.diskFreeMB = r.ReadLong();
     } else if (key == "dtot") {

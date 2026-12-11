@@ -1,5 +1,6 @@
 var namespacelimelight =
 [
+    [ "sim", "namespacelimelight_1_1sim.html", "namespacelimelight_1_1sim" ],
     [ "BarcodeTarget", "structlimelight_1_1BarcodeTarget.html", "structlimelight_1_1BarcodeTarget" ],
     [ "CameraIntrinsics", "structlimelight_1_1CameraIntrinsics.html", "structlimelight_1_1CameraIntrinsics" ],
     [ "ClassifierTarget", "structlimelight_1_1ClassifierTarget.html", "structlimelight_1_1ClassifierTarget" ],
@@ -75,7 +76,6 @@ var namespacelimelight =
     ] ],
     [ "ToPose3D", "namespacelimelight.html#ae69585b5f162394782d885ed49817c00", null ],
     [ "ToPose2D", "namespacelimelight.html#ae805ecf0e2837bf6db2145f2299a2712", null ],
-    [ "IMUModeFromNT", "namespacelimelight.html#adfd39c7cbe6000b5ac3692fa89e3b51d", null ],
     [ "kPoseArrayLength", "namespacelimelight.html#a41cd7705b03ad01f93dc4e9ff211c25a", null ],
     [ "kPoseEstimateTypeCount", "namespacelimelight.html#ab7280d82732fb53986a9a15be464614a", null ],
     [ "NT_TICKS_PER_SECOND", "namespacelimelight.html#a23cf560a925ac7c5db221961deb8eab0", null ]

@@ -4,18 +4,15 @@
 
 #pragma once
 
-#include <algorithm>
 #include <array>
-#include <cmath>
-#include <cstddef>
 #include <limits>
 #include <string>
 #include <string_view>
 
-#include "limelight/detail/Math.h"
 #include "wpi/units/angle.hpp"
 #include "wpi/units/length.hpp"
 #include "wpi/util/array.hpp"
+
 namespace limelight {
 
 class Limelight;
@@ -98,19 +95,13 @@ class PoseEstimateConfig {
    * FiducialTarget::fielded flags. At least one fielded tag is always required.
    * Use WithMinTagCount(2) to ignore single-tag MT1 estimates.
    */
-  PoseEstimateConfig& WithMinTagCount(int minTagCount) {
-    m_minTagCount = std::max(1, minTagCount);
-    return *this;
-  }
+  PoseEstimateConfig& WithMinTagCount(int minTagCount);
 
   /**
    * Rejects single-tag estimates when the ambiguity of the fielded tag is above
    * this value (0-1). A value of 1 disables this check.
    */
-  PoseEstimateConfig& WithMaxSingleTagAmbiguity(double maxSingleTagAmbiguity) {
-    m_maxSingleTagAmbiguity = detail::ClampArg(maxSingleTagAmbiguity, 0, 1, 1);
-    return *this;
-  }
+  PoseEstimateConfig& WithMaxSingleTagAmbiguity(double maxSingleTagAmbiguity);
 
   /**
    * Rejects single-tag estimates when the tag is farther than this distance in
@@ -121,32 +112,20 @@ class PoseEstimateConfig {
    * check.
    */
   PoseEstimateConfig& WithMaxSingleTagDistance(
-      wpi::units::meter_t maxSingleTagDistance) {
-    m_maxSingleTagDistance = detail::ClampArg(
-        maxSingleTagDistance.value(), 0, std::numeric_limits<double>::max());
-    return *this;
-  }
+      wpi::units::meter_t maxSingleTagDistance);
 
   /** Rejects estimates when the average tag distance is above this value in
    *  meters. A value of 0 disables this check. */
   PoseEstimateConfig& WithMaxAvgTagDistance(
-      wpi::units::meter_t maxAvgTagDistance) {
-    m_maxAvgTagDistance = detail::ClampArg(maxAvgTagDistance.value(), 0,
-                                           std::numeric_limits<double>::max());
-    return *this;
-  }
+      wpi::units::meter_t maxAvgTagDistance);
 
   /** Rejects estimates when the average tag area (percentage of image) is
    *  below this value. A value of 0 disables this check. */
-  PoseEstimateConfig& WithMinAvgTagArea(double minAvgTagArea) {
-    m_minAvgTagArea = detail::ClampArg(minAvgTagArea, 0, 100);
-    return *this;
-  }
+  PoseEstimateConfig& WithMinAvgTagArea(double minAvgTagArea);
 
   /**
-   * Rejects estimates outside the field. The bounds depend on the coordinate
-   * origin of the estimate. Corner origins (wpiblue, wpired) span [0, length] x
-   * [0, width]. Centered origins span +/-length/2 x +/-width/2.
+   * Rejects estimates outside the field. WPILib field origins (wpiblue, wpired)
+   * span [0, length] x [0, width].
    *
    * A zero length or width disables this check.
    *
@@ -154,13 +133,7 @@ class PoseEstimateConfig {
    * @param fieldWidth Field width (y extent) in meters
    */
   PoseEstimateConfig& WithFieldBounds(wpi::units::meter_t fieldLength,
-                                      wpi::units::meter_t fieldWidth) {
-    m_fieldLengthMeters = detail::ClampArg(fieldLength.value(), 0,
-                                           std::numeric_limits<double>::max());
-    m_fieldWidthMeters = detail::ClampArg(fieldWidth.value(), 0,
-                                          std::numeric_limits<double>::max());
-    return *this;
-  }
+                                      wpi::units::meter_t fieldWidth);
 
   /**
    * Sets the margin for the field bounds check. The default is 0.5. A positive
@@ -171,14 +144,7 @@ class PoseEstimateConfig {
    * @param margin Margin in meters. Negative values are an inset. NaN
    *        becomes 0. Infinite values clamp to the largest finite margin
    */
-  PoseEstimateConfig& WithFieldBoundsMargin(wpi::units::meter_t margin) {
-    m_fieldBoundsMarginMeters =
-        std::isnan(margin.value())
-            ? 0
-            : std::clamp(margin.value(), -std::numeric_limits<double>::max(),
-                         std::numeric_limits<double>::max());
-    return *this;
-  }
+  PoseEstimateConfig& WithFieldBoundsMargin(wpi::units::meter_t margin);
 
   /**
    * The MegaTag1 defaults. The library uses these when you do not provide an
@@ -189,13 +155,7 @@ class PoseEstimateConfig {
    * initial values. Tune them on your robot. Start from this configuration and
    * chain changes: PoseEstimateConfig::DefaultMT1().WithFieldBounds(...).
    */
-  static PoseEstimateConfig DefaultMT1() {
-    PoseEstimateConfig config;
-    config.WithMaxSingleTagAmbiguity(0.7)
-        .WithMaxSingleTagDistance(wpi::units::meter_t{3.0})
-        .WithStdDevXY(wpi::units::meter_t{0.5});
-    return config;
-  }
+  static PoseEstimateConfig DefaultMT1();
 
   /**
    * The MegaTag2 defaults. The library uses these when you do not provide an
@@ -205,20 +165,13 @@ class PoseEstimateConfig {
    * of 0.0001 m. These are untuned initial values. Tune them on your robot.
    * Start from this configuration and chain changes.
    */
-  static PoseEstimateConfig DefaultMT2() {
-    PoseEstimateConfig config;
-    config.WithStdDevXY(wpi::units::meter_t{0.3});
-    return config;
-  }
+  static PoseEstimateConfig DefaultMT2();
 
   /**
    * Accepts every estimate that decoded with a pose and a timestamp. Uses a
    * fixed 0.5 m XY standard deviation. Heading is untrusted.
    */
-  static PoseEstimateConfig NoFiltering() {
-    return NoFiltering(wpi::units::meter_t{0.5},
-                       wpi::units::radian_t{UNTRUSTED});
-  }
+  static PoseEstimateConfig NoFiltering();
 
   /**
    * Accepts every estimate that decoded with a pose and a timestamp. Uses the
@@ -229,95 +182,46 @@ class PoseEstimateConfig {
    *        UNTRUSTED to exclude vision heading from fusion
    */
   static PoseEstimateConfig NoFiltering(wpi::units::meter_t xyStdDev,
-                                        wpi::units::radian_t thetaStdDev) {
-    PoseEstimateConfig config;
-    config.WithStdDevXY(xyStdDev)
-        .WithStdDevTheta(thetaStdDev)
-        .WithStdDevDistanceScaling(0)
-        .WithStdDevTagCountDivision(0);
-    return config;
-  }
+                                        wpi::units::radian_t thetaStdDev);
 
   /** Sets the base XY standard deviation in meters. When distance scaling is
    *  active, this value is per meter of average tag distance. */
-  PoseEstimateConfig& WithStdDevXY(wpi::units::meter_t base) {
-    m_xyStdDev =
-        detail::ClampArg(base.value(), kMinXYStdDev, UNTRUSTED, UNTRUSTED);
-    return *this;
-  }
+  PoseEstimateConfig& WithStdDevXY(wpi::units::meter_t base);
 
   /** Sets the base XY standard deviation. Clamps the computed value to
    *  [min, max] meters. */
   PoseEstimateConfig& WithStdDevXY(wpi::units::meter_t base,
                                    wpi::units::meter_t min,
-                                   wpi::units::meter_t max) {
-    WithStdDevXY(base);
-    double lo =
-        detail::ClampArg(min.value(), kMinXYStdDev, UNTRUSTED, kMinXYStdDev);
-    double hi =
-        detail::ClampArg(max.value(), kMinXYStdDev, UNTRUSTED, UNTRUSTED);
-    m_minXYStdDev = std::min(lo, hi);
-    m_maxXYStdDev = std::max(lo, hi);
-    return *this;
-  }
+                                   wpi::units::meter_t max);
 
   /** Sets the base heading standard deviation in radians. The default excludes
    *  vision heading from fusion. Lower this value only to fuse vision heading.
    *  The minimum is MIN_THETA_STD_DEV radians. */
-  PoseEstimateConfig& WithStdDevTheta(wpi::units::radian_t base) {
-    m_thetaStdDev =
-        detail::ClampArg(base.value(), MIN_THETA_STD_DEV, UNTRUSTED, UNTRUSTED);
-    return *this;
-  }
+  PoseEstimateConfig& WithStdDevTheta(wpi::units::radian_t base);
 
   /** Sets the base heading standard deviation. Clamps the computed value to
    *  [min, max] radians. The minimum is MIN_THETA_STD_DEV radians. */
   PoseEstimateConfig& WithStdDevTheta(wpi::units::radian_t base,
                                       wpi::units::radian_t min,
-                                      wpi::units::radian_t max) {
-    WithStdDevTheta(base);
-    double lo = detail::ClampArg(min.value(), MIN_THETA_STD_DEV, UNTRUSTED,
-                                 MIN_THETA_STD_DEV);
-    double hi =
-        detail::ClampArg(max.value(), MIN_THETA_STD_DEV, UNTRUSTED, UNTRUSTED);
-    m_minThetaStdDev = std::min(lo, hi);
-    m_maxThetaStdDev = std::max(lo, hi);
-    return *this;
-  }
+                                      wpi::units::radian_t max);
 
   /**
    * Scales the standard deviations by avgTagDistance^exponent. 1 = linear
    * (default). 2 = quadratic. 0 = no distance scaling.
    */
-  PoseEstimateConfig& WithStdDevDistanceScaling(double exponent) {
-    m_distanceExponent = detail::ClampArg(exponent, 0, 10, 1);
-    return *this;
-  }
+  PoseEstimateConfig& WithStdDevDistanceScaling(double exponent);
 
   /** Same as WithStdDevDistanceScaling(double). Clamps the tag distance to
    *  [min, max] meters before the exponent applies. Tags closer than min scale
    *  as if at min. Tags farther than max scale as if at max. */
   PoseEstimateConfig& WithStdDevDistanceScaling(double exponent,
                                                 wpi::units::meter_t min,
-                                                wpi::units::meter_t max) {
-    WithStdDevDistanceScaling(exponent);
-    double lo =
-        detail::ClampArg(min.value(), 0, std::numeric_limits<double>::max(), 0);
-    double hi =
-        detail::ClampArg(max.value(), 0, std::numeric_limits<double>::max(),
-                         std::numeric_limits<double>::max());
-    m_minScalingDistance = std::min(lo, hi);
-    m_maxScalingDistance = std::max(lo, hi);
-    return *this;
-  }
+                                                wpi::units::meter_t max);
 
   /** Divides the standard deviations by fieldedTagCount^exponent. The default
    *  0.5 divides by the square root of the fielded tag count. 0 disables this.
    */
-  PoseEstimateConfig& WithStdDevTagCountDivision(double exponent) {
-    m_tagCountExponent = detail::ClampArg(exponent, 0, 10, 0.5);
-    return *this;
-  }
+  PoseEstimateConfig& WithStdDevTagCountDivision(double exponent);
 
   /**
    * @return The rejection flags as readable text, for example
@@ -332,9 +236,7 @@ class PoseEstimateConfig {
   int Evaluate(const PoseEstimate& estimate) const;
   wpi::util::array<double, 3> Compute(const PoseEstimate& estimate) const;
 
-  static constexpr double Clamp(double value, double min, double max) {
-    return std::max(min, std::min(max, value));
-  }
+  static double Clamp(double value, double min, double max);
 
   static constexpr double kMinXYStdDev = 0.0001;
 
@@ -356,9 +258,9 @@ class PoseEstimateConfig {
   double m_maxScalingDistance = std::numeric_limits<double>::max();
   double m_tagCountExponent = 0.5;
   double m_minXYStdDev = kMinXYStdDev;
-  double m_maxXYStdDev = std::numeric_limits<double>::max();
+  double m_maxXYStdDev = UNTRUSTED;
   double m_minThetaStdDev = MIN_THETA_STD_DEV;
-  double m_maxThetaStdDev = std::numeric_limits<double>::max();
+  double m_maxThetaStdDev = UNTRUSTED;
 };
 
 namespace detail {
@@ -383,20 +285,6 @@ inline constexpr std::array<std::string_view, 11> kRejectionNames = {
 
 }  // namespace detail
 
-inline std::string PoseEstimateConfig::DescribeRejection(int flags) {
-  if (flags == 0) {
-    return "";
-  }
-  std::string out;
-  for (size_t i = 0; i < detail::kRejectionFlags.size(); i++) {
-    if ((flags & detail::kRejectionFlags[i]) != 0) {
-      if (!out.empty()) {
-        out.push_back('|');
-      }
-      out.append(detail::kRejectionNames[i]);
-    }
-  }
-  return out;
-}
-
 }  // namespace limelight
+
+#include "limelight/detail/PoseEstimateConfigImpl.h"

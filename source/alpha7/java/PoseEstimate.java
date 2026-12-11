@@ -61,8 +61,8 @@ public class PoseEstimate {
 
   /**
    * The frame index of the source camera. Estimates from the same camera with the same index came
-   * from one frame. Do not fuse more than one pose type from one frame. The index can reset when
-   * the camera restarts.
+   * from one frame. Do not fuse more than one pose type from one frame unless they trust different
+   * axes. The index can reset when the camera restarts.
    */
   public long frameIndex = -1;
 

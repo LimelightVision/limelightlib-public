@@ -25,7 +25,7 @@
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">LimelightLib 2<span id="projectnumber">&#160;2.0.0-beta9-alpha5-6</span>
+   <div id="projectname">LimelightLib 2<span id="projectnumber">&#160;2027.1.0-alpha5-6</span>
    </div>
    <div id="projectbrief">Limelight interface for WPILib C++ projects</div>
   </td>
@@ -91,6 +91,7 @@ $(document).ready(function(){initNavTree('namespacelimelight.html',''); initResi
 
 <div class="header">
   <div class="summary">
+<a href="#namespaces">Namespaces</a> &#124;
 <a href="#nested-classes">Classes</a> &#124;
 <a href="#enum-members">Enumerations</a> &#124;
 <a href="#func-members">Functions</a> &#124;
@@ -99,6 +100,11 @@ $(document).ready(function(){initNavTree('namespacelimelight.html',''); initResi
 </div><!--header-->
 <div class="contents">
 <table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="namespaces" name="namespaces"></a>
+Namespaces</h2></td></tr>
+<tr class="memitem:namespacelimelight_1_1sim" id="r_namespacelimelight_1_1sim"><td class="memItemLeft" align="right" valign="top">namespace &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacelimelight_1_1sim.html">sim</a></td></tr>
+<tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="nested-classes" name="nested-classes"></a>
 Classes</h2></td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structlimelight_1_1BarcodeTarget.html">BarcodeTarget</a></td></tr>
@@ -196,7 +202,7 @@ Enumerations</h2></td></tr>
 , <a class="el" href="namespacelimelight.html#a2569f2d25f404656f5db5f90ce788d9ea82fbe87835b941addda10c26ff6e98d6">READ_FAILED</a>
 , <a class="el" href="namespacelimelight.html#a2569f2d25f404656f5db5f90ce788d9ea5a28a0d6dc6d88bf608c575966a85809">TOO_LARGE</a>
  }</td></tr>
-<tr class="memdesc:a2569f2d25f404656f5db5f90ce788d9e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Result of loading a Limelight::PipelineConfiguration or Limelight::FieldMap.  <a href="namespacelimelight.html#a2569f2d25f404656f5db5f90ce788d9e">More...</a><br /></td></tr>
+<tr class="memdesc:a2569f2d25f404656f5db5f90ce788d9e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Result of loading a <a class="el" href="classlimelight_1_1PipelineConfiguration.html" title="An immutable, validated pipeline configuration override.">limelight::PipelineConfiguration</a> or <a class="el" href="classlimelight_1_1FieldMap.html" title="An immutable, validated shared field map.">limelight::FieldMap</a>.  <a href="namespacelimelight.html#a2569f2d25f404656f5db5f90ce788d9e">More...</a><br /></td></tr>
 <tr class="separator:a2569f2d25f404656f5db5f90ce788d9e"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a81bd7999a2e707e38898a925114053ea" id="r_a81bd7999a2e707e38898a925114053ea"><td class="memItemLeft" align="right" valign="top">enum class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacelimelight.html#a81bd7999a2e707e38898a925114053ea">PipelineConfigurationOverrideState</a> { <br />
 &#160;&#160;<a class="el" href="namespacelimelight.html#a81bd7999a2e707e38898a925114053eaa88559a0cfd8250c9d65970cc145c92d4">OFF</a>
@@ -240,8 +246,6 @@ Functions</h2></td></tr>
 <tr class="memitem:ae805ecf0e2837bf6db2145f2299a2712" id="r_ae805ecf0e2837bf6db2145f2299a2712"><td class="memItemLeft" align="right" valign="top">wpi::math::Pose2d&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacelimelight.html#ae805ecf0e2837bf6db2145f2299a2712">ToPose2D</a> (std::span&lt; const double &gt; inData)</td></tr>
 <tr class="memdesc:ae805ecf0e2837bf6db2145f2299a2712"><td class="mdescLeft">&#160;</td><td class="mdescRight">Converts a pose array to a Pose2d.  <br /></td></tr>
 <tr class="separator:ae805ecf0e2837bf6db2145f2299a2712"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:adfd39c7cbe6000b5ac3692fa89e3b51d" id="r_adfd39c7cbe6000b5ac3692fa89e3b51d"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacelimelight.html#a455b1b33a8e4588648a5c371331464aa">IMUMode</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacelimelight.html#adfd39c7cbe6000b5ac3692fa89e3b51d">IMUModeFromNT</a> (int value)</td></tr>
-<tr class="separator:adfd39c7cbe6000b5ac3692fa89e3b51d"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="var-members" name="var-members"></a>
 Variables</h2></td></tr>
@@ -316,7 +320,7 @@ Variables</h2></td></tr>
 </div><div class="memdoc">
 
 <p>IMU sources for the robot yaw that MegaTag2 uses. </p>
-<p>The external orientation comes from <a class="el" href="classlimelight_1_1Limelight.html#abb63822f656d40bf783466de6922493d" title="(ADVANCED) Sets the individual robot orientation of this camera for the MegaTag2 algorithm.">Limelight::SetRobotOrientation()</a> or <a class="el" href="classlimelight_1_1Limelight.html#a152deddefbea1b3b4e69c05ac699b422" title="Sets the robot orientation for MegaTag2 on the shared &quot;limelightshared&quot; table.">Limelight::SetSharedRobotOrientation()</a>. Only cameras with a built-in IMU use this. </p>
+<p>The external orientation comes from <a class="el" href="classlimelight_1_1Limelight.html#abb63822f656d40bf783466de6922493d" title="(ADVANCED) Sets the individual robot orientation of this camera for the MegaTag2 algorithm.">Limelight::SetRobotOrientation()</a> or <a class="el" href="classlimelight_1_1Limelight.html#af4650dedf21ac1b8c0616bc69d44643e" title="Sets the robot orientation for MegaTag2 on the shared &quot;limelightshared&quot; table.">Limelight::SetSharedRobotOrientation()</a>. Only cameras with a built-in IMU use this. </p>
 <table class="fieldtable">
 <tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="a455b1b33a8e4588648a5c371331464aaa3932d629fb5e2be9d09b3a4485b3cc9d" name="a455b1b33a8e4588648a5c371331464aaa3932d629fb5e2be9d09b3a4485b3cc9d"></a>EXTERNAL&#160;</td><td class="fielddoc"><p>Use the external orientation directly. </p>
 </td></tr>
@@ -391,7 +395,7 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p>Result of loading a Limelight::PipelineConfiguration or Limelight::FieldMap. </p>
+<p>Result of loading a <a class="el" href="classlimelight_1_1PipelineConfiguration.html" title="An immutable, validated pipeline configuration override.">limelight::PipelineConfiguration</a> or <a class="el" href="classlimelight_1_1FieldMap.html" title="An immutable, validated shared field map.">limelight::FieldMap</a>. </p>
 <table class="fieldtable">
 <tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="a2569f2d25f404656f5db5f90ce788d9eae0aa021e21dddbd6d8cecec71e9cf564" name="a2569f2d25f404656f5db5f90ce788d9eae0aa021e21dddbd6d8cecec71e9cf564"></a>OK&#160;</td><td class="fielddoc"><p>Loaded and within the size cap. </p>
 </td></tr>
@@ -465,7 +469,7 @@ Variables</h2></td></tr>
 
 <p>The robot pose estimate outputs. </p>
 <p>Names use the form {algorithm}_{origin}.</p>
-<p>MegaTag1 (MT1) computes the full robot pose from tag geometry only. MegaTag2 (MT2) also uses the robot orientation from <a class="el" href="classlimelight_1_1Limelight.html#abb63822f656d40bf783466de6922493d" title="(ADVANCED) Sets the individual robot orientation of this camera for the MegaTag2 algorithm.">Limelight::SetRobotOrientation()</a> or <a class="el" href="classlimelight_1_1Limelight.html#a152deddefbea1b3b4e69c05ac699b422" title="Sets the robot orientation for MegaTag2 on the shared &quot;limelightshared&quot; table.">Limelight::SetSharedRobotOrientation()</a>. MT2 is usually more stable. MT2 requires you to publish the orientation every loop. </p>
+<p>MegaTag1 (MT1) computes the full robot pose from tag geometry only. MegaTag2 (MT2) also uses the robot orientation from <a class="el" href="classlimelight_1_1Limelight.html#abb63822f656d40bf783466de6922493d" title="(ADVANCED) Sets the individual robot orientation of this camera for the MegaTag2 algorithm.">Limelight::SetRobotOrientation()</a> or <a class="el" href="classlimelight_1_1Limelight.html#af4650dedf21ac1b8c0616bc69d44643e" title="Sets the robot orientation for MegaTag2 on the shared &quot;limelightshared&quot; table.">Limelight::SetSharedRobotOrientation()</a>. MT2 is usually more stable. MT2 requires you to publish the orientation every loop. </p>
 <table class="fieldtable">
 <tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="a255aff3b61615749d53ad8349a797328aa1902b37417ff417cfe360fa4baaad9b" name="a255aff3b61615749d53ad8349a797328aa1902b37417ff417cfe360fa4baaad9b"></a>MT1_WPIBLUE&#160;</td><td class="fielddoc"><p>MegaTag1, WPILib blue-alliance-corner origin (botpose_wpiblue) </p>
 </td></tr>
@@ -606,32 +610,6 @@ Variables</h2></td></tr>
 
 <p>Converts a pose array to a Pose2d. </p>
 <p>The array has 6 values: [x, y, z, roll, pitch, yaw]. Units are meters and degrees. Uses only the x, y, and yaw values. </p><dl class="section return"><dt>Returns</dt><dd>The pose. Returns an empty Pose2d if the array is not valid </dd></dl>
-
-</div>
-</div>
-<a id="adfd39c7cbe6000b5ac3692fa89e3b51d" name="adfd39c7cbe6000b5ac3692fa89e3b51d"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#adfd39c7cbe6000b5ac3692fa89e3b51d">&#9670;&#160;</a></span>IMUModeFromNT()</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname"><a class="el" href="namespacelimelight.html#a455b1b33a8e4588648a5c371331464aa">IMUMode</a> limelight::IMUModeFromNT </td>
-          <td>(</td>
-          <td class="paramtype">int&#160;</td>
-          <td class="paramname"><em>value</em></td><td>)</td>
-          <td></td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
 
 </div>
 </div>

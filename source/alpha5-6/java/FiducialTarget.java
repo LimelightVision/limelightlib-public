@@ -45,6 +45,22 @@ public class FiducialTarget extends LimelightTarget {
   public double[] robotPoseFieldSpaceMT2 = new double[Limelight.POSE_ARRAY_LENGTH];
 
   /**
+   * Corner noise of this tag in pixels: the standard deviation of the frame-to-frame scatter of its
+   * corners, per axis, while the tag holds still in the image. -1 until the estimate settles. Image
+   * motion restarts it.
+   */
+  public double cornerNoisePixels = -1;
+
+  /** Number of frames behind {@link #cornerNoisePixels}. 0 when there is no estimate. */
+  public int cornerNoiseFrameCount;
+
+  /**
+   * Tilt uncertainty of this tag in degrees (one standard deviation) that the corner noise implies
+   * for the tag's size in the image. -1 if unknown.
+   */
+  public double tiltSigmaDegrees = -1;
+
+  /**
    * Returns 3D distance from the camera to this tag in meters.
    *
    * @return 3D distance from the camera to this tag in meters
@@ -117,7 +133,7 @@ public class FiducialTarget extends LimelightTarget {
   }
 
   private static double distance3d(double[] pose) {
-    if (pose.length < 3) {
+    if (pose == null || pose.length < 3) {
       return 0;
     }
     return Math.sqrt(pose[0] * pose[0] + pose[1] * pose[1] + pose[2] * pose[2]);

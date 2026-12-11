@@ -178,7 +178,25 @@ public class LimelightResults {
    *     sending frames. Possible causes: disconnected, stopped, or renamed.
    */
   public double getAgeSeconds() {
+    if (receiveTimestampSeconds == 0) {
+      return Double.POSITIVE_INFINITY;
+    }
     return NetworkTablesJNI.now() / Limelight.NT_TICKS_PER_SECOND - receiveTimestampSeconds;
+  }
+
+  /**
+   * Returns the ID of the primary AprilTag, the tag that tx, ty, and ta describe.
+   *
+   * @return The ID of the primary AprilTag. The camera sorts the fiducial list with the primary tag
+   *     first. -1 if this frame has no fiducials, or if a priority tag ID is set and that tag is
+   *     not in view (the camera then zeroes tx, ty, and ta)
+   */
+  public int getPrimaryTagID() {
+    // The camera clears the primary target when the priority tag is absent. The fiducial list
+    // still holds the other tags, so the cleared target is the only sign.
+    boolean cleared =
+        txDegreesNoCrosshair == 0 && tyDegreesNoCrosshair == 0 && targetAreaPercent == 0;
+    return valid && fiducialTargets.length > 0 && !cleared ? fiducialTargets[0].fiducialId : -1;
   }
 
   /**

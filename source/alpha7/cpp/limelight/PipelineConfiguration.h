@@ -5,12 +5,11 @@
 #pragma once
 
 #include <cstddef>
-#include <optional>
 #include <string>
 #include <string_view>
 
 #include "limelight/LoadStatus.h"
-#include "limelight/detail/Loaders.h"
+
 namespace limelight {
 
 /**
@@ -22,6 +21,7 @@ namespace limelight {
  * @code
  * // RobotInit
  * using limelight::Limelight;
+ * using limelight::PipelineConfiguration;
  * auto aiming = PipelineConfiguration::FromDeployFolder("aiming");
  * auto intake = PipelineConfiguration::FromDeployFolder("intake");
  * // mid-match
@@ -40,25 +40,7 @@ class PipelineConfiguration {
    * @return The wrapped configuration. Not valid when the contents are empty
    *         or too large
    */
-  static PipelineConfiguration FromString(std::string_view contents) {
-    if (contents.empty()) {
-      detail::WarnLoader("pipeline configuration rejected: no contents");
-      return PipelineConfiguration{};
-    }
-    if (contents.size() > detail::kMaxPipelineConfigurationOverrideBytes) {
-      detail::WarnLoader(
-          "pipeline configuration rejected: larger than " +
-          std::to_string(detail::kMaxPipelineConfigurationOverrideBytes) +
-          " bytes");
-      PipelineConfiguration bad;
-      bad.m_status = LoadStatus::TOO_LARGE;
-      return bad;
-    }
-    PipelineConfiguration config;
-    config.m_contents = std::string{contents};
-    config.m_status = LoadStatus::OK;
-    return config;
-  }
+  static PipelineConfiguration FromString(std::string_view contents);
 
   /**
    * Reads a .vpr pipeline file from the deploy directory of the robot program
@@ -71,26 +53,18 @@ class PipelineConfiguration {
    * @return The loaded configuration. Check IsValid()
    */
   static PipelineConfiguration FromDeployFolder(
-      std::string_view deployRelativePath) {
-    if (deployRelativePath.empty()) {
-      detail::WarnLoader("no pipeline configuration file name given");
-      return PipelineConfiguration{};
-    }
-    std::optional<std::string> contents = detail::ReadDeployFileForNT(
-        deployRelativePath, ".vpr", "pipeline configuration");
-    if (!contents) {
-      PipelineConfiguration bad;
-      bad.m_status = LoadStatus::READ_FAILED;
-      return bad;
-    }
-    return FromString(*contents);
-  }
+      std::string_view deployRelativePath);
 
   /** @return True if this holds a usable configuration */
   bool IsValid() const { return m_status == LoadStatus::OK; }
 
   /** @return Why this configuration is or is not usable */
   LoadStatus GetLoadStatus() const { return m_status; }
+
+  /** @return The pipeline configuration file contents, or an empty string when
+   * this instance is not valid. The simulation reads the file through this
+   * accessor. */
+  std::string_view GetContents() const { return m_contents; }
 
   /** @return The configuration's size in bytes, or 0 when invalid */
   size_t SizeBytes() const { return m_contents.size(); }
@@ -102,3 +76,5 @@ class PipelineConfiguration {
 };
 
 }  // namespace limelight
+
+#include "limelight/detail/PipelineConfigurationImpl.h"

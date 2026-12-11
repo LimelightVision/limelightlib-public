@@ -25,7 +25,7 @@
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">LimelightLib 2<span id="projectnumber">&#160;2.0.0-beta9-alpha7</span>
+   <div id="projectname">LimelightLib 2<span id="projectnumber">&#160;2027.1.0-alpha7</span>
    </div>
    <div id="projectbrief">Limelight interface for WPILib C++ projects</div>
   </td>
@@ -108,6 +108,8 @@ $(document).ready(function(){initNavTree('classlimelight_1_1LimelightResults.htm
 Public Member Functions</h2></td></tr>
 <tr class="memitem:a5c598d4c14d81395f204dddef28f03b9" id="r_a5c598d4c14d81395f204dddef28f03b9"><td class="memItemLeft" align="right" valign="top">wpi::units::second_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classlimelight_1_1LimelightResults.html#a5c598d4c14d81395f204dddef28f03b9">GetAge</a> () const</td></tr>
 <tr class="separator:a5c598d4c14d81395f204dddef28f03b9"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a71d3784d7c7ee4f5ab97b835a985f02d" id="r_a71d3784d7c7ee4f5ab97b835a985f02d"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classlimelight_1_1LimelightResults.html#a71d3784d7c7ee4f5ab97b835a985f02d">GetPrimaryTagID</a> () const</td></tr>
+<tr class="separator:a71d3784d7c7ee4f5ab97b835a985f02d"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a4428857e0a276a1a19a158543de587e9" id="r_a4428857e0a276a1a19a158543de587e9"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classlimelight_1_1LimelightResults.html#a4428857e0a276a1a19a158543de587e9">GetTargetCount</a> () const</td></tr>
 <tr class="separator:a4428857e0a276a1a19a158543de587e9"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a1830b1a378640c659d995837cd06890b" id="r_a1830b1a378640c659d995837cd06890b"><td class="memItemLeft" align="right" valign="top">wpi::math::Pose3d&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classlimelight_1_1LimelightResults.html#a1830b1a378640c659d995837cd06890b">GetRobotPose_MT1</a> () const</td></tr>
@@ -309,7 +311,33 @@ Friends</h2></td></tr>
   </tr>
 </table>
 </div><div class="memdoc">
-<dl class="section return"><dt>Returns</dt><dd>Seconds since this frame arrived. If this value keeps growing, the camera has stopped sending frames. Possible causes: disconnected, stopped, or renamed. </dd></dl>
+<dl class="section return"><dt>Returns</dt><dd>Seconds since this frame arrived, or positive infinity if no frame has been received yet. If this value keeps growing, the camera has stopped sending frames. Possible causes: disconnected, stopped, or renamed. </dd></dl>
+
+</div>
+</div>
+<a id="a71d3784d7c7ee4f5ab97b835a985f02d" name="a71d3784d7c7ee4f5ab97b835a985f02d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a71d3784d7c7ee4f5ab97b835a985f02d">&#9670;&#160;</a></span>GetPrimaryTagID()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">int limelight::LimelightResults::GetPrimaryTagID </td>
+          <td>(</td>
+          <td class="paramname"></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<dl class="section return"><dt>Returns</dt><dd>The ID of the primary AprilTag, the tag that tx, ty, and ta describe. The camera sorts the fiducial list with the primary tag first. -1 if this frame has no fiducials, or if a priority tag ID is set and that tag is not in view (the camera then zeroes tx, ty, and ta) </dd></dl>
 
 </div>
 </div>

@@ -12,6 +12,7 @@
 #include "limelight/Geometry.h"
 #include "limelight/LimelightTarget.h"
 #include "wpi/math/geometry/Pose3d.hpp"
+#include "wpi/units/length.hpp"
 namespace limelight {
 
 /**
@@ -51,13 +52,26 @@ struct FiducialTarget : public LimelightTarget {
   std::vector<double> robotPoseFieldSpaceMT2 =
       std::vector<double>(kPoseArrayLength, 0.0);
 
+  /** Corner noise of this tag in pixels: the standard deviation of the
+   *  frame-to-frame scatter of its corners, per axis, while the tag holds
+   *  still in the image. -1 until the estimate settles. Image motion restarts
+   *  it. */
+  double cornerNoisePixels = -1;
+  /** Number of frames behind cornerNoisePixels. 0 when there is no estimate */
+  int cornerNoiseFrameCount = 0;
+  /** Tilt uncertainty of this tag (one standard deviation) that the corner
+   *  noise implies for the tag's size in the image. -1 degrees if unknown */
+  wpi::units::degree_t tiltSigma{-1.0};
+
   /** @return 3D distance from the camera to this tag in meters */
-  double GetDistanceToCamera() const {
-    return Distance3d(targetPoseCameraSpace);
+  wpi::units::meter_t GetDistanceToCamera() const {
+    return wpi::units::meter_t{Distance3d(targetPoseCameraSpace)};
   }
 
   /** @return 3D distance from the robot center to this tag in meters */
-  double GetDistanceToRobot() const { return Distance3d(targetPoseRobotSpace); }
+  wpi::units::meter_t GetDistanceToRobot() const {
+    return wpi::units::meter_t{Distance3d(targetPoseRobotSpace)};
+  }
 
   /** @return Camera pose in target space as a Pose3d */
   wpi::math::Pose3d GetCameraPose_TargetSpace() const {

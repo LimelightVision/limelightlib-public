@@ -6,8 +6,8 @@
 
 namespace limelight {
 
-/** Result of loading a Limelight::PipelineConfiguration or
- *  Limelight::FieldMap. */
+/** Result of loading a limelight::PipelineConfiguration or
+ *  limelight::FieldMap. */
 enum class LoadStatus {
   /** Loaded and within the size cap */
   OK,

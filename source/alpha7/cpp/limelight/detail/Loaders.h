@@ -6,15 +6,18 @@
 
 #include <cctype>
 #include <cstddef>
+#include <cstdint>
 #include <cstdio>
 #include <filesystem>
 #include <fstream>
 #include <iterator>
-#include <optional>
 #include <stdexcept>
 #include <string>
 #include <string_view>
+#include <system_error>
+#include <utility>
 
+#include "limelight/LoadStatus.h"
 #include "wpi/system/Errors.hpp"
 #include "wpi/system/Filesystem.hpp"
 namespace limelight {
@@ -52,12 +55,17 @@ inline bool EndsWithIgnoreCase(std::string_view text, std::string_view suffix) {
   return true;
 }
 
-inline std::optional<std::string> ReadFileForNT(
-    const std::filesystem::path& path, const char* what);
+struct LoadedFile {
+  LoadStatus status = LoadStatus::READ_FAILED;
+  std::string contents;
+};
 
-inline std::optional<std::string> ReadDeployFileForNT(
-    std::string_view deployRelativePath, std::string_view extension,
-    const char* what) {
+inline LoadedFile ReadFileForNT(const std::filesystem::path& path,
+                                size_t maxBytes, const char* what);
+
+inline LoadedFile ReadDeployFileForNT(std::string_view deployRelativePath,
+                                      std::string_view extension,
+                                      size_t maxBytes, const char* what) {
   try {
     std::string name{deployRelativePath};
     if (!EndsWithIgnoreCase(name, extension)) {
@@ -67,38 +75,50 @@ inline std::optional<std::string> ReadDeployFileForNT(
     if (relative.is_absolute()) {
       WarnLoader(std::string{what} +
                  " path must be relative to the deploy directory: " + name);
-      return std::nullopt;
+      return {};
     }
     return ReadFileForNT(
         std::filesystem::path{wpi::filesystem::GetDeployDirectory()} / relative,
-        what);
+        maxBytes, what);
   } catch (const std::exception& e) {
     WarnLoader(std::string{"could not resolve the deploy directory: "} +
                e.what());
-    return std::nullopt;
+    return {};
   }
 }
 
-inline std::optional<std::string> ReadFileForNT(
-    const std::filesystem::path& path, const char* what) {
+inline LoadedFile ReadFileForNT(const std::filesystem::path& path,
+                                size_t maxBytes, const char* what) {
   try {
+    std::error_code ec;
+    if (!std::filesystem::is_regular_file(path, ec)) {
+      WarnLoader(std::string{"could not read "} + what + " file " +
+                 path.string());
+      return {};
+    }
+    uintmax_t fileSize = std::filesystem::file_size(path, ec);
+    if (!ec && fileSize > maxBytes) {
+      WarnLoader(std::string{what} + " rejected: larger than " +
+                 std::to_string(maxBytes) + " bytes");
+      return {LoadStatus::TOO_LARGE, {}};
+    }
     std::ifstream file{path, std::ios::binary};
     if (!file) {
       WarnLoader(std::string{"could not read "} + what + " file " +
                  path.string());
-      return std::nullopt;
+      return {};
     }
     std::string contents{std::istreambuf_iterator<char>{file},
                          std::istreambuf_iterator<char>{}};
-    if (file.bad()) {
+    if (file.bad() || (!file.eof() && file.fail())) {
       WarnLoader(std::string{"could not read "} + what + " file " +
                  path.string());
-      return std::nullopt;
+      return {};
     }
-    return contents;
+    return {LoadStatus::OK, std::move(contents)};
   } catch (const std::exception& e) {
     WarnLoader(std::string{"could not read "} + what + " file: " + e.what());
-    return std::nullopt;
+    return {};
   }
 }
 

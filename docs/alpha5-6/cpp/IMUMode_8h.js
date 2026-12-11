@@ -7,6 +7,5 @@ var IMUMode_8h =
       [ "INTERNAL_MT1_ASSIST", "IMUMode_8h.html#a455b1b33a8e4588648a5c371331464aaa9f593a23b113f1d30a380745781a8809", null ],
       [ "INTERNAL_EXTERNAL_ASSIST", "IMUMode_8h.html#a455b1b33a8e4588648a5c371331464aaa77c5597f1a3c0da4b6137e1c9821363d", null ],
       [ "UNKNOWN", "IMUMode_8h.html#a455b1b33a8e4588648a5c371331464aaa696b031073e74bf2cb98e5ef201d4aa3", null ]
-    ] ],
-    [ "IMUModeFromNT", "IMUMode_8h.html#adfd39c7cbe6000b5ac3692fa89e3b51d", null ]
+    ] ]
 ];

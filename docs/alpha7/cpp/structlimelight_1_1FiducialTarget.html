@@ -25,7 +25,7 @@
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">LimelightLib 2<span id="projectnumber">&#160;2.0.0-beta9-alpha7</span>
+   <div id="projectname">LimelightLib 2<span id="projectnumber">&#160;2027.1.0-alpha7</span>
    </div>
    <div id="projectbrief">Limelight interface for WPILib C++ projects</div>
   </td>
@@ -105,10 +105,10 @@ $(document).ready(function(){initNavTree('structlimelight_1_1FiducialTarget.html
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
-<tr class="memitem:a5054adffb01c38af6d8c3848e7f1c89c" id="r_a5054adffb01c38af6d8c3848e7f1c89c"><td class="memItemLeft" align="right" valign="top">double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structlimelight_1_1FiducialTarget.html#a5054adffb01c38af6d8c3848e7f1c89c">GetDistanceToCamera</a> () const</td></tr>
-<tr class="separator:a5054adffb01c38af6d8c3848e7f1c89c"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a6a31a8a5154ae2da21e0461e0f01415b" id="r_a6a31a8a5154ae2da21e0461e0f01415b"><td class="memItemLeft" align="right" valign="top">double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structlimelight_1_1FiducialTarget.html#a6a31a8a5154ae2da21e0461e0f01415b">GetDistanceToRobot</a> () const</td></tr>
-<tr class="separator:a6a31a8a5154ae2da21e0461e0f01415b"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a6743137072e37041fbd1dba5acc11f8c" id="r_a6743137072e37041fbd1dba5acc11f8c"><td class="memItemLeft" align="right" valign="top">wpi::units::meter_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structlimelight_1_1FiducialTarget.html#a6743137072e37041fbd1dba5acc11f8c">GetDistanceToCamera</a> () const</td></tr>
+<tr class="separator:a6743137072e37041fbd1dba5acc11f8c"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ac89bcbcc0e4aa415161523a205d5cbf8" id="r_ac89bcbcc0e4aa415161523a205d5cbf8"><td class="memItemLeft" align="right" valign="top">wpi::units::meter_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structlimelight_1_1FiducialTarget.html#ac89bcbcc0e4aa415161523a205d5cbf8">GetDistanceToRobot</a> () const</td></tr>
+<tr class="separator:ac89bcbcc0e4aa415161523a205d5cbf8"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:abb4e0214056c390773e5fb06dd91393d" id="r_abb4e0214056c390773e5fb06dd91393d"><td class="memItemLeft" align="right" valign="top">wpi::math::Pose3d&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structlimelight_1_1FiducialTarget.html#abb4e0214056c390773e5fb06dd91393d">GetCameraPose_TargetSpace</a> () const</td></tr>
 <tr class="separator:abb4e0214056c390773e5fb06dd91393d"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a4e855065c2de480217384d4e82b2a5c6" id="r_a4e855065c2de480217384d4e82b2a5c6"><td class="memItemLeft" align="right" valign="top">wpi::math::Pose3d&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structlimelight_1_1FiducialTarget.html#a4e855065c2de480217384d4e82b2a5c6">GetTargetPose_CameraSpace</a> () const</td></tr>
@@ -157,6 +157,15 @@ Public Attributes</h2></td></tr>
 <tr class="memitem:ad176c3fb6034330319b077375f03c392" id="r_ad176c3fb6034330319b077375f03c392"><td class="memItemLeft" align="right" valign="top">std::vector&lt; double &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structlimelight_1_1FiducialTarget.html#ad176c3fb6034330319b077375f03c392">robotPoseFieldSpaceMT2</a></td></tr>
 <tr class="memdesc:ad176c3fb6034330319b077375f03c392"><td class="mdescLeft">&#160;</td><td class="mdescRight">Robot pose in field space (MegaTag2, this tag only)  <br /></td></tr>
 <tr class="separator:ad176c3fb6034330319b077375f03c392"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a63e3df6c230cb3dadf9a3e5381c5fa64" id="r_a63e3df6c230cb3dadf9a3e5381c5fa64"><td class="memItemLeft" align="right" valign="top">double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structlimelight_1_1FiducialTarget.html#a63e3df6c230cb3dadf9a3e5381c5fa64">cornerNoisePixels</a> = -1</td></tr>
+<tr class="memdesc:a63e3df6c230cb3dadf9a3e5381c5fa64"><td class="mdescLeft">&#160;</td><td class="mdescRight">Corner noise of this tag in pixels: the standard deviation of the frame-to-frame scatter of its corners, per axis, while the tag holds still in the image.  <br /></td></tr>
+<tr class="separator:a63e3df6c230cb3dadf9a3e5381c5fa64"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a6a12d8ea4863834b7e498a76445c137b" id="r_a6a12d8ea4863834b7e498a76445c137b"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structlimelight_1_1FiducialTarget.html#a6a12d8ea4863834b7e498a76445c137b">cornerNoiseFrameCount</a> = 0</td></tr>
+<tr class="memdesc:a6a12d8ea4863834b7e498a76445c137b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Number of frames behind cornerNoisePixels.  <br /></td></tr>
+<tr class="separator:a6a12d8ea4863834b7e498a76445c137b"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a157a3a81b923618d6399671db61930f2" id="r_a157a3a81b923618d6399671db61930f2"><td class="memItemLeft" align="right" valign="top">wpi::units::degree_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structlimelight_1_1FiducialTarget.html#a157a3a81b923618d6399671db61930f2">tiltSigma</a> {-1.0}</td></tr>
+<tr class="memdesc:a157a3a81b923618d6399671db61930f2"><td class="mdescLeft">&#160;</td><td class="mdescRight">Tilt uncertainty of this tag (one standard deviation) that the corner noise implies for the tag's size in the image.  <br /></td></tr>
+<tr class="separator:a157a3a81b923618d6399671db61930f2"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="inherit_header pub_attribs_structlimelight_1_1LimelightTarget"><td colspan="2" onclick="javascript:toggleInherit('pub_attribs_structlimelight_1_1LimelightTarget')"><img src="closed.png" alt="-"/>&#160;Public Attributes inherited from <a class="el" href="structlimelight_1_1LimelightTarget.html">limelight::LimelightTarget</a></td></tr>
 <tr class="memitem:aef01b97307d46462d1a23b3e71476e10 inherit pub_attribs_structlimelight_1_1LimelightTarget" id="r_aef01b97307d46462d1a23b3e71476e10"><td class="memItemLeft" align="right" valign="top">wpi::units::degree_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structlimelight_1_1LimelightTarget.html#aef01b97307d46462d1a23b3e71476e10">tx</a> {0.0}</td></tr>
 <tr class="memdesc:aef01b97307d46462d1a23b3e71476e10 inherit pub_attribs_structlimelight_1_1LimelightTarget"><td class="mdescLeft">&#160;</td><td class="mdescRight">Horizontal offset from crosshair to target in degrees.  <br /></td></tr>
@@ -186,8 +195,8 @@ Public Attributes</h2></td></tr>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>An AprilTag/fiducial target. </p>
 </div><h2 class="groupheader">Member Function Documentation</h2>
-<a id="a5054adffb01c38af6d8c3848e7f1c89c" name="a5054adffb01c38af6d8c3848e7f1c89c"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a5054adffb01c38af6d8c3848e7f1c89c">&#9670;&#160;</a></span>GetDistanceToCamera()</h2>
+<a id="a6743137072e37041fbd1dba5acc11f8c" name="a6743137072e37041fbd1dba5acc11f8c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a6743137072e37041fbd1dba5acc11f8c">&#9670;&#160;</a></span>GetDistanceToCamera()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -196,7 +205,7 @@ Public Attributes</h2></td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">double limelight::FiducialTarget::GetDistanceToCamera </td>
+          <td class="memname">wpi::units::meter_t limelight::FiducialTarget::GetDistanceToCamera </td>
           <td>(</td>
           <td class="paramname"></td><td>)</td>
           <td> const</td>
@@ -212,8 +221,8 @@ Public Attributes</h2></td></tr>
 
 </div>
 </div>
-<a id="a6a31a8a5154ae2da21e0461e0f01415b" name="a6a31a8a5154ae2da21e0461e0f01415b"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a6a31a8a5154ae2da21e0461e0f01415b">&#9670;&#160;</a></span>GetDistanceToRobot()</h2>
+<a id="ac89bcbcc0e4aa415161523a205d5cbf8" name="ac89bcbcc0e4aa415161523a205d5cbf8"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac89bcbcc0e4aa415161523a205d5cbf8">&#9670;&#160;</a></span>GetDistanceToRobot()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -222,7 +231,7 @@ Public Attributes</h2></td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">double limelight::FiducialTarget::GetDistanceToRobot </td>
+          <td class="memname">wpi::units::meter_t limelight::FiducialTarget::GetDistanceToRobot </td>
           <td>(</td>
           <td class="paramname"></td><td>)</td>
           <td> const</td>
@@ -584,6 +593,57 @@ Public Attributes</h2></td></tr>
 <div class="line">      std::vector&lt;double&gt;(<a class="code hl_variable" href="namespacelimelight.html#a41cd7705b03ad01f93dc4e9ff211c25a">kPoseArrayLength</a>, 0.0)</div>
 </div><!-- fragment -->
 <p>Robot pose in field space (MegaTag2, this tag only) </p>
+
+</div>
+</div>
+<a id="a63e3df6c230cb3dadf9a3e5381c5fa64" name="a63e3df6c230cb3dadf9a3e5381c5fa64"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a63e3df6c230cb3dadf9a3e5381c5fa64">&#9670;&#160;</a></span>cornerNoisePixels</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">double limelight::FiducialTarget::cornerNoisePixels = -1</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Corner noise of this tag in pixels: the standard deviation of the frame-to-frame scatter of its corners, per axis, while the tag holds still in the image. </p>
+<p>-1 until the estimate settles. Image motion restarts it. </p>
+
+</div>
+</div>
+<a id="a6a12d8ea4863834b7e498a76445c137b" name="a6a12d8ea4863834b7e498a76445c137b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a6a12d8ea4863834b7e498a76445c137b">&#9670;&#160;</a></span>cornerNoiseFrameCount</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int limelight::FiducialTarget::cornerNoiseFrameCount = 0</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Number of frames behind cornerNoisePixels. </p>
+<p>0 when there is no estimate </p>
+
+</div>
+</div>
+<a id="a157a3a81b923618d6399671db61930f2" name="a157a3a81b923618d6399671db61930f2"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a157a3a81b923618d6399671db61930f2">&#9670;&#160;</a></span>tiltSigma</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">wpi::units::degree_t limelight::FiducialTarget::tiltSigma {-1.0}</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Tilt uncertainty of this tag (one standard deviation) that the corner noise implies for the tag's size in the image. </p>
+<p>-1 degrees if unknown </p>
 
 </div>
 </div>

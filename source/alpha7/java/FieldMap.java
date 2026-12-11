@@ -5,6 +5,7 @@
 package com.limelightvision;
 
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Path;
 
 /**
  * An immutable, validated shared field map. It holds the contents of an .fmap file. Create it one
@@ -21,10 +22,12 @@ import java.nio.charset.StandardCharsets;
  */
 public final class FieldMap {
   final String contents;
+  private final int byteLength;
   private final LoadStatus status;
 
-  private FieldMap(String contents, LoadStatus status) {
+  private FieldMap(String contents, int byteLength, LoadStatus status) {
     this.contents = contents;
+    this.byteLength = byteLength;
     this.status = status;
   }
 
@@ -37,16 +40,17 @@ public final class FieldMap {
   public static FieldMap fromString(String contents) {
     if (contents == null || contents.isEmpty()) {
       Limelight.reportWarning("Limelight - field map rejected: no contents");
-      return new FieldMap(null, LoadStatus.NO_CONTENTS);
+      return new FieldMap(null, 0, LoadStatus.NO_CONTENTS);
     }
-    if (contents.getBytes(StandardCharsets.UTF_8).length > Limelight.MAX_SHARED_MAP_BYTES) {
+    int length = contents.getBytes(StandardCharsets.UTF_8).length;
+    if (length > Limelight.MAX_SHARED_MAP_BYTES) {
       Limelight.reportWarning(
           "Limelight - field map rejected: larger than "
               + Limelight.MAX_SHARED_MAP_BYTES
               + " bytes");
-      return new FieldMap(null, LoadStatus.TOO_LARGE);
+      return new FieldMap(null, 0, LoadStatus.TOO_LARGE);
     }
-    return new FieldMap(contents, LoadStatus.OK);
+    return new FieldMap(contents, length, LoadStatus.OK);
   }
 
   /**
@@ -61,13 +65,19 @@ public final class FieldMap {
   public static FieldMap fromDeployFolder(String deployRelativePath) {
     if (deployRelativePath == null || deployRelativePath.isEmpty()) {
       Limelight.reportWarning("Limelight - no field map file name given");
-      return new FieldMap(null, LoadStatus.NO_CONTENTS);
+      return new FieldMap(null, 0, LoadStatus.NO_CONTENTS);
     }
-    String contents =
-        Limelight.readFileForNT(
-            Limelight.deployPath(deployRelativePath, ".fmap", "field map"), "field map");
+    Path path = Limelight.deployPath(deployRelativePath, ".fmap", "field map");
+    if (Limelight.isFileTooLarge(path, Limelight.MAX_SHARED_MAP_BYTES)) {
+      Limelight.reportWarning(
+          "Limelight - field map rejected: larger than "
+              + Limelight.MAX_SHARED_MAP_BYTES
+              + " bytes");
+      return new FieldMap(null, 0, LoadStatus.TOO_LARGE);
+    }
+    String contents = Limelight.readFileForNT(path, "field map");
     if (contents == null) {
-      return new FieldMap(null, LoadStatus.READ_FAILED);
+      return new FieldMap(null, 0, LoadStatus.READ_FAILED);
     }
     return fromString(contents);
   }
@@ -91,11 +101,21 @@ public final class FieldMap {
   }
 
   /**
+   * Returns the field map file contents, or an empty string when this instance is not valid. The
+   * simulation reads the file through this accessor.
+   *
+   * @return The file contents that will be published
+   */
+  public String getContents() {
+    return contents == null ? "" : contents;
+  }
+
+  /**
    * Returns the field map's size in bytes, or 0 when invalid.
    *
    * @return The field map's size in bytes, or 0 when invalid
    */
   public int sizeBytes() {
-    return contents == null ? 0 : contents.getBytes(StandardCharsets.UTF_8).length;
+    return byteLength;
   }
 }

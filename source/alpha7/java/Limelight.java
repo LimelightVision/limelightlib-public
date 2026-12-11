@@ -132,6 +132,26 @@ import org.wpilib.util.UsageReporting;
  * }
  * }
  *
+ * <h3>Choosing between MegaTag1 and MegaTag2 for each frame</h3>
+ *
+ * <p>Read the results queue once per loop with {@link #readResultsQueue()}, then call {@link
+ * #getPoseEstimate(LimelightResults, PoseEstimateType)} for each frame to choose between MegaTag1
+ * and MegaTag2 on the fly.
+ *
+ * {@snippet :
+ * // Each robot loop
+ * Limelight.setSharedRobotOrientation(robotYawDegrees);
+ * for (LimelightResults frame : camera.readResultsQueue()) {
+ *   PoseEstimate mt1 = camera.getPoseEstimate(frame, PoseEstimateType.MT1_WPIBLUE);
+ *   PoseEstimate chosen = (mt1.isValid() && mt1.fieldedTagCount >= 2)
+ *       ? mt1
+ *       : camera.getPoseEstimate(frame, PoseEstimateType.MT2_WPIBLUE);
+ *   if (chosen.isValid()) {
+ *     poseEstimator.addVisionMeasurement(chosen.pose, chosen.timestampSeconds, chosen.stdDevs);
+ *   }
+ * }
+ * }
+ *
  * <p>All values from one {@link #getLatestResults()} call come from the same frame. This includes
  * tx, botpose, fiducials, latencies, and timestamps.
  *
@@ -157,6 +177,7 @@ public class Limelight implements AutoCloseable {
 
   static final double[][] EMPTY_CORNERS = new double[0][];
   static final Pose2d[] EMPTY_POSES = new Pose2d[0];
+  static final Pose3d[] EMPTY_POSES_3D = new Pose3d[0];
   static final int[] REJECTION_FLAGS = {
     PoseEstimateConfig.REJECT_TAG_COUNT,
     PoseEstimateConfig.REJECT_AMBIGUITY,
@@ -203,36 +224,6 @@ public class Limelight implements AutoCloseable {
    */
   public static final int SUPPORTED_PROTOCOL_VERSION = 1;
 
-  private static PipelineConfigurationOverrideState parseOverrideState(String s) {
-    switch (s) {
-      case "off":
-        return PipelineConfigurationOverrideState.OFF;
-      case "active":
-        return PipelineConfigurationOverrideState.ACTIVE;
-      case "forcedOff":
-        return PipelineConfigurationOverrideState.FORCED_OFF;
-      case "noString":
-        return PipelineConfigurationOverrideState.NO_STRING;
-      case "parseError":
-        return PipelineConfigurationOverrideState.PARSE_ERROR;
-      default:
-        return PipelineConfigurationOverrideState.UNKNOWN;
-    }
-  }
-
-  private static SharedMapState parseSharedMapState(String s) {
-    switch (s) {
-      case "off":
-        return SharedMapState.OFF;
-      case "active":
-        return SharedMapState.ACTIVE;
-      case "parseError":
-        return SharedMapState.PARSE_ERROR;
-      default:
-        return SharedMapState.UNKNOWN;
-    }
-  }
-
   /**
    * Maximum size in bytes of a pipeline configuration override. Both this library and the camera
    * reject larger publishes.
@@ -277,10 +268,12 @@ public class Limelight implements AutoCloseable {
 
   private double staleFrameSeconds = STALE_FRAME_SECONDS;
   private boolean protocolWarningPrinted;
+
   private PoseEstimateConfig megaTag1Config = PoseEstimateConfig.defaultMT1();
   private PoseEstimateConfig megaTag2Config = PoseEstimateConfig.defaultMT2();
   private boolean telemetryEnabled = true;
   private final PoseTelemetry[] poseTelemetry = new PoseTelemetry[PoseEstimateType.values().length];
+
   private PoseCountsTelemetry poseCountsTelemetry;
   private StringPublisher fieldTypeTelemetry;
   private BooleanPublisher connectedTelemetry;
@@ -333,14 +326,15 @@ public class Limelight implements AutoCloseable {
     if (cameraPoseRobotSpace == null) {
       return;
     }
-    publishCameraPose(
+    if (publishCameraPose(
         cameraPoseRobotSpace.getX(),
         cameraPoseRobotSpace.getY(),
         cameraPoseRobotSpace.getZ(),
         Units.radiansToDegrees(cameraPoseRobotSpace.getRotation().getX()),
         Units.radiansToDegrees(cameraPoseRobotSpace.getRotation().getY()),
-        Units.radiansToDegrees(cameraPoseRobotSpace.getRotation().getZ()));
-    flushNT();
+        Units.radiansToDegrees(cameraPoseRobotSpace.getRotation().getZ()))) {
+      flushNT();
+    }
   }
 
   /**
@@ -365,16 +359,10 @@ public class Limelight implements AutoCloseable {
       double rollDegrees,
       double pitchDegrees,
       double yawDegrees) {
-    this(
-        name,
-        new Pose3d(
-            forward,
-            left,
-            up,
-            new Rotation3d(
-                Units.degreesToRadians(rollDegrees),
-                Units.degreesToRadians(pitchDegrees),
-                Units.degreesToRadians(yawDegrees))));
+    this(name);
+    if (publishCameraPose(forward, left, up, rollDegrees, pitchDegrees, yawDegrees)) {
+      flushNT();
+    }
   }
 
   /**
@@ -427,10 +415,11 @@ public class Limelight implements AutoCloseable {
    *
    * <ul>
    *   <li>{@code accepted} and {@code rejected}: Pose2d struct arrays for field views
+   *   <li>{@code cameraPose_fieldspace}: Pose3d struct array of the camera on the field
    *   <li>{@code rejectionReasons}: for example {@code TAG_COUNT|AMBIGUITY}
    * </ul>
    *
-   * <p>The camera-level {@code counts/} topics add up every estimate type that {@link
+   * <p>The camera-level {@code counts/} topics add up every estimate that {@link
    * #readPoseEstimateQueue} and {@link #readAcceptedPoseEstimates} process. One estimate can
    * increment several rejection-reason totals. The same estimates appear on the shared {@code
    * limelight_telemetry/Field} Field2d table for Glass and Elastic. Camera health publishes as
@@ -545,8 +534,9 @@ public class Limelight implements AutoCloseable {
     LimelightResults results = new LimelightResults();
     long start = System.nanoTime();
     try {
-      decodeResults(new MsgPackReader(envelope), results);
+      ResultsDecoder.decodeResults(new MsgPackReader(envelope), results);
     } catch (RuntimeException e) {
+      results = new LimelightResults();
       results.error = "llmsgpack decode error: " + e.getMessage();
     }
     results.parseLatencyMillis = (System.nanoTime() - start) / 1.0e6;
@@ -695,6 +685,17 @@ public class Limelight implements AutoCloseable {
   }
 
   /**
+   * Returns the ID of the primary AprilTag, the tag that tx, ty, and ta describe.
+   *
+   * @return The ID of the primary AprilTag. -1 if the latest frame has no fiducials, or if a
+   *     priority tag ID is set and that tag is not in view. This value holds the last received
+   *     value after a disconnect. Check {@link #hasTarget} every loop.
+   */
+  public int getPrimaryTagID() {
+    return getLatestResults().getPrimaryTagID();
+  }
+
+  /**
    * Returns total number of retro, fiducial, detector, classifier, and barcode targets in the
    * latest frame.
    *
@@ -748,6 +749,17 @@ public class Limelight implements AutoCloseable {
    */
   public IMUData getIMUData() {
     return getLatestResults().imu;
+  }
+
+  /**
+   * Returns the number of frames the camera processes per second.
+   *
+   * @return Frames per second, averaged over 32 frames by the camera. 0 before the first frame
+   *     arrives or when the camera software does not report it. This value holds the last received
+   *     value after a disconnect
+   */
+  public double getFPS() {
+    return getLatestResults().hardware.fps;
   }
 
   /**
@@ -813,12 +825,6 @@ public class Limelight implements AutoCloseable {
     };
   }
 
-  static boolean centeredOrigin(PoseEstimateType type) {
-    return switch (type) {
-      case MT1_WPIBLUE, MT1_WPIRED, MT2_WPIBLUE, MT2_WPIRED -> false;
-    };
-  }
-
   private PoseEstimateConfig configFor(PoseEstimateType type) {
     return switch (type) {
       case MT1_WPIBLUE, MT1_WPIRED -> megaTag1Config;
@@ -840,7 +846,7 @@ public class Limelight implements AutoCloseable {
   /**
    * Builds a pose estimate of the given type from one results envelope. Applies the {@link
    * PoseEstimateConfig} for the algorithm of the estimate. Use this with {@link #readResultsQueue}
-   * to get several estimate types (for example MT1 and MT2) from one queue read.
+   * when you want to inspect multiple estimate types (for example MT1 and MT2) from the same frame.
    *
    * @param results The results envelope to build from
    * @param type Which pose estimate to produce
@@ -862,7 +868,10 @@ public class Limelight implements AutoCloseable {
     if (!results.error.isEmpty()) {
       estimate.rejectionFlags |= PoseEstimateConfig.REJECT_DECODE_ERROR;
     }
-    if (results.receiveTimestampSeconds <= 0 || estimate.timestampSeconds <= 0) {
+    if (results.receiveTimestampSeconds <= 0
+        || estimate.timestampSeconds <= 0
+        || results.captureLatencyMillis < 0
+        || results.targetingLatencyMillis < 0) {
       estimate.rejectionFlags |= PoseEstimateConfig.REJECT_NO_TIMESTAMP;
     }
     if (estimate.fieldedTagCount == 0 && estimate.rawFiducials.length > 0) {
@@ -879,7 +888,7 @@ public class Limelight implements AutoCloseable {
             && poseArray[4] == 0
             && poseArray[5] == 0) {
       estimate.rejectionFlags |= PoseEstimateConfig.REJECT_MISSING_POSE;
-      publishPoseTelemetry(estimate, results.fromLiveSubscriber);
+      publishPoseTelemetry(estimate, results);
       return estimate;
     }
 
@@ -893,7 +902,7 @@ public class Limelight implements AutoCloseable {
     if (estimate.fieldedTagCount > 0 && estimate.avgTagDistanceMeters <= 0) {
       estimate.rejectionFlags |= PoseEstimateConfig.REJECT_BAD_METADATA;
     }
-    publishPoseTelemetry(estimate, results.fromLiveSubscriber);
+    publishPoseTelemetry(estimate, results);
     return estimate;
   }
 
@@ -906,9 +915,10 @@ public class Limelight implements AutoCloseable {
    *
    * <p>Use only one queue reading method per camera. The queue reading methods are this method,
    * {@link #readPoseEstimateQueue}, {@link #readAcceptedPoseEstimates}, and {@link
-   * #readRawFrameQueue}. To get several values from each frame, read the queue here one time. Then
-   * call {@link #getPoseEstimate(LimelightResults, PoseEstimateType)} for each frame. Other getters
-   * only read the newest frame. They do not consume the queue.
+   * #readRawFrameQueue}. If you need multiple pose estimate types or other values from each frame,
+   * read the queue here once per loop and call {@link #getPoseEstimate(LimelightResults,
+   * PoseEstimateType)} for each frame. Other getters only read the newest frame and do not consume
+   * the queue.
    *
    * @return All buffered frames, oldest first. Empty if no new frame arrived
    */
@@ -936,14 +946,14 @@ public class Limelight implements AutoCloseable {
   }
 
   /**
-   * Reads every frame received since the last queue read. Returns one pose estimate of the given
-   * type for each frame. This lets your pose estimator use every vision update. Check {@link
-   * PoseEstimate#isValid} on each estimate before you fuse it.
+   * Reads every frame received since the last queue read and returns one pose estimate for each.
+   * This lets your pose estimator use every vision update. Check {@link PoseEstimate#isValid} on
+   * each estimate before you fuse it.
    *
    * <p>This method consumes the queue. Do not use another queue reading method for this camera.
    *
    * @param type Which pose estimate to produce for each frame
-   * @return One pose estimate per frame, oldest first
+   * @return One pose estimate per buffered frame, oldest first. Empty if no new frame arrived
    */
   public PoseEstimate[] readPoseEstimateQueue(PoseEstimateType type) {
     LimelightResults[] frames = readResultsQueue();
@@ -1050,26 +1060,35 @@ public class Limelight implements AutoCloseable {
   }
 
   private static boolean hasNonfiniteData(PoseEstimate estimate) {
-    return !(Double.isFinite(estimate.pose.getX())
+    if (!(Double.isFinite(estimate.pose.getX())
         && Double.isFinite(estimate.pose.getY())
         && Double.isFinite(estimate.pose.getRotation().getRadians())
         && Double.isFinite(estimate.timestampSeconds)
         && Double.isFinite(estimate.latencyMillis)
         && Double.isFinite(estimate.avgTagDistanceMeters)
+        && Double.isFinite(estimate.avgTagAreaPercent)
         && isUsableStdDev(estimate.stdDevs.get(0))
         && isUsableStdDev(estimate.stdDevs.get(1))
-        && isUsableStdDev(estimate.stdDevs.get(2)));
+        && isUsableStdDev(estimate.stdDevs.get(2)))) {
+      return true;
+    }
+    for (FiducialTarget fiducial : estimate.rawFiducials) {
+      if (fiducial.fielded && !Double.isFinite(fiducial.ambiguity)) {
+        return true;
+      }
+    }
+    return false;
   }
 
   private static boolean isUsableStdDev(double value) {
     return Double.isFinite(value) && value > 0;
   }
 
-  private void publishPoseTelemetry(PoseEstimate estimate, boolean liveFrame) {
+  private void publishPoseTelemetry(PoseEstimate estimate, LimelightResults results) {
     if (!telemetryEnabled) {
       return;
     }
-    if (liveFrame && computeStatus() != Status.OK) {
+    if (results.fromLiveSubscriber && computeStatus() != Status.OK) {
       publishHealthTelemetry();
       return;
     }
@@ -1082,7 +1101,7 @@ public class Limelight implements AutoCloseable {
       }
       poseTelemetry[i] = new PoseTelemetry(telemetryTable, fieldTable, name, estimate.type);
     }
-    poseTelemetry[i].publish(estimate);
+    poseTelemetry[i].publish(estimate, results.cameraPoseRobotSpace);
   }
 
   private void countPoseEstimate(PoseEstimate estimate) {
@@ -1140,10 +1159,9 @@ public class Limelight implements AutoCloseable {
   }
 
   /**
-   * Publishes a pipeline configuration override to this camera. Flushes NetworkTables immediately.
-   * The camera runs the override while it is enabled with {@link
-   * #setUsePipelineConfigurationOverride}. The ten pipelines on the camera do not change. You can
-   * switch between them and the override at any time.
+   * Publishes and enables a pipeline configuration override on this camera. Flushes NetworkTables
+   * immediately. The ten pipelines on the camera do not change. You can switch between them and the
+   * override at any time with {@link #setUsePipelineConfigurationOverride}.
    *
    * <p>Create the {@link PipelineConfiguration} during robot initialization. Publishing is only a
    * NetworkTables write. It does not access the disk. You can switch between several prepared
@@ -1154,18 +1172,31 @@ public class Limelight implements AutoCloseable {
    * PipelineConfiguration aiming = PipelineConfiguration.fromDeployFolder("aiming");
    * // whenever
    * camera.setPipelineConfigurationOverride(aiming);
-   * camera.setUsePipelineConfigurationOverride(true);
    * }
    *
    * @param config The configuration to publish. The method ignores null or a configuration that is
    *     not valid and prints a warning
    */
   public void setPipelineConfigurationOverride(PipelineConfiguration config) {
+    setPipelineConfigurationOverride(config, true);
+  }
+
+  /**
+   * Publishes a pipeline configuration override to this camera and sets whether it is enabled.
+   * Flushes NetworkTables immediately. Pass {@code enable = false} to stage the override without
+   * switching to it yet, then enable it later with {@link #setUsePipelineConfigurationOverride}.
+   *
+   * @param config The configuration to publish. The method ignores null or a configuration that is
+   *     not valid and prints a warning
+   * @param enable True to run the override immediately. False to publish without enabling it
+   */
+  public void setPipelineConfigurationOverride(PipelineConfiguration config, boolean enable) {
     if (config == null || !config.isValid()) {
       reportWarning("Limelight - ignoring invalid pipeline configuration override");
       return;
     }
     table.getEntry("codepipeline_set").setString(config.contents);
+    setUsePipelineConfigurationOverride(enable);
     flushNT();
   }
 
@@ -1282,6 +1313,14 @@ public class Limelight implements AutoCloseable {
     } catch (Exception e) {
       reportWarning("Limelight - could not resolve the deploy directory: " + e);
       return null;
+    }
+  }
+
+  static boolean isFileTooLarge(Path path, long maxBytes) {
+    try {
+      return path != null && Files.isRegularFile(path) && Files.size(path) > maxBytes;
+    } catch (java.io.IOException e) {
+      return false;
     }
   }
 
@@ -1405,14 +1444,16 @@ public class Limelight implements AutoCloseable {
 
   /**
    * (ADVANCED) Sets the individual robot orientation of this camera for the MegaTag2 algorithm.
-   * Call this every loop. Most robots should use {@link #setSharedRobotOrientation} instead. It
-   * updates every camera at one time.
+   * Almost all robots should use {@link #setSharedRobotOrientation} instead, which updates every
+   * camera at once. Use this method only when one camera needs a different orientation from the
+   * rest of the robot (for example, a camera on an independent turret).
    *
-   * <p>Every call makes this camera ignore the shared orientation from {@link
-   * #setSharedRobotOrientation}. Use {@link #setUseSharedOrientation} to make it use the shared
-   * orientation again.
+   * <p>Calling this method permanently opts this camera out of {@link #setSharedRobotOrientation}
+   * until you explicitly call {@link #setUseSharedOrientation(boolean)
+   * setUseSharedOrientation(true)}.
    *
-   * @param yawDegrees Robot yaw in degrees.
+   * @param yawDegrees Robot yaw in degrees (WPILib Blue-origin CCW+, 0 facing the red alliance
+   *     wall)
    * @param flush True to flush NetworkTables immediately. Pass false when you update several
    *     cameras in one loop. Then call {@link #flushNT} one time.
    */
@@ -1422,10 +1463,11 @@ public class Limelight implements AutoCloseable {
 
   /**
    * (ADVANCED) Sets the full individual robot orientation of this camera for the MegaTag2
-   * algorithm. Every call makes this camera ignore the shared orientation (see {@link
-   * #setUseSharedOrientation}).
+   * algorithm. Almost all robots should use {@link #setSharedRobotOrientation} instead. Calling
+   * this method permanently opts this camera out of {@link #setSharedRobotOrientation} until you
+   * explicitly call {@link #setUseSharedOrientation(boolean) setUseSharedOrientation(true)}.
    *
-   * @param yaw Robot yaw in degrees.
+   * @param yaw Robot yaw in degrees (WPILib Blue-origin CCW+, 0 facing the red alliance wall)
    * @param yawRate (optional, may be 0) Angular velocity of robot yaw in degrees per second
    * @param pitch (optional, may be 0) Robot pitch in degrees
    * @param pitchRate (optional, may be 0) Angular velocity of robot pitch in degrees per second
@@ -1472,10 +1514,9 @@ public class Limelight implements AutoCloseable {
 
   /**
    * (ADVANCED) Controls whether this camera reads the shared orientation from {@link
-   * #setSharedRobotOrientation}. Every {@link #setRobotOrientation} call makes the camera ignore
-   * the shared orientation. Call this method with true to use the shared orientation again. For
-   * example, call {@link #setRobotOrientation} one time to seed the camera. Then let the shared
-   * orientation drive MegaTag2.
+   * #setSharedRobotOrientation}. Calling {@link #setRobotOrientation} permanently opts this camera
+   * out of the shared orientation. Call this method with {@code true} if you want the camera to
+   * follow the shared orientation again.
    *
    * @param useShared True to follow the shared orientation. False to use only the individual
    *     orientation of this camera
@@ -1486,15 +1527,17 @@ public class Limelight implements AutoCloseable {
 
   /**
    * Sets the robot orientation for MegaTag2 on the shared "limelightshared" table. Flushes
-   * NetworkTables immediately. Every Limelight on the network reads this table. One call updates
-   * all cameras. You do not need to call {@link #setRobotOrientation} for each instance.
+   * NetworkTables immediately. This is the recommended method for almost all robots: one call
+   * updates every Limelight on the network. Use your fused robot pose heading in WPILib Blue-origin
+   * coordinates (0 degrees facing the red alliance wall, CCW positive), even when playing on the
+   * red alliance.
    *
-   * <p>Each camera follows this shared orientation unless it was opted out. Every {@link
-   * #setRobotOrientation} call opts a camera out (see {@link #setUseSharedOrientation}). For
-   * example, a turret camera can use its own orientation while every other camera follows the
-   * shared value.
+   * <p>Each camera follows this shared orientation unless it was opted out by calling {@link
+   * #setRobotOrientation} or {@link #setUseSharedOrientation(boolean)
+   * setUseSharedOrientation(false)}.
    *
-   * @param yawDegrees Robot yaw in degrees.
+   * @param yawDegrees Robot yaw in degrees (WPILib Blue-origin CCW+, 0 facing the red alliance
+   *     wall)
    */
   public static void setSharedRobotOrientation(double yawDegrees) {
     setSharedRobotOrientation(yawDegrees, 0, 0, 0, 0, 0);
@@ -1502,10 +1545,11 @@ public class Limelight implements AutoCloseable {
 
   /**
    * Sets the full shared robot orientation for MegaTag2 on the "limelightshared" table. Flushes
-   * NetworkTables immediately. Each camera follows this shared orientation unless it was opted out
-   * with {@link #setRobotOrientation} or {@link #setUseSharedOrientation}.
+   * NetworkTables immediately. This is the recommended method for almost all robots. Each camera
+   * follows this shared orientation unless it was opted out with {@link #setRobotOrientation} or
+   * {@link #setUseSharedOrientation}.
    *
-   * @param yaw Robot yaw in degrees.
+   * @param yaw Robot yaw in degrees (WPILib Blue-origin CCW+, 0 facing the red alliance wall)
    * @param yawRate (optional, may be 0) Angular velocity of robot yaw in degrees per second
    * @param pitch (optional, may be 0) Robot pitch in degrees
    * @param pitchRate (optional, may be 0) Angular velocity of robot pitch in degrees per second
@@ -1568,9 +1612,18 @@ public class Limelight implements AutoCloseable {
     if (validIDs == null) {
       return;
     }
-    double[] validIDsDouble = new double[validIDs.length];
-    for (int i = 0; i < validIDs.length; i++) {
-      validIDsDouble[i] = Math.max(0, validIDs[i]);
+    int count = 0;
+    for (int id : validIDs) {
+      if (id >= 0) {
+        count++;
+      }
+    }
+    double[] validIDsDouble = new double[count];
+    int out = 0;
+    for (int id : validIDs) {
+      if (id >= 0) {
+        validIDsDouble[out++] = id;
+      }
     }
     table.getEntry("fiducial_id_filters_set").setDoubleArray(validIDsDouble);
   }
@@ -1620,8 +1673,7 @@ public class Limelight implements AutoCloseable {
       double pitch,
       double yaw,
       boolean flush) {
-    publishCameraPose(forward, left, up, roll, pitch, yaw);
-    if (flush) {
+    if (publishCameraPose(forward, left, up, roll, pitch, yaw) && flush) {
       flushNT();
     }
   }
@@ -1658,7 +1710,7 @@ public class Limelight implements AutoCloseable {
     flushNT();
   }
 
-  private void publishCameraPose(
+  private boolean publishCameraPose(
       double forward, double left, double up, double roll, double pitch, double yaw) {
     if (!(Double.isFinite(forward)
         && Double.isFinite(left)
@@ -1666,11 +1718,12 @@ public class Limelight implements AutoCloseable {
         && Double.isFinite(roll)
         && Double.isFinite(pitch)
         && Double.isFinite(yaw))) {
-      return;
+      return false;
     }
     table
         .getEntry("camerapose_robotspace_set")
         .setDoubleArray(new double[] {forward, left, up, roll, pitch, yaw});
+    return true;
   }
 
   /** Sends data to a running python snapscript via llrobot. */
@@ -1684,7 +1737,8 @@ public class Limelight implements AutoCloseable {
   /** Triggers a snapshot capture. The Limelight firmware rate-limits this. */
   public void triggerSnapshot() {
     double current = table.getEntry("snapshot").getDouble(0);
-    table.getEntry("snapshot").setDouble(current + 1);
+    double next = Double.isFinite(current) ? current + 1 : 1;
+    table.getEntry("snapshot").setDouble(next);
   }
 
   /**
@@ -1693,7 +1747,8 @@ public class Limelight implements AutoCloseable {
    */
   public void resetCounter() {
     double current = table.getEntry("reset_counter_set").getDouble(0);
-    table.getEntry("reset_counter_set").setDouble(current + 1);
+    double next = Double.isFinite(current) ? current + 1 : 1;
+    table.getEntry("reset_counter_set").setDouble(next);
   }
 
   /**
@@ -1713,7 +1768,8 @@ public class Limelight implements AutoCloseable {
    */
   public void triggerRewindCapture(double durationSeconds) {
     double[] currentArray = table.getEntry("capture_rewind").getDoubleArray(EMPTY);
-    double counter = (currentArray.length > 0) ? currentArray[0] : 0;
+    double counter =
+        (currentArray.length > 0 && Double.isFinite(currentArray[0])) ? currentArray[0] : 0;
     table
         .getEntry("capture_rewind")
         .setDoubleArray(new double[] {counter + 1, clampArg(durationSeconds, 1, 165)});
@@ -1780,700 +1836,4 @@ public class Limelight implements AutoCloseable {
     return new Pose2d(
         new Translation2d(inData[0], inData[1]), new Rotation2d(Units.degreesToRadians(inData[5])));
   }
-
-  // ---- Result classes ----
-
-  /** Fields common to all image-space targets. */
-
-  // ---- Decoding ----
-
-  private static void decodeResults(MsgPackReader r, LimelightResults out) {
-    int n = r.expectMapHeader();
-    for (int i = 0; i < n; i++) {
-      String key = r.readString();
-      switch (key) {
-        case "v":
-          out.valid = r.readLong() != 0;
-          break;
-        case "ts":
-          out.timestampMillis = r.readDouble();
-          break;
-        case "ts_us":
-          out.timestampMicros = r.readLong();
-          break;
-        case "ts_sys":
-          out.systemTimestampMicros = r.readLong();
-          break;
-        case "ts_nt":
-          out.ntTimestampMicros = r.readLong();
-          break;
-        case "fidx":
-          out.frameIndex = r.readLong();
-          break;
-        case "tl":
-          out.targetingLatencyMillis = r.readDouble();
-          break;
-        case "cl":
-          out.captureLatencyMillis = r.readDouble();
-          break;
-        case "pID":
-          out.pipelineIndex = r.readDouble();
-          break;
-        case "pTYPE":
-          out.pipelineType = r.readString();
-          break;
-        case "focus_metric":
-          out.focusMetric = r.readDouble();
-          break;
-        case "stdev_mt1":
-          out.stdDevsMT1 = r.readPoseArray();
-          break;
-        case "stdev_mt2":
-          out.stdDevsMT2 = r.readPoseArray();
-          break;
-        case "botpose":
-          out.robotPoseMT1 = r.readPoseArray();
-          break;
-        case "botpose_wpired":
-          out.robotPoseMT1WpiRed = r.readPoseArray();
-          break;
-        case "botpose_wpiblue":
-          out.robotPoseMT1WpiBlue = r.readPoseArray();
-          break;
-        case "botpose_orb":
-          out.robotPoseMT2 = r.readPoseArray();
-          break;
-        case "botpose_orb_wpired":
-          out.robotPoseMT2WpiRed = r.readPoseArray();
-          break;
-        case "botpose_orb_wpiblue":
-          out.robotPoseMT2WpiBlue = r.readPoseArray();
-          break;
-        case "botpose_tagcount":
-          out.reportedTagCount = (int) r.readLong();
-          break;
-        case "botpose_span":
-          out.tagSpanMeters = r.readDouble();
-          break;
-        case "botpose_avgdist":
-          out.avgTagDistanceMeters = r.readDouble();
-          break;
-        case "botpose_avgarea":
-          out.avgTagAreaPercent = r.readDouble();
-          break;
-        case "t6c_rs":
-          out.cameraPoseRobotSpace = r.readPoseArray();
-          break;
-        case "PythonOut":
-          out.pythonOutput = r.readDoubleArray();
-          break;
-        case "tx":
-          out.txDegrees = r.readDouble();
-          break;
-        case "ty":
-          out.tyDegrees = r.readDouble();
-          break;
-        case "txnc":
-          out.txDegreesNoCrosshair = r.readDouble();
-          break;
-        case "tync":
-          out.tyDegreesNoCrosshair = r.readDouble();
-          break;
-        case "ta":
-          out.targetAreaPercent = r.readDouble();
-          break;
-        case "tdist":
-          out.targetDistanceMeters = r.readDouble();
-          break;
-        case "Retro":
-          out.retroTargets = decodeRetroTargets(r);
-          break;
-        case "Fiducial":
-          out.fiducialTargets = decodeFiducialTargets(r);
-          break;
-        case "Detector":
-          out.detectorTargets = decodeDetectorTargets(r);
-          break;
-        case "Classifier":
-          out.classifierTargets = decodeClassifierTargets(r);
-          break;
-        case "ClassifierRejected":
-          out.classifierTargetsRejected = decodeClassifierTargets(r);
-          break;
-        case "Barcode":
-          out.barcodeTargets = decodeBarcodeTargets(r);
-          break;
-        case "Counter":
-          out.counterTargets = decodeCounterTargets(r);
-          break;
-        case "OCR":
-          out.ocrTargets = decodeOCRTargets(r);
-          break;
-        case "imu":
-          decodeIMU(r, out.imu);
-          break;
-        case "hw":
-          decodeHardware(r, out.hardware);
-          break;
-        case "rewind":
-          decodeRewind(r, out.rewind);
-          break;
-        case "botorient":
-          decodeBotOrientation(r, out.robotOrientation);
-          break;
-        case "intrinsics":
-          decodeIntrinsics(r, out.intrinsics);
-          break;
-        case "imgsrc":
-          out.imageSource = (int) r.readLong();
-          break;
-        case "hwtype":
-          out.hardwareType = (int) r.readLong();
-          break;
-        case "uirefresh":
-          out.uiRefresh = (int) r.readLong();
-          break;
-        case "ignorent":
-          out.ignoreNT = r.readLong() != 0;
-          break;
-        case "ntconnected":
-          out.ntConnected = r.readLong() != 0;
-          break;
-        case "codepipeline":
-          out.pipelineConfigurationOverrideActive = r.readLong() != 0;
-          break;
-        case "codepipelinestate":
-          out.pipelineConfigurationOverrideState = parseOverrideState(r.readString());
-          break;
-        case "codemap":
-          out.sharedMapActive = r.readLong() != 0;
-          break;
-        case "codemapstate":
-          out.sharedMapState = parseSharedMapState(r.readString());
-          break;
-        default:
-          r.skipValue();
-          break;
-      }
-    }
-  }
-
-  private static RetroTarget[] decodeRetroTargets(MsgPackReader r) {
-    int n = r.readArrayHeader();
-    RetroTarget[] out = new RetroTarget[n];
-    int count = 0;
-    for (int i = 0; i < n; i++) {
-      if (!r.nextIsMap()) {
-        r.skipValue(); // not a target map, skip the element
-        continue;
-      }
-      RetroTarget t = new RetroTarget();
-      int fields = r.readMapHeader();
-      for (int f = 0; f < fields; f++) {
-        String key = r.readString();
-        if (decodeCommonTargetKey(t, key, r)) {
-          continue;
-        }
-        switch (key) {
-          case "t6c_ts":
-            t.cameraPoseTargetSpace = r.readPoseArray();
-            break;
-          case "t6t_cs":
-            t.targetPoseCameraSpace = r.readPoseArray();
-            break;
-          case "t6t_rs":
-            t.targetPoseRobotSpace = r.readPoseArray();
-            break;
-          case "t6r_ts":
-            t.robotPoseTargetSpace = r.readPoseArray();
-            break;
-          case "t6r_fs":
-            t.robotPoseFieldSpace = r.readPoseArray();
-            break;
-          default:
-            r.skipValue();
-            break;
-        }
-      }
-      out[count++] = t;
-    }
-    return count == n ? out : java.util.Arrays.copyOf(out, count);
-  }
-
-  private static FiducialTarget[] decodeFiducialTargets(MsgPackReader r) {
-    int n = r.readArrayHeader();
-    FiducialTarget[] out = new FiducialTarget[n];
-    int count = 0;
-    for (int i = 0; i < n; i++) {
-      if (!r.nextIsMap()) {
-        r.skipValue(); // not a target map, skip the element
-        continue;
-      }
-      FiducialTarget t = new FiducialTarget();
-      int fields = r.readMapHeader();
-      for (int f = 0; f < fields; f++) {
-        String key = r.readString();
-        if (decodeCommonTargetKey(t, key, r)) {
-          continue;
-        }
-        switch (key) {
-          case "fID":
-            t.fiducialId = (int) r.readLong();
-            break;
-          case "fam":
-            t.family = r.readString();
-            break;
-          case "skew":
-            t.skew = r.readDoubleArray();
-            break;
-          case "ambig":
-            t.ambiguity = r.readDouble();
-            break;
-          case "fielded":
-            t.fielded = r.readLong() != 0;
-            break;
-          case "t6c_ts":
-            t.cameraPoseTargetSpace = r.readPoseArray();
-            break;
-          case "t6t_cs":
-            t.targetPoseCameraSpace = r.readPoseArray();
-            break;
-          case "t6t_rs":
-            t.targetPoseRobotSpace = r.readPoseArray();
-            break;
-          case "t6r_ts":
-            t.robotPoseTargetSpace = r.readPoseArray();
-            break;
-          case "t6r_fs":
-            t.robotPoseFieldSpace = r.readPoseArray();
-            break;
-          case "t6r_fs_orb":
-            t.robotPoseFieldSpaceMT2 = r.readPoseArray();
-            break;
-          default:
-            r.skipValue();
-            break;
-        }
-      }
-      out[count++] = t;
-    }
-    return count == n ? out : java.util.Arrays.copyOf(out, count);
-  }
-
-  private static DetectorTarget[] decodeDetectorTargets(MsgPackReader r) {
-    int n = r.readArrayHeader();
-    DetectorTarget[] out = new DetectorTarget[n];
-    int count = 0;
-    for (int i = 0; i < n; i++) {
-      if (!r.nextIsMap()) {
-        r.skipValue(); // not a target map, skip the element
-        continue;
-      }
-      DetectorTarget t = new DetectorTarget();
-      int fields = r.readMapHeader();
-      for (int f = 0; f < fields; f++) {
-        String key = r.readString();
-        if (decodeCommonTargetKey(t, key, r)) {
-          continue;
-        }
-        switch (key) {
-          case "classID":
-            t.classId = (int) r.readLong();
-            break;
-          case "class":
-            t.className = r.readString();
-            break;
-          case "conf":
-            t.confidence = r.readDouble();
-            break;
-          case "tID":
-            t.trackId = (int) r.readLong();
-            break;
-          default:
-            r.skipValue();
-            break;
-        }
-      }
-      out[count++] = t;
-    }
-    return count == n ? out : java.util.Arrays.copyOf(out, count);
-  }
-
-  private static ClassifierTarget[] decodeClassifierTargets(MsgPackReader r) {
-    int n = r.readArrayHeader();
-    ClassifierTarget[] out = new ClassifierTarget[n];
-    int count = 0;
-    for (int i = 0; i < n; i++) {
-      if (!r.nextIsMap()) {
-        r.skipValue(); // not a target map, skip the element
-        continue;
-      }
-      ClassifierTarget t = new ClassifierTarget();
-      int fields = r.readMapHeader();
-      for (int f = 0; f < fields; f++) {
-        String key = r.readString();
-        switch (key) {
-          case "classID":
-            t.classId = (int) r.readLong();
-            break;
-          case "class":
-            t.className = r.readString();
-            break;
-          case "conf":
-            t.confidence = r.readDouble();
-            break;
-          default:
-            r.skipValue();
-            break;
-        }
-      }
-      out[count++] = t;
-    }
-    return count == n ? out : java.util.Arrays.copyOf(out, count);
-  }
-
-  private static BarcodeTarget[] decodeBarcodeTargets(MsgPackReader r) {
-    int n = r.readArrayHeader();
-    BarcodeTarget[] out = new BarcodeTarget[n];
-    int count = 0;
-    for (int i = 0; i < n; i++) {
-      if (!r.nextIsMap()) {
-        r.skipValue(); // not a target map, skip the element
-        continue;
-      }
-      BarcodeTarget t = new BarcodeTarget();
-      int fields = r.readMapHeader();
-      for (int f = 0; f < fields; f++) {
-        String key = r.readString();
-        if (decodeCommonTargetKey(t, key, r)) {
-          continue;
-        }
-        switch (key) {
-          case "fam":
-            t.family = r.readString();
-            break;
-          case "data":
-            t.data = r.readString();
-            break;
-          default:
-            r.skipValue();
-            break;
-        }
-      }
-      out[count++] = t;
-    }
-    return count == n ? out : java.util.Arrays.copyOf(out, count);
-  }
-
-  private static CounterTarget[] decodeCounterTargets(MsgPackReader r) {
-    int n = r.readArrayHeader();
-    CounterTarget[] out = new CounterTarget[n];
-    int count = 0;
-    for (int i = 0; i < n; i++) {
-      if (!r.nextIsMap()) {
-        r.skipValue(); // not a target map, skip the element
-        continue;
-      }
-      CounterTarget t = new CounterTarget();
-      int fields = r.readMapHeader();
-      for (int f = 0; f < fields; f++) {
-        String key = r.readString();
-        switch (key) {
-          case "classID":
-            t.classId = (int) r.readLong();
-            break;
-          case "class":
-            t.className = r.readString();
-            break;
-          case "count":
-            t.count = (int) r.readLong();
-            break;
-          default:
-            r.skipValue();
-            break;
-        }
-      }
-      out[count++] = t;
-    }
-    return count == n ? out : java.util.Arrays.copyOf(out, count);
-  }
-
-  private static OCRTarget[] decodeOCRTargets(MsgPackReader r) {
-    int n = r.readArrayHeader();
-    OCRTarget[] out = new OCRTarget[n];
-    int count = 0;
-    for (int i = 0; i < n; i++) {
-      if (!r.nextIsMap()) {
-        r.skipValue(); // not a target map, skip the element
-        continue;
-      }
-      OCRTarget t = new OCRTarget();
-      int fields = r.readMapHeader();
-      for (int f = 0; f < fields; f++) {
-        String key = r.readString();
-        switch (key) {
-          case "valid":
-            t.valid = r.readLong() != 0;
-            break;
-          case "regionId":
-            t.regionId = (int) r.readLong();
-            break;
-          case "text":
-            t.text = r.readString();
-            break;
-          case "confidence":
-            t.confidence = r.readDouble();
-            break;
-          case "numericValue":
-            t.numericValue = r.readDouble();
-            break;
-          case "hasNumericValue":
-            t.hasNumericValue = r.readLong() != 0;
-            break;
-          case "digitCount":
-            t.digitCount = (int) r.readLong();
-            break;
-          case "unit":
-            t.unit = r.readString();
-            break;
-          case "isCounter":
-            t.isCounter = r.readLong() != 0;
-            break;
-          case "ratePerMin":
-            t.ratePerMin = r.readDouble();
-            break;
-          case "alarmState":
-            t.alarmState = (int) r.readLong();
-            break;
-          case "alarmString":
-            t.alarmString = r.readString();
-            break;
-          case "bbox":
-            t.boundingBox = r.readDoubleArray();
-            break;
-          case "processingTimeMs":
-            t.processingTimeMs = r.readDouble();
-            break;
-          default:
-            r.skipValue();
-            break;
-        }
-      }
-      out[count++] = t;
-    }
-    return count == n ? out : java.util.Arrays.copyOf(out, count);
-  }
-
-  private static void decodeIMU(MsgPackReader r, IMUData imu) {
-    int n = r.readMapHeader();
-    for (int i = 0; i < n; i++) {
-      String key = r.readString();
-      switch (key) {
-        case "quat":
-          imu.quaternion = r.readDoubleArray();
-          break;
-        case "yaw_offset":
-          imu.yawOffsetDegrees = r.readDouble();
-          break;
-        // The "yaw" key carries the same fused yaw as data[0]. The array is the single source.
-        case "data":
-          {
-            double[] d = r.readDoubleArray();
-            if (d.length >= 10) {
-              imu.robotYawDegrees = d[0];
-              imu.rollDegrees = d[1];
-              imu.pitchDegrees = d[2];
-              imu.yawDegrees = d[3];
-              imu.gyroXDegreesPerSecond = d[4];
-              imu.gyroYDegreesPerSecond = d[5];
-              imu.gyroZDegreesPerSecond = d[6];
-              imu.accelX = d[7];
-              imu.accelY = d[8];
-              imu.accelZ = d[9];
-            }
-            break;
-          }
-        default:
-          r.skipValue();
-          break;
-      }
-    }
-  }
-
-  private static void decodeHardware(MsgPackReader r, HardwareData hw) {
-    int n = r.readMapHeader();
-    for (int i = 0; i < n; i++) {
-      String key = r.readString();
-      switch (key) {
-        case "temp":
-          hw.cpuTempCelsius = r.readDouble();
-          break;
-        case "cpu":
-          hw.cpuUsagePercent = r.readDouble();
-          break;
-        case "ram":
-          hw.ramUsagePercent = r.readDouble();
-          break;
-        case "dfree":
-          hw.diskFreeMB = r.readLong();
-          break;
-        case "dtot":
-          hw.diskTotalMB = r.readLong();
-          break;
-        case "cid":
-          hw.cameraId = r.readString();
-          break;
-        case "hailo":
-          {
-            int m = r.readMapHeader();
-            for (int j = 0; j < m; j++) {
-              String hkey = r.readString();
-              switch (hkey) {
-                case "present":
-                  hw.accelPresent = r.readLong() != 0;
-                  break;
-                case "type":
-                  hw.accelType = r.readString();
-                  break;
-                case "temp":
-                  hw.accelTempCelsius = r.readDouble();
-                  break;
-                case "power":
-                  hw.accelPowerWatts = r.readDouble();
-                  break;
-                case "throttle":
-                  hw.accelThrottling = r.readLong() != 0;
-                  break;
-                default:
-                  r.skipValue();
-                  break;
-              }
-            }
-            break;
-          }
-        default:
-          r.skipValue();
-          break;
-      }
-    }
-  }
-
-  private static void decodeRewind(MsgPackReader r, RewindData rw) {
-    int n = r.readMapHeader();
-    for (int i = 0; i < n; i++) {
-      String key = r.readString();
-      switch (key) {
-        case "enabled":
-          rw.enabled = r.readLong() != 0;
-          break;
-        case "storedSeconds":
-          rw.storedSeconds = r.readDouble();
-          break;
-        case "frameCount":
-          rw.frameCount = r.readLong();
-          break;
-        case "bufferUsage":
-          rw.bufferUsage = r.readDouble();
-          break;
-        case "flushing":
-          rw.flushing = r.readLong() != 0;
-          break;
-        case "latpen":
-          rw.latencyPenaltyMicros = (int) r.readLong();
-          break;
-        default:
-          r.skipValue();
-          break;
-      }
-    }
-  }
-
-  private static void decodeIntrinsics(MsgPackReader r, CameraIntrinsics intrinsics) {
-    int n = r.readMapHeader();
-    for (int i = 0; i < n; i++) {
-      String key = r.readString();
-      switch (key) {
-        case "customcal":
-          intrinsics.customCalibration = r.readLong() != 0;
-          break;
-        case "hfov":
-          intrinsics.hfovDegrees = r.readDouble();
-          break;
-        case "vfov":
-          intrinsics.vfovDegrees = r.readDouble();
-          break;
-        case "resw":
-          intrinsics.resolutionWidthPixels = r.readDouble();
-          break;
-        case "resh":
-          intrinsics.resolutionHeightPixels = r.readDouble();
-          break;
-        case "cameramatrix":
-          intrinsics.cameraMatrix = r.readDoubleArray();
-          break;
-        case "distcoeffs":
-          intrinsics.distortionCoefficients = r.readDoubleArray();
-          break;
-        default:
-          r.skipValue();
-          break;
-      }
-    }
-  }
-
-  private static void decodeBotOrientation(MsgPackReader r, RobotOrientationData bo) {
-    int n = r.readMapHeader();
-    for (int i = 0; i < n; i++) {
-      String key = r.readString();
-      switch (key) {
-        case "imumode":
-          bo.imuMode = IMUMode.fromNtValue((int) r.readLong());
-          break;
-        case "alpha":
-          bo.alpha = r.readDouble();
-          break;
-        case "interpbotyaw":
-          bo.interpolatedYawDegrees = r.readDouble();
-          break;
-        default:
-          r.skipValue();
-          break;
-      }
-    }
-  }
-
-  private static boolean decodeCommonTargetKey(
-      LimelightTarget target, String key, MsgPackReader r) {
-    switch (key) {
-      case "tx":
-        target.txDegrees = r.readDouble();
-        return true;
-      case "ty":
-        target.tyDegrees = r.readDouble();
-        return true;
-      case "tx_nocross":
-        target.txDegreesNoCrosshair = r.readDouble();
-        return true;
-      case "ty_nocross":
-        target.tyDegreesNoCrosshair = r.readDouble();
-        return true;
-      case "txp":
-        target.txPixels = r.readDouble();
-        return true;
-      case "typ":
-        target.tyPixels = r.readDouble();
-        return true;
-      case "ta":
-        target.targetAreaPercent = r.readDouble();
-        return true;
-      case "pts":
-        target.corners = r.readPointArray();
-        return true;
-      default:
-        return false;
-    }
-  }
-
-  // ---- MessagePack decoder ----
-
 }

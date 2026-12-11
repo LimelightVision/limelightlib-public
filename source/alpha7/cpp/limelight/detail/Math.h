@@ -10,15 +10,17 @@ namespace limelight {
 
 namespace detail {
 
-constexpr double ClampArg(double value, double min, double max,
-                          double nanFallback) {
+// Not constexpr: std::isnan is constexpr only from C++23 and MSVC does not
+// implement that yet.
+inline double ClampArg(double value, double min, double max,
+                       double nanFallback) {
   if (std::isnan(value)) {
     return nanFallback;
   }
   return std::max(min, std::min(max, value));
 }
 
-constexpr double ClampArg(double value, double min, double max) {
+inline double ClampArg(double value, double min, double max) {
   return ClampArg(value, min, max, min);
 }
 
