@@ -12,6 +12,7 @@ import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Random;
 import org.wpilib.driverstation.DriverStationErrors;
 import org.wpilib.math.geometry.Pose2d;
@@ -198,7 +199,7 @@ public final class LimelightSim implements AutoCloseable {
    * @param hardware The camera model to simulate
    */
   public LimelightSim(Limelight camera, Hardware hardware) {
-    this(camera.getName(), hardware);
+    this(Objects.requireNonNull(camera, "camera").getName(), hardware);
   }
 
   /**
@@ -208,6 +209,10 @@ public final class LimelightSim implements AutoCloseable {
    * @param hardware The camera model to simulate
    */
   public LimelightSim(String name, Hardware hardware) {
+    Objects.requireNonNull(hardware, "hardware");
+    if (name == null || name.isEmpty()) {
+      name = "limelight";
+    }
     this.name = name;
     this.hardware = hardware;
     this.cameraModel = new SimCamera(hardware);
@@ -272,6 +277,18 @@ public final class LimelightSim implements AutoCloseable {
     } else {
       pipelines.put(index, SimPipeline.parse(config.getContents()));
     }
+    return this;
+  }
+
+  /**
+   * Clears any pipeline assignment at the given index, returning it to the default AprilTag
+   * pipeline.
+   *
+   * @param index Pipeline index, 0-9
+   * @return this, for chaining
+   */
+  public LimelightSim clearPipeline(int index) {
+    pipelines.remove(index);
     return this;
   }
 
@@ -472,6 +489,7 @@ public final class LimelightSim implements AutoCloseable {
    * @param robotPose True robot pose in the blue-origin field frame
    */
   public void update(Pose2d robotPose) {
+    Objects.requireNonNull(robotPose, "robotPose");
     refreshFieldMap();
     update(groundContact(robotPose));
   }
@@ -483,6 +501,7 @@ public final class LimelightSim implements AutoCloseable {
    * @param robotPose True robot pose in the blue-origin field frame
    */
   public void update(Pose3d robotPose) {
+    Objects.requireNonNull(robotPose, "robotPose");
     long nowTicks = NetworkTablesJNI.now();
     double nowSeconds = nowTicks / Limelight.NT_TICKS_PER_SECOND;
     if (nowSeconds < lastFrameSeconds) {

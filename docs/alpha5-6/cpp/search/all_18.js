@@ -1,5 +1,5 @@
 var searchData=
 [
-  ['yaw_0',['yaw',['../structlimelight_1_1IMUData.html#a301993e1272f82216712d81c8bf32f4a',1,'limelight::IMUData']]],
-  ['yawoffset_1',['yawOffset',['../structlimelight_1_1IMUData.html#a10345b634f2cf65ab7b15285eccaa294',1,'limelight::IMUData']]]
+  ['_7elimelight_0',['~Limelight',['../classlimelight_1_1Limelight.html#aaaabcb73e3d9d61f1cb88235a7221c88',1,'limelight::Limelight']]],
+  ['_7elimelightsim_1',['~LimelightSim',['../classlimelight_1_1sim_1_1LimelightSim.html#a6b758de2b19703c5ece64bcde874a430',1,'limelight::sim::LimelightSim']]]
 ];

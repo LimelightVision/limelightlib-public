@@ -2,16 +2,6 @@ var annotated_dup =
 [
     [ "limelight", "namespacelimelight.html", [
       [ "sim", "namespacelimelight_1_1sim.html", [
-        [ "detail", "namespacelimelight_1_1sim_1_1detail.html", [
-          [ "JsonParser", "classlimelight_1_1sim_1_1detail_1_1JsonParser.html", "classlimelight_1_1sim_1_1detail_1_1JsonParser" ],
-          [ "JsonValue", "structlimelight_1_1sim_1_1detail_1_1JsonValue.html", "structlimelight_1_1sim_1_1detail_1_1JsonValue" ],
-          [ "MsgPackWriter", "classlimelight_1_1sim_1_1detail_1_1MsgPackWriter.html", "classlimelight_1_1sim_1_1detail_1_1MsgPackWriter" ],
-          [ "SimCamera", "classlimelight_1_1sim_1_1detail_1_1SimCamera.html", "classlimelight_1_1sim_1_1detail_1_1SimCamera" ],
-          [ "SimFieldGeometry", "classlimelight_1_1sim_1_1detail_1_1SimFieldGeometry.html", "classlimelight_1_1sim_1_1detail_1_1SimFieldGeometry" ],
-          [ "SimFieldMap", "structlimelight_1_1sim_1_1detail_1_1SimFieldMap.html", "structlimelight_1_1sim_1_1detail_1_1SimFieldMap" ],
-          [ "SimPipeline", "structlimelight_1_1sim_1_1detail_1_1SimPipeline.html", "structlimelight_1_1sim_1_1detail_1_1SimPipeline" ],
-          [ "SimTag", "structlimelight_1_1sim_1_1detail_1_1SimTag.html", "structlimelight_1_1sim_1_1detail_1_1SimTag" ]
-        ] ],
         [ "Hardware", "classlimelight_1_1sim_1_1Hardware.html", "classlimelight_1_1sim_1_1Hardware" ],
         [ "LimelightSim", "classlimelight_1_1sim_1_1LimelightSim.html", "classlimelight_1_1sim_1_1LimelightSim" ]
       ] ],

@@ -209,13 +209,13 @@ implements <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base
 <div class="snippet-container"><button class="copy snippet-copy" aria-label="Copy snippet" onclick="copySnippet(this)"><span data-copied="Copied!">Copy</span><img src="../../resource-files/copy.svg" alt="Copy snippet"></button>
 <pre class="snippet" id="snippet-com.limelightvision.Limelight1"><code class="language-java">double turnKp = -0.02;
 Limelight camera = new Limelight("limelight");
-//Limelight camera = new Limelight(Limelight.SYSTEMCORE_USB0);
-//Limelight camera = new Limelight(Limelight.SYSTEMCORE_USB1);
+// Limelight camera = new Limelight(Limelight.SYSTEMCORE_USB0);
+// Limelight camera = new Limelight(Limelight.SYSTEMCORE_USB1);
 
 // Each loop
 double turn = joystick.getRightX();
-if(aimingEnabled &amp;&amp; camera.hasTarget()){
-     turn = turnKp * camera.getTXDegrees();
+if (aimingEnabled &amp;&amp; camera.hasTarget()) {
+  turn = turnKp * camera.getTXDegrees();
 }
 drivetrain.arcadeDrive(forward, turn);
 </code></pre>

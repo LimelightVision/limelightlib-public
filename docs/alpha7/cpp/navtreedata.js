@@ -40,9 +40,8 @@ var NAVTREE =
       [ "Class Hierarchy", "hierarchy.html", "hierarchy" ],
       [ "Class Members", "functions.html", [
         [ "All", "functions.html", "functions_dup" ],
-        [ "Functions", "functions_func.html", "functions_func" ],
+        [ "Functions", "functions_func.html", null ],
         [ "Variables", "functions_vars.html", "functions_vars" ],
-        [ "Typedefs", "functions_type.html", null ],
         [ "Related Symbols", "functions_rela.html", null ]
       ] ]
     ] ],
@@ -55,11 +54,9 @@ var NAVTREE =
 var NAVTREEINDEX =
 [
 "BarcodeTarget_8h.html",
-"classlimelight_1_1Limelight.html#accec0edd10a1b2cb34fac4219855c1f5",
-"classlimelight_1_1PoseEstimateConfig.html#ada61f8ae45b1a0da2aa55f33059336f0",
-"functions_vars_i.html",
-"structlimelight_1_1OCRTarget.html",
-"structlimelight_1_1sim_1_1LimelightSim_1_1Impl_1_1FlipState.html#ae1ffaf5746c1c41c043c236ea367f116"
+"classlimelight_1_1Limelight.html#aeec94419ebbbf11cf3e03a1ea4c64329",
+"classlimelight_1_1sim_1_1Hardware.html#af6d3427a891879a9b146b6658595af3a",
+"structlimelight_1_1FiducialTarget.html#a22b3d8fc21a9c08f92dc39118992dd4a"
 ];
 
 var SYNCONMSG = 'click to disable panel synchronisation';

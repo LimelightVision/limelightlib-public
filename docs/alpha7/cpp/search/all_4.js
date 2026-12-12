@@ -1,11 +1,7 @@
 var searchData=
 [
-  ['edgeasymmetrypixels_0',['EdgeAsymmetryPixels',['../structlimelight_1_1sim_1_1LimelightSim_1_1Impl.html#a400276af9a4f1d2c198c92a1ce7566ca',1,'limelight::sim::LimelightSim::Impl']]],
-  ['enabled_1',['enabled',['../structlimelight_1_1RewindData.html#ad1c03279b012c8ad41adcf03ceb4d3ca',1,'limelight::RewindData']]],
-  ['encode_2',['Encode',['../structlimelight_1_1sim_1_1LimelightSim_1_1Impl.html#a2fe4a83c78202de00ecddbaec453d1ac',1,'limelight::sim::LimelightSim::Impl']]],
-  ['entry_3',['entry',['../classlimelight_1_1sim_1_1detail_1_1MsgPackWriter.html#a44358afc06616c393c85c1be7c45d89f',1,'limelight::sim::detail::MsgPackWriter::Entry(std::string_view key, std::string_view value)'],['../classlimelight_1_1sim_1_1detail_1_1MsgPackWriter.html#ad11c1a18da07780dc28cf4c2a9a3925a',1,'limelight::sim::detail::MsgPackWriter::Entry(std::string_view key, const char *value)'],['../classlimelight_1_1sim_1_1detail_1_1MsgPackWriter.html#a5bfe2d571e4d47619c0291b49790ebbb',1,'limelight::sim::detail::MsgPackWriter::Entry(std::string_view key, double value)'],['../classlimelight_1_1sim_1_1detail_1_1MsgPackWriter.html#a40876225f0123e7d85146b4657569fdb',1,'limelight::sim::detail::MsgPackWriter::Entry(std::string_view key, int64_t value)'],['../classlimelight_1_1sim_1_1detail_1_1MsgPackWriter.html#a67b7c13b84e8c86fb43c9cad4ddb9e6a',1,'limelight::sim::detail::MsgPackWriter::Entry(std::string_view key, bool value)'],['../classlimelight_1_1sim_1_1detail_1_1MsgPackWriter.html#a1ab52cb90afd22c04c8252d33816ccb0',1,'limelight::sim::detail::MsgPackWriter::Entry(std::string_view key, std::span&lt; const double &gt; values)']]],
-  ['error_4',['error',['../classlimelight_1_1LimelightResults.html#a3edfb44db6df8188fed39c5e1bde0578',1,'limelight::LimelightResults']]],
-  ['estimateposes_5',['EstimatePoses',['../structlimelight_1_1sim_1_1LimelightSim_1_1Impl.html#a4777b1dcd91f7582237daabfb679ab6e',1,'limelight::sim::LimelightSim::Impl']]],
-  ['external_6',['EXTERNAL',['../namespacelimelight.html#a455b1b33a8e4588648a5c371331464aaa3932d629fb5e2be9d09b3a4485b3cc9d',1,'limelight']]],
-  ['external_5fseed_5finternal_7',['EXTERNAL_SEED_INTERNAL',['../namespacelimelight.html#a455b1b33a8e4588648a5c371331464aaa2135eb1fa39d0654587bbe80db2373b3',1,'limelight']]]
+  ['enabled_0',['enabled',['../structlimelight_1_1RewindData.html#ad1c03279b012c8ad41adcf03ceb4d3ca',1,'limelight::RewindData']]],
+  ['error_1',['error',['../classlimelight_1_1LimelightResults.html#a3edfb44db6df8188fed39c5e1bde0578',1,'limelight::LimelightResults']]],
+  ['external_2',['EXTERNAL',['../namespacelimelight.html#a455b1b33a8e4588648a5c371331464aaa3932d629fb5e2be9d09b3a4485b3cc9d',1,'limelight']]],
+  ['external_5fseed_5finternal_3',['EXTERNAL_SEED_INTERNAL',['../namespacelimelight.html#a455b1b33a8e4588648a5c371331464aaa2135eb1fa39d0654587bbe80db2373b3',1,'limelight']]]
 ];

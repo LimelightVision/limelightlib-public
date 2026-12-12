@@ -12,9 +12,10 @@ modify the library or cannot use vendordeps.
 ## Java
 
 Copy the `java/` folder into your robot project as
-`src/main/java/com/limelightvision/`. The files declare
-`package com.limelightvision;`, one public type per file, so import them with
-`import com.limelightvision.Limelight;` and so on. Change the package line in
+`src/main/java/com/limelightvision/` (including `sim/` for `LimelightSim`). The
+files declare `package com.limelightvision;` and `package com.limelightvision.sim;`,
+one public type per file, so import them with `import com.limelightvision.Limelight;`
+and `import com.limelightvision.sim.LimelightSim;`. Change the package line in
 every file if you move them.
 
 ## C++
@@ -22,8 +23,10 @@ every file if you move them.
 Copy the contents of the `cpp/` folder into your robot project's
 `src/main/include/` so you have `src/main/include/Limelight.h` and
 `src/main/include/limelight/`. Then `#include "limelight/Limelight.h"` (the
-top-level `Limelight.h` is a one-line shim that does the same). The library is
-header-only, one type per header, in the `limelight` namespace.
+top-level `Limelight.h` is a one-line shim that does the same) and
+`#include "limelight/sim/LimelightSim.h"` for desktop simulation. The library is
+header-only, one type per header, in the `limelight` and `limelight::sim`
+namespaces.
 
 ## Requirements
 

@@ -73,6 +73,7 @@ loadScripts(document, 'script');</script>
 <li><a href="#setFieldMap(com.limelightvision.FieldMap)" tabindex="0">setFieldMap(FieldMap)</a></li>
 <li><a href="#setCameraPose(org.wpilib.math.geometry.Pose3d)" tabindex="0">setCameraPose(Pose3d)</a></li>
 <li><a href="#setPipeline(int,com.limelightvision.PipelineConfiguration)" tabindex="0">setPipeline(int, PipelineConfiguration)</a></li>
+<li><a href="#clearPipeline(int)" tabindex="0">clearPipeline(int)</a></li>
 <li><a href="#withSeed(long)" tabindex="0">withSeed(long)</a></li>
 <li><a href="#withMaxRange(double)" tabindex="0">withMaxRange(double)</a></li>
 <li><a href="#withMaxViewAngle(double)" tabindex="0">withMaxViewAngle(double)</a></li>
@@ -191,90 +192,96 @@ sim.update(drivetrainSim.getPose());
 <div class="table-header col-first">Modifier and Type</div>
 <div class="table-header col-second">Method</div>
 <div class="table-header col-last">Description</div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#close()" class="member-name-link">close</a>()</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>int[]</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getVisibleTagIds()" class="member-name-link">getVisibleTagIds</a>()</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="LimelightSim.html" title="class in com.limelightvision.sim">LimelightSim</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#clearPipeline(int)" class="member-name-link">clearPipeline</a><wbr>(int&nbsp;index)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Clears any pipeline assignment at the given index, returning it to the default AprilTag
+pipeline.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#close()" class="member-name-link">close</a>()</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>int[]</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getVisibleTagIds()" class="member-name-link">getVisibleTagIds</a>()</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Returns the IDs of the tags visible in the most recent frame.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="LimelightSim.html" title="class in com.limelightvision.sim">LimelightSim</a></code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#setCameraPose(org.wpilib.math.geometry.Pose3d)" class="member-name-link">setCameraPose</a><wbr>(org.wpilib.math.geometry.Pose3d&nbsp;pose)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="LimelightSim.html" title="class in com.limelightvision.sim">LimelightSim</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#setCameraPose(org.wpilib.math.geometry.Pose3d)" class="member-name-link">setCameraPose</a><wbr>(org.wpilib.math.geometry.Pose3d&nbsp;pose)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Sets the camera pose in robot space.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="LimelightSim.html" title="class in com.limelightvision.sim">LimelightSim</a></code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#setFieldMap(com.limelightvision.FieldMap)" class="member-name-link">setFieldMap</a><wbr>(<a href="../FieldMap.html" title="class in com.limelightvision">FieldMap</a>&nbsp;map)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="LimelightSim.html" title="class in com.limelightvision.sim">LimelightSim</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#setFieldMap(com.limelightvision.FieldMap)" class="member-name-link">setFieldMap</a><wbr>(<a href="../FieldMap.html" title="class in com.limelightvision">FieldMap</a>&nbsp;map)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Sets the field map directly.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="LimelightSim.html" title="class in com.limelightvision.sim">LimelightSim</a></code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#setPipeline(int,com.limelightvision.PipelineConfiguration)" class="member-name-link">setPipeline</a><wbr>(int&nbsp;index,
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="LimelightSim.html" title="class in com.limelightvision.sim">LimelightSim</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#setPipeline(int,com.limelightvision.PipelineConfiguration)" class="member-name-link">setPipeline</a><wbr>(int&nbsp;index,
  <a href="../PipelineConfiguration.html" title="class in com.limelightvision">PipelineConfiguration</a>&nbsp;config)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Assigns a pipeline file to a pipeline index, so <a href="../Limelight.html#setPipelineIndex(int)"><code>Limelight.setPipelineIndex(int)</code></a> selects it
 in sim the way the web UI pipeline at that index would on the robot.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#update(org.wpilib.math.geometry.Pose2d)" class="member-name-link">update</a><wbr>(org.wpilib.math.geometry.Pose2d&nbsp;robotPose)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">Advances the simulation with the true robot pose.</div>
-</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#update(org.wpilib.math.geometry.Pose3d)" class="member-name-link">update</a><wbr>(org.wpilib.math.geometry.Pose3d&nbsp;robotPose)</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#update(org.wpilib.math.geometry.Pose2d)" class="member-name-link">update</a><wbr>(org.wpilib.math.geometry.Pose2d&nbsp;robotPose)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Advances the simulation with the true robot pose.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="LimelightSim.html" title="class in com.limelightvision.sim">LimelightSim</a></code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#withDisconnections(double,double)" class="member-name-link">withDisconnections</a><wbr>(double&nbsp;disconnectsPerSecond,
- double&nbsp;reconnectSeconds)</code></div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#update(org.wpilib.math.geometry.Pose3d)" class="member-name-link">update</a><wbr>(org.wpilib.math.geometry.Pose3d&nbsp;robotPose)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">Simulates the camera dropping off the network.</div>
+<div class="block">Advances the simulation with the true robot pose.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="LimelightSim.html" title="class in com.limelightvision.sim">LimelightSim</a></code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#withFrameRate(double)" class="member-name-link">withFrameRate</a><wbr>(double&nbsp;framesPerSecond)</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#withDisconnections(double,double)" class="member-name-link">withDisconnections</a><wbr>(double&nbsp;disconnectsPerSecond,
+ double&nbsp;reconnectSeconds)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">Overrides the preset's frame rate.</div>
+<div class="block">Simulates the camera dropping off the network.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="LimelightSim.html" title="class in com.limelightvision.sim">LimelightSim</a></code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#withGroundContact(double,double)" class="member-name-link">withGroundContact</a><wbr>(double&nbsp;wheelbaseMeters,
- double&nbsp;trackWidthMeters)</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#withFrameRate(double)" class="member-name-link">withFrameRate</a><wbr>(double&nbsp;framesPerSecond)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Overrides the preset's frame rate.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="LimelightSim.html" title="class in com.limelightvision.sim">LimelightSim</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#withGroundContact(double,double)" class="member-name-link">withGroundContact</a><wbr>(double&nbsp;wheelbaseMeters,
+ double&nbsp;trackWidthMeters)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Makes the robot follow the field mesh: on a bump or a ramp it rises and tilts the way a rigid
 chassis does.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="LimelightSim.html" title="class in com.limelightvision.sim">LimelightSim</a></code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#withLatency(double,double,double,double)" class="member-name-link">withLatency</a><wbr>(double&nbsp;captureMinMs,
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="LimelightSim.html" title="class in com.limelightvision.sim">LimelightSim</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#withLatency(double,double,double,double)" class="member-name-link">withLatency</a><wbr>(double&nbsp;captureMinMs,
  double&nbsp;captureMaxMs,
  double&nbsp;targetingMinMs,
  double&nbsp;targetingMaxMs)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Sets the latency ranges the sim reports.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="LimelightSim.html" title="class in com.limelightvision.sim">LimelightSim</a></code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#withMaxRange(double)" class="member-name-link">withMaxRange</a><wbr>(double&nbsp;meters)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="LimelightSim.html" title="class in com.limelightvision.sim">LimelightSim</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#withMaxRange(double)" class="member-name-link">withMaxRange</a><wbr>(double&nbsp;meters)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Sets how far the sim can see a tag.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="LimelightSim.html" title="class in com.limelightvision.sim">LimelightSim</a></code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#withMaxViewAngle(double)" class="member-name-link">withMaxViewAngle</a><wbr>(double&nbsp;degrees)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="LimelightSim.html" title="class in com.limelightvision.sim">LimelightSim</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#withMaxViewAngle(double)" class="member-name-link">withMaxViewAngle</a><wbr>(double&nbsp;degrees)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Sets the steepest angle at which a tag is still detected.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="LimelightSim.html" title="class in com.limelightvision.sim">LimelightSim</a></code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#withPixelNoise(double)" class="member-name-link">withPixelNoise</a><wbr>(double&nbsp;pixels)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="LimelightSim.html" title="class in com.limelightvision.sim">LimelightSim</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#withPixelNoise(double)" class="member-name-link">withPixelNoise</a><wbr>(double&nbsp;pixels)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Sets the corner detection noise in pixels.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="LimelightSim.html" title="class in com.limelightvision.sim">LimelightSim</a></code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#withSeed(long)" class="member-name-link">withSeed</a><wbr>(long&nbsp;seed)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="LimelightSim.html" title="class in com.limelightvision.sim">LimelightSim</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#withSeed(long)" class="member-name-link">withSeed</a><wbr>(long&nbsp;seed)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Seeds the noise source so a run is repeatable.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="LimelightSim.html" title="class in com.limelightvision.sim">LimelightSim</a></code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#withVisualization(boolean)" class="member-name-link">withVisualization</a><wbr>(boolean&nbsp;enabled)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="LimelightSim.html" title="class in com.limelightvision.sim">LimelightSim</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#withVisualization(boolean)" class="member-name-link">withVisualization</a><wbr>(boolean&nbsp;enabled)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Enables or disables the visualization topics under <code>limelight_sim/&lt;name&gt;/</code>: the camera
 pose in field space, the visible tag poses, and the true robot pose, for AdvantageScope and
 Glass.</div>
@@ -405,6 +412,22 @@ assignment are AprilTag pipelines with no ID filter.</div>
 <dt>Parameters:</dt>
 <dd><code>index</code> - Pipeline index, 0-9</dd>
 <dd><code>config</code> - The pipeline file. An invalid configuration clears the assignment</dd>
+<dt>Returns:</dt>
+<dd>this, for chaining</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="clearPipeline(int)">
+<h3>clearPipeline</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="LimelightSim.html" title="class in com.limelightvision.sim">LimelightSim</a></span>&nbsp;<span class="element-name">clearPipeline</span><wbr><span class="parameters">(int&nbsp;index)</span></div>
+<div class="block">Clears any pipeline assignment at the given index, returning it to the default AprilTag
+pipeline.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>index</code> - Pipeline index, 0-9</dd>
 <dt>Returns:</dt>
 <dd>this, for chaining</dd>
 </dl>

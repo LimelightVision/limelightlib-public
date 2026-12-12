@@ -282,7 +282,7 @@ Public Member Functions</h2></td></tr>
 <tr class="memdesc:a98a36caf4bd903a05097edddeab17eb8"><td class="mdescLeft">&#160;</td><td class="mdescRight">(ADVANCED) Sets the full individual robot orientation of this camera for the MegaTag2 algorithm.  <br /></td></tr>
 <tr class="separator:a98a36caf4bd903a05097edddeab17eb8"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a0cd786a77d7028518cd2f26f3a11a311" id="r_a0cd786a77d7028518cd2f26f3a11a311"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classlimelight_1_1Limelight.html#a0cd786a77d7028518cd2f26f3a11a311">SetUseSharedOrientation</a> (bool useShared)</td></tr>
-<tr class="memdesc:a0cd786a77d7028518cd2f26f3a11a311"><td class="mdescLeft">&#160;</td><td class="mdescRight">(ADVANCED) Controls whether this camera reads the shared orientation from <a class="el" href="classlimelight_1_1Limelight.html#af4650dedf21ac1b8c0616bc69d44643e" title="Sets the robot orientation for MegaTag2 on the shared &quot;limelightshared&quot; table.">SetSharedRobotOrientation()</a>.  <br /></td></tr>
+<tr class="memdesc:a0cd786a77d7028518cd2f26f3a11a311"><td class="mdescLeft">&#160;</td><td class="mdescRight">(ADVANCED) Controls whether this camera reads the shared orientation from <a class="el" href="classlimelight_1_1Limelight.html#a152deddefbea1b3b4e69c05ac699b422" title="Sets the robot orientation for MegaTag2 on the shared &quot;limelightshared&quot; table.">SetSharedRobotOrientation()</a>.  <br /></td></tr>
 <tr class="separator:a0cd786a77d7028518cd2f26f3a11a311"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a00af3be2fd6e2acf2be73d277d7682e0" id="r_a00af3be2fd6e2acf2be73d277d7682e0"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classlimelight_1_1Limelight.html#a00af3be2fd6e2acf2be73d277d7682e0">SetIMUMode</a> (<a class="el" href="namespacelimelight.html#a455b1b33a8e4588648a5c371331464aa">IMUMode</a> mode)</td></tr>
 <tr class="memdesc:a00af3be2fd6e2acf2be73d277d7682e0"><td class="mdescLeft">&#160;</td><td class="mdescRight">Configures the robot-yaw source for MegaTag2 localization.  <br /></td></tr>
@@ -332,27 +332,27 @@ Public Member Functions</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="pub-static-methods" name="pub-static-methods"></a>
 Static Public Member Functions</h2></td></tr>
-<tr class="memitem:ada556a6fe4fb2c02f6b161a6c3b50559" id="r_ada556a6fe4fb2c02f6b161a6c3b50559"><td class="memItemLeft" align="right" valign="top">static <a class="el" href="classlimelight_1_1LimelightResults.html">LimelightResults</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classlimelight_1_1Limelight.html#ada556a6fe4fb2c02f6b161a6c3b50559">Decode</a> (std::span&lt; const uint8_t &gt; envelope)</td></tr>
-<tr class="memdesc:ada556a6fe4fb2c02f6b161a6c3b50559"><td class="mdescLeft">&#160;</td><td class="mdescRight">Decodes a results envelope from raw MessagePack bytes.  <br /></td></tr>
-<tr class="separator:ada556a6fe4fb2c02f6b161a6c3b50559"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a7bd13c7c7389e11165c9bb29cef6aed9" id="r_a7bd13c7c7389e11165c9bb29cef6aed9"><td class="memItemLeft" align="right" valign="top">static <a class="el" href="classlimelight_1_1LimelightResults.html">LimelightResults</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classlimelight_1_1Limelight.html#a7bd13c7c7389e11165c9bb29cef6aed9">Decode</a> (std::span&lt; const uint8_t &gt; envelope, int64_t receiveTimestampMicros)</td></tr>
-<tr class="memdesc:a7bd13c7c7389e11165c9bb29cef6aed9"><td class="mdescLeft">&#160;</td><td class="mdescRight">Decodes a results envelope and stamps it with its NetworkTables receive time.  <br /></td></tr>
-<tr class="separator:a7bd13c7c7389e11165c9bb29cef6aed9"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a77d6baf293b6ded95e2e4dfdeec2b26a" id="r_a77d6baf293b6ded95e2e4dfdeec2b26a"><td class="memItemLeft" align="right" valign="top">static void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classlimelight_1_1Limelight.html#a77d6baf293b6ded95e2e4dfdeec2b26a">SetSharedMap</a> (const <a class="el" href="classlimelight_1_1FieldMap.html">FieldMap</a> &amp;fieldMap)</td></tr>
-<tr class="memdesc:a77d6baf293b6ded95e2e4dfdeec2b26a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Publishes a shared field map on the "limelightshared" table.  <br /></td></tr>
-<tr class="separator:a77d6baf293b6ded95e2e4dfdeec2b26a"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a4f7f4aaa058ebec6d7e6f424eb2faf7a" id="r_a4f7f4aaa058ebec6d7e6f424eb2faf7a"><td class="memItemLeft" align="right" valign="top">static void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classlimelight_1_1Limelight.html#a4f7f4aaa058ebec6d7e6f424eb2faf7a">ClearSharedMap</a> ()</td></tr>
-<tr class="memdesc:a4f7f4aaa058ebec6d7e6f424eb2faf7a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Clears the shared field map.  <br /></td></tr>
-<tr class="separator:a4f7f4aaa058ebec6d7e6f424eb2faf7a"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:af4650dedf21ac1b8c0616bc69d44643e" id="r_af4650dedf21ac1b8c0616bc69d44643e"><td class="memItemLeft" align="right" valign="top">static void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classlimelight_1_1Limelight.html#af4650dedf21ac1b8c0616bc69d44643e">SetSharedRobotOrientation</a> (wpi::units::degree_t yaw)</td></tr>
-<tr class="memdesc:af4650dedf21ac1b8c0616bc69d44643e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sets the robot orientation for MegaTag2 on the shared "limelightshared" table.  <br /></td></tr>
-<tr class="separator:af4650dedf21ac1b8c0616bc69d44643e"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a41d54717dab2f1d4e133b8ca2250b83c" id="r_a41d54717dab2f1d4e133b8ca2250b83c"><td class="memItemLeft" align="right" valign="top">static void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classlimelight_1_1Limelight.html#a41d54717dab2f1d4e133b8ca2250b83c">SetSharedRobotOrientation</a> (wpi::units::degree_t yaw, wpi::units::degrees_per_second_t yawRate, wpi::units::degree_t pitch, wpi::units::degrees_per_second_t pitchRate, wpi::units::degree_t roll, wpi::units::degrees_per_second_t rollRate)</td></tr>
-<tr class="memdesc:a41d54717dab2f1d4e133b8ca2250b83c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sets the full shared robot orientation for MegaTag2 on the "limelightshared" table.  <br /></td></tr>
-<tr class="separator:a41d54717dab2f1d4e133b8ca2250b83c"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a5988eedf226748211aed170828a3bf7a" id="r_a5988eedf226748211aed170828a3bf7a"><td class="memItemLeft" align="right" valign="top">static void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classlimelight_1_1Limelight.html#a5988eedf226748211aed170828a3bf7a">FlushNT</a> ()</td></tr>
-<tr class="memdesc:a5988eedf226748211aed170828a3bf7a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Flushes NetworkTables immediately.  <br /></td></tr>
-<tr class="separator:a5988eedf226748211aed170828a3bf7a"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a24219e0b64a22187effe6e619cd69383" id="r_a24219e0b64a22187effe6e619cd69383"><td class="memItemLeft" align="right" valign="top">static <a class="el" href="classlimelight_1_1LimelightResults.html">LimelightResults</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classlimelight_1_1Limelight.html#a24219e0b64a22187effe6e619cd69383">Decode</a> (std::span&lt; const uint8_t &gt; envelope)</td></tr>
+<tr class="memdesc:a24219e0b64a22187effe6e619cd69383"><td class="mdescLeft">&#160;</td><td class="mdescRight">Decodes a results envelope from raw MessagePack bytes.  <br /></td></tr>
+<tr class="separator:a24219e0b64a22187effe6e619cd69383"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a1ed839d481249d2fe4e5c8e7e68d2bd1" id="r_a1ed839d481249d2fe4e5c8e7e68d2bd1"><td class="memItemLeft" align="right" valign="top">static <a class="el" href="classlimelight_1_1LimelightResults.html">LimelightResults</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classlimelight_1_1Limelight.html#a1ed839d481249d2fe4e5c8e7e68d2bd1">Decode</a> (std::span&lt; const uint8_t &gt; envelope, int64_t receiveTimestampMicros)</td></tr>
+<tr class="memdesc:a1ed839d481249d2fe4e5c8e7e68d2bd1"><td class="mdescLeft">&#160;</td><td class="mdescRight">Decodes a results envelope and stamps it with its NetworkTables receive time.  <br /></td></tr>
+<tr class="separator:a1ed839d481249d2fe4e5c8e7e68d2bd1"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a970e4410d388ae0c0b6267accf32432e" id="r_a970e4410d388ae0c0b6267accf32432e"><td class="memItemLeft" align="right" valign="top">static void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classlimelight_1_1Limelight.html#a970e4410d388ae0c0b6267accf32432e">SetSharedMap</a> (const <a class="el" href="classlimelight_1_1FieldMap.html">FieldMap</a> &amp;fieldMap)</td></tr>
+<tr class="memdesc:a970e4410d388ae0c0b6267accf32432e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Publishes a shared field map on the "limelightshared" table.  <br /></td></tr>
+<tr class="separator:a970e4410d388ae0c0b6267accf32432e"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ac381baa8b860c87f867d26fb2eb9df75" id="r_ac381baa8b860c87f867d26fb2eb9df75"><td class="memItemLeft" align="right" valign="top">static void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classlimelight_1_1Limelight.html#ac381baa8b860c87f867d26fb2eb9df75">ClearSharedMap</a> ()</td></tr>
+<tr class="memdesc:ac381baa8b860c87f867d26fb2eb9df75"><td class="mdescLeft">&#160;</td><td class="mdescRight">Clears the shared field map.  <br /></td></tr>
+<tr class="separator:ac381baa8b860c87f867d26fb2eb9df75"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a152deddefbea1b3b4e69c05ac699b422" id="r_a152deddefbea1b3b4e69c05ac699b422"><td class="memItemLeft" align="right" valign="top">static void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classlimelight_1_1Limelight.html#a152deddefbea1b3b4e69c05ac699b422">SetSharedRobotOrientation</a> (wpi::units::degree_t yaw)</td></tr>
+<tr class="memdesc:a152deddefbea1b3b4e69c05ac699b422"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sets the robot orientation for MegaTag2 on the shared "limelightshared" table.  <br /></td></tr>
+<tr class="separator:a152deddefbea1b3b4e69c05ac699b422"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:aebfa1cc36a7c6ba0ca3a88ca77d792ce" id="r_aebfa1cc36a7c6ba0ca3a88ca77d792ce"><td class="memItemLeft" align="right" valign="top">static void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classlimelight_1_1Limelight.html#aebfa1cc36a7c6ba0ca3a88ca77d792ce">SetSharedRobotOrientation</a> (wpi::units::degree_t yaw, wpi::units::degrees_per_second_t yawRate, wpi::units::degree_t pitch, wpi::units::degrees_per_second_t pitchRate, wpi::units::degree_t roll, wpi::units::degrees_per_second_t rollRate)</td></tr>
+<tr class="memdesc:aebfa1cc36a7c6ba0ca3a88ca77d792ce"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sets the full shared robot orientation for MegaTag2 on the "limelightshared" table.  <br /></td></tr>
+<tr class="separator:aebfa1cc36a7c6ba0ca3a88ca77d792ce"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a1bbe5b7c17e91e540aa9965634df1dba" id="r_a1bbe5b7c17e91e540aa9965634df1dba"><td class="memItemLeft" align="right" valign="top">static void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classlimelight_1_1Limelight.html#a1bbe5b7c17e91e540aa9965634df1dba">FlushNT</a> ()</td></tr>
+<tr class="memdesc:a1bbe5b7c17e91e540aa9965634df1dba"><td class="mdescLeft">&#160;</td><td class="mdescRight">Flushes NetworkTables immediately.  <br /></td></tr>
+<tr class="separator:a1bbe5b7c17e91e540aa9965634df1dba"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="pub-static-attribs" name="pub-static-attribs"></a>
 Static Public Attributes</h2></td></tr>
@@ -401,7 +401,7 @@ Static Public Attributes</h2></td></tr>
 <div class="line">}</div>
 <div class="line">drivetrain.ArcadeDrive(forward, turn);</div>
 <div class="ttc" id="aclasslimelight_1_1Limelight_html"><div class="ttname"><a href="classlimelight_1_1Limelight.html">limelight::Limelight</a></div><div class="ttdef"><b>Definition</b> limelight/Limelight.h:234</div></div>
-<div class="ttc" id="aclasslimelight_1_1Limelight_html_a29dfb5e54368c2b096e79f5b7ed92e0b"><div class="ttname"><a href="classlimelight_1_1Limelight.html#a29dfb5e54368c2b096e79f5b7ed92e0b">limelight::Limelight::GetTX</a></div><div class="ttdeci">wpi::units::degree_t GetTX()</div><div class="ttdef"><b>Definition</b> LimelightImpl.h:192</div></div>
+<div class="ttc" id="aclasslimelight_1_1Limelight_html_a29dfb5e54368c2b096e79f5b7ed92e0b"><div class="ttname"><a href="classlimelight_1_1Limelight.html#a29dfb5e54368c2b096e79f5b7ed92e0b">limelight::Limelight::GetTX</a></div><div class="ttdeci">wpi::units::degree_t GetTX()</div></div>
 </div><!-- fragment --><h3>MegaTag1 localization</h3>
 <div class="fragment"><div class="line"><span class="keyword">using namespace </span>wpi::units::literals;</div>
 <div class="line">wpi::math::Pose3d cameraPoseRobotSpace{0.30_m, 0.0_m, 0.20_m,</div>
@@ -415,7 +415,7 @@ Static Public Attributes</h2></td></tr>
 <div class="line">                                     estimate.timestamp,</div>
 <div class="line">                                     estimate.stdDevs);</div>
 <div class="line">}</div>
-<div class="ttc" id="aclasslimelight_1_1Limelight_html_a7ca72daf5fa65c6219f03a2c5d805ad7"><div class="ttname"><a href="classlimelight_1_1Limelight.html#a7ca72daf5fa65c6219f03a2c5d805ad7">limelight::Limelight::ReadAcceptedPoseEstimates</a></div><div class="ttdeci">std::vector&lt; PoseEstimate &gt; ReadAcceptedPoseEstimates(PoseEstimateType type)</div><div class="ttdoc">Reads every frame received since the last queue read.</div><div class="ttdef"><b>Definition</b> LimelightImpl.h:304</div></div>
+<div class="ttc" id="aclasslimelight_1_1Limelight_html_a7ca72daf5fa65c6219f03a2c5d805ad7"><div class="ttname"><a href="classlimelight_1_1Limelight.html#a7ca72daf5fa65c6219f03a2c5d805ad7">limelight::Limelight::ReadAcceptedPoseEstimates</a></div><div class="ttdeci">std::vector&lt; PoseEstimate &gt; ReadAcceptedPoseEstimates(PoseEstimateType type)</div><div class="ttdoc">Reads every frame received since the last queue read.</div></div>
 <div class="ttc" id="anamespacelimelight_html"><div class="ttname"><a href="namespacelimelight.html">limelight</a></div><div class="ttdef"><b>Definition</b> BarcodeTarget.h:10</div></div>
 <div class="ttc" id="anamespacelimelight_html_a255aff3b61615749d53ad8349a797328"><div class="ttname"><a href="namespacelimelight.html#a255aff3b61615749d53ad8349a797328">limelight::PoseEstimateType</a></div><div class="ttdeci">PoseEstimateType</div><div class="ttdoc">The robot pose estimate outputs.</div><div class="ttdef"><b>Definition</b> PoseEstimateType.h:20</div></div>
 <div class="ttc" id="anamespacelimelight_html_a255aff3b61615749d53ad8349a797328aa1902b37417ff417cfe360fa4baaad9b"><div class="ttname"><a href="namespacelimelight.html#a255aff3b61615749d53ad8349a797328aa1902b37417ff417cfe360fa4baaad9b">limelight::PoseEstimateType::MT1_WPIBLUE</a></div><div class="ttdeci">@ MT1_WPIBLUE</div><div class="ttdoc">MegaTag1, WPILib blue-alliance-corner origin (botpose_wpiblue)</div></div>
@@ -426,14 +426,14 @@ Static Public Attributes</h2></td></tr>
 <div class="line"><a class="code hl_class" href="classlimelight_1_1Limelight.html">limelight::Limelight</a> camera{<span class="stringliteral">&quot;limelight&quot;</span>, cameraPoseRobotSpace};</div>
 <div class="line"> </div>
 <div class="line"><span class="comment">// Each robot loop</span></div>
-<div class="line"><a class="code hl_function" href="classlimelight_1_1Limelight.html#af4650dedf21ac1b8c0616bc69d44643e">limelight::Limelight::SetSharedRobotOrientation</a>(robotYaw);</div>
+<div class="line"><a class="code hl_function" href="classlimelight_1_1Limelight.html#a152deddefbea1b3b4e69c05ac699b422">limelight::Limelight::SetSharedRobotOrientation</a>(robotYaw);</div>
 <div class="line"><span class="keywordflow">for</span> (<span class="keyword">const</span> <span class="keyword">auto</span>&amp; estimate : camera.<a class="code hl_function" href="classlimelight_1_1Limelight.html#a7ca72daf5fa65c6219f03a2c5d805ad7">ReadAcceptedPoseEstimates</a>(</div>
 <div class="line">         <a class="code hl_namespace" href="namespacelimelight.html">limelight</a>::<a class="code hl_enumeration" href="namespacelimelight.html#a255aff3b61615749d53ad8349a797328">PoseEstimateType</a>::<a class="code hl_enumvalue" href="namespacelimelight.html#a255aff3b61615749d53ad8349a797328a949e6cd1fd7398ffcc1f9e0d5c4ceb93">MT2_WPIBLUE</a>)) {</div>
 <div class="line">  poseEstimator.AddVisionMeasurement(estimate.pose,</div>
 <div class="line">                                     estimate.timestamp,</div>
 <div class="line">                                     estimate.stdDevs);</div>
 <div class="line">}</div>
-<div class="ttc" id="aclasslimelight_1_1Limelight_html_af4650dedf21ac1b8c0616bc69d44643e"><div class="ttname"><a href="classlimelight_1_1Limelight.html#af4650dedf21ac1b8c0616bc69d44643e">limelight::Limelight::SetSharedRobotOrientation</a></div><div class="ttdeci">static void SetSharedRobotOrientation(wpi::units::degree_t yaw)</div><div class="ttdoc">Sets the robot orientation for MegaTag2 on the shared &quot;limelightshared&quot; table.</div><div class="ttdef"><b>Definition</b> LimelightImpl.h:542</div></div>
+<div class="ttc" id="aclasslimelight_1_1Limelight_html_a152deddefbea1b3b4e69c05ac699b422"><div class="ttname"><a href="classlimelight_1_1Limelight.html#a152deddefbea1b3b4e69c05ac699b422">limelight::Limelight::SetSharedRobotOrientation</a></div><div class="ttdeci">static void SetSharedRobotOrientation(wpi::units::degree_t yaw)</div><div class="ttdoc">Sets the robot orientation for MegaTag2 on the shared &quot;limelightshared&quot; table.</div></div>
 <div class="ttc" id="anamespacelimelight_html_a255aff3b61615749d53ad8349a797328a949e6cd1fd7398ffcc1f9e0d5c4ceb93"><div class="ttname"><a href="namespacelimelight.html#a255aff3b61615749d53ad8349a797328a949e6cd1fd7398ffcc1f9e0d5c4ceb93">limelight::PoseEstimateType::MT2_WPIBLUE</a></div><div class="ttdeci">@ MT2_WPIBLUE</div><div class="ttdoc">MegaTag2, WPILib blue-alliance-corner origin (botpose_orb_wpiblue)</div></div>
 </div><!-- fragment --><h3>Configured MegaTag1 and MegaTag2</h3>
 <p>This example configures every filter and standard deviation scaling term. MT1 scales XY uncertainty linearly with distance and clamps it to 0.05-2.0 meters. MT2 scales it by the square root of distance and clamps it to 0.0001-2.0 meters. Both divide by the square root of the fielded tag count. Vision heading is not fused. The field bounds are for the 2026 welded field. Tune the other thresholds on your robot. </p><div class="fragment"><div class="line"><span class="keyword">using namespace </span>wpi::units::literals;</div>
@@ -444,7 +444,7 @@ Static Public Attributes</h2></td></tr>
 <div class="line"> </div>
 <div class="line"><span class="comment">// Start from the default so you do not have to set every value.</span></div>
 <div class="line"><a class="code hl_class" href="classlimelight_1_1PoseEstimateConfig.html">PoseEstimateConfig</a> mt1Config =</div>
-<div class="line">    <a class="code hl_function" href="classlimelight_1_1PoseEstimateConfig.html#affda66172e6b0ad1e14f6d277f4b7d53">PoseEstimateConfig::DefaultMT1</a>()</div>
+<div class="line">    <a class="code hl_function" href="classlimelight_1_1PoseEstimateConfig.html#a8b47b8dc57a1e03c21b0775921e0cc35">PoseEstimateConfig::DefaultMT1</a>()</div>
 <div class="line">        .<a class="code hl_function" href="classlimelight_1_1PoseEstimateConfig.html#a40d1651ff73a71a1de01f43d957da378">WithMinTagCount</a>(1)</div>
 <div class="line">        <span class="comment">// MT1 needs low-ambiguity perspectives.</span></div>
 <div class="line">        .<a class="code hl_function" href="classlimelight_1_1PoseEstimateConfig.html#a2932cee172f09c14b931cf995cbe827d">WithMaxSingleTagAmbiguity</a>(0.7)</div>
@@ -465,7 +465,7 @@ Static Public Attributes</h2></td></tr>
 <div class="line">        .<a class="code hl_function" href="classlimelight_1_1PoseEstimateConfig.html#ae83f3aa9784832eb45fa35efd5dd61ab">WithStdDevTagCountDivision</a>(0.5);</div>
 <div class="line"> </div>
 <div class="line"><a class="code hl_class" href="classlimelight_1_1PoseEstimateConfig.html">PoseEstimateConfig</a> mt2Config =</div>
-<div class="line">    <a class="code hl_function" href="classlimelight_1_1PoseEstimateConfig.html#aafe1252624e34459d4764030a323d79e">PoseEstimateConfig::DefaultMT2</a>()</div>
+<div class="line">    <a class="code hl_function" href="classlimelight_1_1PoseEstimateConfig.html#a2e343ed1278bec75cae220e6cd2037cd">PoseEstimateConfig::DefaultMT2</a>()</div>
 <div class="line">        .<a class="code hl_function" href="classlimelight_1_1PoseEstimateConfig.html#a40d1651ff73a71a1de01f43d957da378">WithMinTagCount</a>(1)</div>
 <div class="line">        <span class="comment">// MT2 handles ambiguous perspectives, so accept every tag.</span></div>
 <div class="line">        .<a class="code hl_function" href="classlimelight_1_1PoseEstimateConfig.html#a2932cee172f09c14b931cf995cbe827d">WithMaxSingleTagAmbiguity</a>(1.0)</div>
@@ -495,28 +495,28 @@ Static Public Attributes</h2></td></tr>
 <div class="line">                                    : <a class="code hl_enumvalue" href="namespacelimelight.html#a255aff3b61615749d53ad8349a797328aa1902b37417ff417cfe360fa4baaad9b">PoseEstimateType::MT1_WPIBLUE</a>;</div>
 <div class="line"><span class="keywordflow">if</span> (useMegaTag2) {</div>
 <div class="line">  <span class="comment">// Use your robot pose heading here, not your raw IMU reading.</span></div>
-<div class="line">  <a class="code hl_function" href="classlimelight_1_1Limelight.html#af4650dedf21ac1b8c0616bc69d44643e">Limelight::SetSharedRobotOrientation</a>(robotYaw);</div>
+<div class="line">  <a class="code hl_function" href="classlimelight_1_1Limelight.html#a152deddefbea1b3b4e69c05ac699b422">Limelight::SetSharedRobotOrientation</a>(robotYaw);</div>
 <div class="line">}</div>
 <div class="line"><span class="keywordflow">for</span> (<span class="keyword">const</span> <span class="keyword">auto</span>&amp; estimate : camera.<a class="code hl_function" href="classlimelight_1_1Limelight.html#a7ca72daf5fa65c6219f03a2c5d805ad7">ReadAcceptedPoseEstimates</a>(type)) {</div>
 <div class="line">  poseEstimator.AddVisionMeasurement(estimate.pose, estimate.timestamp,</div>
 <div class="line">                                     estimate.stdDevs);</div>
 <div class="line">}</div>
-<div class="ttc" id="aclasslimelight_1_1Limelight_html_ac45a0b14bca6849cfff479a77772399d"><div class="ttname"><a href="classlimelight_1_1Limelight.html#ac45a0b14bca6849cfff479a77772399d">limelight::Limelight::Limelight</a></div><div class="ttdeci">Limelight()</div><div class="ttdoc">Creates an interface to the Limelight with the default name (&quot;limelight&quot;).</div><div class="ttdef"><b>Definition</b> LimelightImpl.h:38</div></div>
+<div class="ttc" id="aclasslimelight_1_1Limelight_html_ac45a0b14bca6849cfff479a77772399d"><div class="ttname"><a href="classlimelight_1_1Limelight.html#ac45a0b14bca6849cfff479a77772399d">limelight::Limelight::Limelight</a></div><div class="ttdeci">Limelight()</div><div class="ttdoc">Creates an interface to the Limelight with the default name (&quot;limelight&quot;).</div></div>
 <div class="ttc" id="aclasslimelight_1_1PoseEstimateConfig_html"><div class="ttname"><a href="classlimelight_1_1PoseEstimateConfig.html">limelight::PoseEstimateConfig</a></div><div class="ttdoc">A reusable configuration object for rejection filters and standard deviation scaling.</div><div class="ttdef"><b>Definition</b> PoseEstimateConfig.h:47</div></div>
-<div class="ttc" id="aclasslimelight_1_1PoseEstimateConfig_html_a110983417b3e2a623b657d3809f4ab98"><div class="ttname"><a href="classlimelight_1_1PoseEstimateConfig.html#a110983417b3e2a623b657d3809f4ab98">limelight::PoseEstimateConfig::WithStdDevTheta</a></div><div class="ttdeci">PoseEstimateConfig &amp; WithStdDevTheta(wpi::units::radian_t base)</div><div class="ttdoc">Sets the base heading standard deviation in radians.</div><div class="ttdef"><b>Definition</b> PoseEstimateConfigImpl.h:116</div></div>
-<div class="ttc" id="aclasslimelight_1_1PoseEstimateConfig_html_a2932cee172f09c14b931cf995cbe827d"><div class="ttname"><a href="classlimelight_1_1PoseEstimateConfig.html#a2932cee172f09c14b931cf995cbe827d">limelight::PoseEstimateConfig::WithMaxSingleTagAmbiguity</a></div><div class="ttdeci">PoseEstimateConfig &amp; WithMaxSingleTagAmbiguity(double maxSingleTagAmbiguity)</div><div class="ttdoc">Rejects single-tag estimates when the ambiguity of the fielded tag is above this value (0-1).</div><div class="ttdef"><b>Definition</b> PoseEstimateConfigImpl.h:24</div></div>
-<div class="ttc" id="aclasslimelight_1_1PoseEstimateConfig_html_a3f30036f5c7d3405167fac899325873b"><div class="ttname"><a href="classlimelight_1_1PoseEstimateConfig.html#a3f30036f5c7d3405167fac899325873b">limelight::PoseEstimateConfig::WithMinAvgTagArea</a></div><div class="ttdeci">PoseEstimateConfig &amp; WithMinAvgTagArea(double minAvgTagArea)</div><div class="ttdoc">Rejects estimates when the average tag area (percentage of image) is below this value.</div><div class="ttdef"><b>Definition</b> PoseEstimateConfigImpl.h:44</div></div>
-<div class="ttc" id="aclasslimelight_1_1PoseEstimateConfig_html_a40d1651ff73a71a1de01f43d957da378"><div class="ttname"><a href="classlimelight_1_1PoseEstimateConfig.html#a40d1651ff73a71a1de01f43d957da378">limelight::PoseEstimateConfig::WithMinTagCount</a></div><div class="ttdeci">PoseEstimateConfig &amp; WithMinTagCount(int minTagCount)</div><div class="ttdoc">Requires at least this many contributing tags.</div><div class="ttdef"><b>Definition</b> PoseEstimateConfigImpl.h:18</div></div>
-<div class="ttc" id="aclasslimelight_1_1PoseEstimateConfig_html_a9a063b5ba346ea5e5aec34d77e6dc9d0"><div class="ttname"><a href="classlimelight_1_1PoseEstimateConfig.html#a9a063b5ba346ea5e5aec34d77e6dc9d0">limelight::PoseEstimateConfig::WithFieldBounds</a></div><div class="ttdeci">PoseEstimateConfig &amp; WithFieldBounds(wpi::units::meter_t fieldLength, wpi::units::meter_t fieldWidth)</div><div class="ttdoc">Rejects estimates outside the field.</div><div class="ttdef"><b>Definition</b> PoseEstimateConfigImpl.h:50</div></div>
+<div class="ttc" id="aclasslimelight_1_1PoseEstimateConfig_html_a110983417b3e2a623b657d3809f4ab98"><div class="ttname"><a href="classlimelight_1_1PoseEstimateConfig.html#a110983417b3e2a623b657d3809f4ab98">limelight::PoseEstimateConfig::WithStdDevTheta</a></div><div class="ttdeci">PoseEstimateConfig &amp; WithStdDevTheta(wpi::units::radian_t base)</div><div class="ttdoc">Sets the base heading standard deviation in radians.</div></div>
+<div class="ttc" id="aclasslimelight_1_1PoseEstimateConfig_html_a2932cee172f09c14b931cf995cbe827d"><div class="ttname"><a href="classlimelight_1_1PoseEstimateConfig.html#a2932cee172f09c14b931cf995cbe827d">limelight::PoseEstimateConfig::WithMaxSingleTagAmbiguity</a></div><div class="ttdeci">PoseEstimateConfig &amp; WithMaxSingleTagAmbiguity(double maxSingleTagAmbiguity)</div><div class="ttdoc">Rejects single-tag estimates when the ambiguity of the fielded tag is above this value (0-1).</div></div>
+<div class="ttc" id="aclasslimelight_1_1PoseEstimateConfig_html_a2e343ed1278bec75cae220e6cd2037cd"><div class="ttname"><a href="classlimelight_1_1PoseEstimateConfig.html#a2e343ed1278bec75cae220e6cd2037cd">limelight::PoseEstimateConfig::DefaultMT2</a></div><div class="ttdeci">static PoseEstimateConfig DefaultMT2()</div><div class="ttdoc">The MegaTag2 defaults.</div></div>
+<div class="ttc" id="aclasslimelight_1_1PoseEstimateConfig_html_a3f30036f5c7d3405167fac899325873b"><div class="ttname"><a href="classlimelight_1_1PoseEstimateConfig.html#a3f30036f5c7d3405167fac899325873b">limelight::PoseEstimateConfig::WithMinAvgTagArea</a></div><div class="ttdeci">PoseEstimateConfig &amp; WithMinAvgTagArea(double minAvgTagArea)</div><div class="ttdoc">Rejects estimates when the average tag area (percentage of image) is below this value.</div></div>
+<div class="ttc" id="aclasslimelight_1_1PoseEstimateConfig_html_a40d1651ff73a71a1de01f43d957da378"><div class="ttname"><a href="classlimelight_1_1PoseEstimateConfig.html#a40d1651ff73a71a1de01f43d957da378">limelight::PoseEstimateConfig::WithMinTagCount</a></div><div class="ttdeci">PoseEstimateConfig &amp; WithMinTagCount(int minTagCount)</div><div class="ttdoc">Requires at least this many contributing tags.</div></div>
+<div class="ttc" id="aclasslimelight_1_1PoseEstimateConfig_html_a8b47b8dc57a1e03c21b0775921e0cc35"><div class="ttname"><a href="classlimelight_1_1PoseEstimateConfig.html#a8b47b8dc57a1e03c21b0775921e0cc35">limelight::PoseEstimateConfig::DefaultMT1</a></div><div class="ttdeci">static PoseEstimateConfig DefaultMT1()</div><div class="ttdoc">The MegaTag1 defaults.</div></div>
+<div class="ttc" id="aclasslimelight_1_1PoseEstimateConfig_html_a9a063b5ba346ea5e5aec34d77e6dc9d0"><div class="ttname"><a href="classlimelight_1_1PoseEstimateConfig.html#a9a063b5ba346ea5e5aec34d77e6dc9d0">limelight::PoseEstimateConfig::WithFieldBounds</a></div><div class="ttdeci">PoseEstimateConfig &amp; WithFieldBounds(wpi::units::meter_t fieldLength, wpi::units::meter_t fieldWidth)</div><div class="ttdoc">Rejects estimates outside the field.</div></div>
 <div class="ttc" id="aclasslimelight_1_1PoseEstimateConfig_html_aaf8f5a702fe019f353bdd3eef1baa904"><div class="ttname"><a href="classlimelight_1_1PoseEstimateConfig.html#aaf8f5a702fe019f353bdd3eef1baa904">limelight::PoseEstimateConfig::UNTRUSTED</a></div><div class="ttdeci">static constexpr double UNTRUSTED</div><div class="ttdoc">A standard deviation so large that a pose estimator ignores the measurement.</div><div class="ttdef"><b>Definition</b> PoseEstimateConfig.h:88</div></div>
-<div class="ttc" id="aclasslimelight_1_1PoseEstimateConfig_html_aafe1252624e34459d4764030a323d79e"><div class="ttname"><a href="classlimelight_1_1PoseEstimateConfig.html#aafe1252624e34459d4764030a323d79e">limelight::PoseEstimateConfig::DefaultMT2</a></div><div class="ttdeci">static PoseEstimateConfig DefaultMT2()</div><div class="ttdoc">The MegaTag2 defaults.</div><div class="ttdef"><b>Definition</b> PoseEstimateConfigImpl.h:77</div></div>
-<div class="ttc" id="aclasslimelight_1_1PoseEstimateConfig_html_ac63ed1a1b67ea72f7867bc6df11febbc"><div class="ttname"><a href="classlimelight_1_1PoseEstimateConfig.html#ac63ed1a1b67ea72f7867bc6df11febbc">limelight::PoseEstimateConfig::WithStdDevDistanceScaling</a></div><div class="ttdeci">PoseEstimateConfig &amp; WithStdDevDistanceScaling(double exponent)</div><div class="ttdoc">Scales the standard deviations by avgTagDistance^exponent.</div><div class="ttdef"><b>Definition</b> PoseEstimateConfigImpl.h:136</div></div>
-<div class="ttc" id="aclasslimelight_1_1PoseEstimateConfig_html_ad222c85dc4e6398728a93842ed85bf93"><div class="ttname"><a href="classlimelight_1_1PoseEstimateConfig.html#ad222c85dc4e6398728a93842ed85bf93">limelight::PoseEstimateConfig::WithStdDevXY</a></div><div class="ttdeci">PoseEstimateConfig &amp; WithStdDevXY(wpi::units::meter_t base)</div><div class="ttdoc">Sets the base XY standard deviation in meters.</div><div class="ttdef"><b>Definition</b> PoseEstimateConfigImpl.h:97</div></div>
-<div class="ttc" id="aclasslimelight_1_1PoseEstimateConfig_html_ad771a6d289bd3cbcfe8a92f78fa4df29"><div class="ttname"><a href="classlimelight_1_1PoseEstimateConfig.html#ad771a6d289bd3cbcfe8a92f78fa4df29">limelight::PoseEstimateConfig::WithMaxSingleTagDistance</a></div><div class="ttdeci">PoseEstimateConfig &amp; WithMaxSingleTagDistance(wpi::units::meter_t maxSingleTagDistance)</div><div class="ttdoc">Rejects single-tag estimates when the tag is farther than this distance in meters.</div><div class="ttdef"><b>Definition</b> PoseEstimateConfigImpl.h:30</div></div>
-<div class="ttc" id="aclasslimelight_1_1PoseEstimateConfig_html_ada61f8ae45b1a0da2aa55f33059336f0"><div class="ttname"><a href="classlimelight_1_1PoseEstimateConfig.html#ada61f8ae45b1a0da2aa55f33059336f0">limelight::PoseEstimateConfig::WithMaxAvgTagDistance</a></div><div class="ttdeci">PoseEstimateConfig &amp; WithMaxAvgTagDistance(wpi::units::meter_t maxAvgTagDistance)</div><div class="ttdoc">Rejects estimates when the average tag distance is above this value in meters.</div><div class="ttdef"><b>Definition</b> PoseEstimateConfigImpl.h:37</div></div>
-<div class="ttc" id="aclasslimelight_1_1PoseEstimateConfig_html_ae374c65e8e322a6a518d7a46e7f38a0b"><div class="ttname"><a href="classlimelight_1_1PoseEstimateConfig.html#ae374c65e8e322a6a518d7a46e7f38a0b">limelight::PoseEstimateConfig::WithFieldBoundsMargin</a></div><div class="ttdeci">PoseEstimateConfig &amp; WithFieldBoundsMargin(wpi::units::meter_t margin)</div><div class="ttdoc">Sets the margin for the field bounds check.</div><div class="ttdef"><b>Definition</b> PoseEstimateConfigImpl.h:59</div></div>
-<div class="ttc" id="aclasslimelight_1_1PoseEstimateConfig_html_ae83f3aa9784832eb45fa35efd5dd61ab"><div class="ttname"><a href="classlimelight_1_1PoseEstimateConfig.html#ae83f3aa9784832eb45fa35efd5dd61ab">limelight::PoseEstimateConfig::WithStdDevTagCountDivision</a></div><div class="ttdeci">PoseEstimateConfig &amp; WithStdDevTagCountDivision(double exponent)</div><div class="ttdoc">Divides the standard deviations by fieldedTagCount^exponent.</div><div class="ttdef"><b>Definition</b> PoseEstimateConfigImpl.h:155</div></div>
-<div class="ttc" id="aclasslimelight_1_1PoseEstimateConfig_html_affda66172e6b0ad1e14f6d277f4b7d53"><div class="ttname"><a href="classlimelight_1_1PoseEstimateConfig.html#affda66172e6b0ad1e14f6d277f4b7d53">limelight::PoseEstimateConfig::DefaultMT1</a></div><div class="ttdeci">static PoseEstimateConfig DefaultMT1()</div><div class="ttdoc">The MegaTag1 defaults.</div><div class="ttdef"><b>Definition</b> PoseEstimateConfigImpl.h:69</div></div>
+<div class="ttc" id="aclasslimelight_1_1PoseEstimateConfig_html_ac63ed1a1b67ea72f7867bc6df11febbc"><div class="ttname"><a href="classlimelight_1_1PoseEstimateConfig.html#ac63ed1a1b67ea72f7867bc6df11febbc">limelight::PoseEstimateConfig::WithStdDevDistanceScaling</a></div><div class="ttdeci">PoseEstimateConfig &amp; WithStdDevDistanceScaling(double exponent)</div><div class="ttdoc">Scales the standard deviations by avgTagDistance^exponent.</div></div>
+<div class="ttc" id="aclasslimelight_1_1PoseEstimateConfig_html_ad222c85dc4e6398728a93842ed85bf93"><div class="ttname"><a href="classlimelight_1_1PoseEstimateConfig.html#ad222c85dc4e6398728a93842ed85bf93">limelight::PoseEstimateConfig::WithStdDevXY</a></div><div class="ttdeci">PoseEstimateConfig &amp; WithStdDevXY(wpi::units::meter_t base)</div><div class="ttdoc">Sets the base XY standard deviation in meters.</div></div>
+<div class="ttc" id="aclasslimelight_1_1PoseEstimateConfig_html_ad771a6d289bd3cbcfe8a92f78fa4df29"><div class="ttname"><a href="classlimelight_1_1PoseEstimateConfig.html#ad771a6d289bd3cbcfe8a92f78fa4df29">limelight::PoseEstimateConfig::WithMaxSingleTagDistance</a></div><div class="ttdeci">PoseEstimateConfig &amp; WithMaxSingleTagDistance(wpi::units::meter_t maxSingleTagDistance)</div><div class="ttdoc">Rejects single-tag estimates when the tag is farther than this distance in meters.</div></div>
+<div class="ttc" id="aclasslimelight_1_1PoseEstimateConfig_html_ada61f8ae45b1a0da2aa55f33059336f0"><div class="ttname"><a href="classlimelight_1_1PoseEstimateConfig.html#ada61f8ae45b1a0da2aa55f33059336f0">limelight::PoseEstimateConfig::WithMaxAvgTagDistance</a></div><div class="ttdeci">PoseEstimateConfig &amp; WithMaxAvgTagDistance(wpi::units::meter_t maxAvgTagDistance)</div><div class="ttdoc">Rejects estimates when the average tag distance is above this value in meters.</div></div>
+<div class="ttc" id="aclasslimelight_1_1PoseEstimateConfig_html_ae374c65e8e322a6a518d7a46e7f38a0b"><div class="ttname"><a href="classlimelight_1_1PoseEstimateConfig.html#ae374c65e8e322a6a518d7a46e7f38a0b">limelight::PoseEstimateConfig::WithFieldBoundsMargin</a></div><div class="ttdeci">PoseEstimateConfig &amp; WithFieldBoundsMargin(wpi::units::meter_t margin)</div><div class="ttdoc">Sets the margin for the field bounds check.</div></div>
+<div class="ttc" id="aclasslimelight_1_1PoseEstimateConfig_html_ae83f3aa9784832eb45fa35efd5dd61ab"><div class="ttname"><a href="classlimelight_1_1PoseEstimateConfig.html#ae83f3aa9784832eb45fa35efd5dd61ab">limelight::PoseEstimateConfig::WithStdDevTagCountDivision</a></div><div class="ttdeci">PoseEstimateConfig &amp; WithStdDevTagCountDivision(double exponent)</div><div class="ttdoc">Divides the standard deviations by fieldedTagCount^exponent.</div></div>
 </div><!-- fragment --><h3>Choosing between MegaTag1 and MegaTag2 for each frame</h3>
 <p>Read the raw results queue once per loop and call <a class="el" href="classlimelight_1_1Limelight.html#af271c815460acc187acf12a79343f0d5" title="Gets the pose estimate of the given type from the newest frame.">GetPoseEstimate()</a> for each frame. Fuse at most one estimate per frame, because MegaTag1 and MegaTag2 on one frame come from the same picture. </p><div class="fragment"><div class="line"><span class="keyword">using </span><a class="code hl_class" href="classlimelight_1_1Limelight.html">limelight::Limelight</a>;</div>
 <div class="line"><span class="keyword">using </span><a class="code hl_class" href="classlimelight_1_1LimelightResults.html">limelight::LimelightResults</a>;</div>
@@ -524,7 +524,7 @@ Static Public Attributes</h2></td></tr>
 <div class="line"><span class="keyword">using </span><a class="code hl_enumeration" href="namespacelimelight.html#a255aff3b61615749d53ad8349a797328">limelight::PoseEstimateType</a>;</div>
 <div class="line"> </div>
 <div class="line"><span class="comment">// Each robot loop</span></div>
-<div class="line"><a class="code hl_function" href="classlimelight_1_1Limelight.html#af4650dedf21ac1b8c0616bc69d44643e">Limelight::SetSharedRobotOrientation</a>(robotYaw);</div>
+<div class="line"><a class="code hl_function" href="classlimelight_1_1Limelight.html#a152deddefbea1b3b4e69c05ac699b422">Limelight::SetSharedRobotOrientation</a>(robotYaw);</div>
 <div class="line"><span class="keywordflow">for</span> (<span class="keyword">const</span> <a class="code hl_class" href="classlimelight_1_1LimelightResults.html">LimelightResults</a>&amp; frame : camera.<a class="code hl_function" href="classlimelight_1_1Limelight.html#a391ca872e8136b71c46dbc94f747523f">ReadResultsQueue</a>()) {</div>
 <div class="line">  <span class="comment">// Use MegaTag1 when it passed its filters and saw two or more tags.</span></div>
 <div class="line">  <span class="comment">// Otherwise use MegaTag2.</span></div>
@@ -540,8 +540,8 @@ Static Public Attributes</h2></td></tr>
 <div class="line">  }</div>
 <div class="line">}</div>
 <div class="ttc" id="aclasslimelight_1_1LimelightResults_html"><div class="ttname"><a href="classlimelight_1_1LimelightResults.html">limelight::LimelightResults</a></div><div class="ttdoc">The complete decoded results for one frame.</div><div class="ttdef"><b>Definition</b> LimelightResults.h:42</div></div>
-<div class="ttc" id="aclasslimelight_1_1Limelight_html_a391ca872e8136b71c46dbc94f747523f"><div class="ttname"><a href="classlimelight_1_1Limelight.html#a391ca872e8136b71c46dbc94f747523f">limelight::Limelight::ReadResultsQueue</a></div><div class="ttdeci">std::vector&lt; LimelightResults &gt; ReadResultsQueue()</div><div class="ttdoc">Decodes and returns every buffered results envelope received since the last queue read.</div><div class="ttdef"><b>Definition</b> LimelightImpl.h:273</div></div>
-<div class="ttc" id="aclasslimelight_1_1Limelight_html_af271c815460acc187acf12a79343f0d5"><div class="ttname"><a href="classlimelight_1_1Limelight.html#af271c815460acc187acf12a79343f0d5">limelight::Limelight::GetPoseEstimate</a></div><div class="ttdeci">PoseEstimate GetPoseEstimate(PoseEstimateType type)</div><div class="ttdoc">Gets the pose estimate of the given type from the newest frame.</div><div class="ttdef"><b>Definition</b> LimelightImpl.h:269</div></div>
+<div class="ttc" id="aclasslimelight_1_1Limelight_html_a391ca872e8136b71c46dbc94f747523f"><div class="ttname"><a href="classlimelight_1_1Limelight.html#a391ca872e8136b71c46dbc94f747523f">limelight::Limelight::ReadResultsQueue</a></div><div class="ttdeci">std::vector&lt; LimelightResults &gt; ReadResultsQueue()</div><div class="ttdoc">Decodes and returns every buffered results envelope received since the last queue read.</div></div>
+<div class="ttc" id="aclasslimelight_1_1Limelight_html_af271c815460acc187acf12a79343f0d5"><div class="ttname"><a href="classlimelight_1_1Limelight.html#af271c815460acc187acf12a79343f0d5">limelight::Limelight::GetPoseEstimate</a></div><div class="ttdeci">PoseEstimate GetPoseEstimate(PoseEstimateType type)</div><div class="ttdoc">Gets the pose estimate of the given type from the newest frame.</div></div>
 <div class="ttc" id="aclasslimelight_1_1PoseEstimate_html"><div class="ttname"><a href="classlimelight_1_1PoseEstimate.html">limelight::PoseEstimate</a></div><div class="ttdoc">A robot pose estimate with the metadata needed for pose-estimator fusion.</div><div class="ttdef"><b>Definition</b> PoseEstimate.h:24</div></div>
 <div class="ttc" id="aclasslimelight_1_1PoseEstimate_html_a477c0c5168af94b774988be38eca07cf"><div class="ttname"><a href="classlimelight_1_1PoseEstimate.html#a477c0c5168af94b774988be38eca07cf">limelight::PoseEstimate::fieldedTagCount</a></div><div class="ttdeci">int fieldedTagCount</div><div class="ttdoc">Number of fielded tags.</div><div class="ttdef"><b>Definition</b> PoseEstimate.h:38</div></div>
 <div class="ttc" id="aclasslimelight_1_1PoseEstimate_html_a58fb40bc724a92452e80d0529bc01e42"><div class="ttname"><a href="classlimelight_1_1PoseEstimate.html#a58fb40bc724a92452e80d0529bc01e42">limelight::PoseEstimate::IsValid</a></div><div class="ttdeci">bool IsValid() const</div><div class="ttdef"><b>Definition</b> PoseEstimate.h:86</div></div>
@@ -558,9 +558,6 @@ Static Public Attributes</h2></td></tr>
 
 <div class="memitem">
 <div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
       <table class="memname">
         <tr>
           <td class="memname">limelight::Limelight::Limelight </td>
@@ -569,11 +566,6 @@ Static Public Attributes</h2></td></tr>
           <td></td>
         </tr>
       </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
-  </tr>
-</table>
 </div><div class="memdoc">
 
 <p>Creates an interface to the <a class="el" href="classlimelight_1_1Limelight.html">Limelight</a> with the default name ("limelight"). </p>
@@ -599,7 +591,7 @@ Static Public Attributes</h2></td></tr>
       </table>
   </td>
   <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel">inline</span><span class="mlabel">explicit</span></span>  </td>
+<span class="mlabels"><span class="mlabel">explicit</span></span>  </td>
   </tr>
 </table>
 </div><div class="memdoc">
@@ -619,9 +611,6 @@ Static Public Attributes</h2></td></tr>
 
 <div class="memitem">
 <div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
       <table class="memname">
         <tr>
           <td class="memname">limelight::Limelight::Limelight </td>
@@ -641,11 +630,6 @@ Static Public Attributes</h2></td></tr>
           <td></td><td></td>
         </tr>
       </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
-  </tr>
-</table>
 </div><div class="memdoc">
 
 <p>Creates an interface to the given <a class="el" href="classlimelight_1_1Limelight.html">Limelight</a> and sets its camera pose in robot space. </p>
@@ -664,9 +648,6 @@ Static Public Attributes</h2></td></tr>
 
 <div class="memitem">
 <div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
       <table class="memname">
         <tr>
           <td class="memname">limelight::Limelight::Limelight </td>
@@ -716,11 +697,6 @@ Static Public Attributes</h2></td></tr>
           <td></td><td></td>
         </tr>
       </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
-  </tr>
-</table>
 </div><div class="memdoc">
 
 <p>Creates an interface to the given <a class="el" href="classlimelight_1_1Limelight.html">Limelight</a> and sets its camera pose in robot space. </p>
@@ -785,7 +761,7 @@ Static Public Attributes</h2></td></tr>
       </table>
   </td>
   <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel">inline</span><span class="mlabel">default</span><span class="mlabel">noexcept</span></span>  </td>
+<span class="mlabels"><span class="mlabel">noexcept</span></span>  </td>
   </tr>
 </table>
 </div><div class="memdoc">
@@ -797,9 +773,6 @@ Static Public Attributes</h2></td></tr>
 
 <div class="memitem">
 <div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
       <table class="memname">
         <tr>
           <td class="memname">limelight::Limelight::~Limelight </td>
@@ -808,11 +781,6 @@ Static Public Attributes</h2></td></tr>
           <td></td>
         </tr>
       </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel">inline</span><span class="mlabel">default</span></span>  </td>
-  </tr>
-</table>
 </div><div class="memdoc">
 
 <p>Releases the NetworkTables subscriptions of this instance. </p>
@@ -866,7 +834,7 @@ Static Public Attributes</h2></td></tr>
       </table>
   </td>
   <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel">inline</span><span class="mlabel">default</span><span class="mlabel">noexcept</span></span>  </td>
+<span class="mlabels"><span class="mlabel">noexcept</span></span>  </td>
   </tr>
 </table>
 </div><div class="memdoc">
@@ -878,9 +846,6 @@ Static Public Attributes</h2></td></tr>
 
 <div class="memitem">
 <div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
       <table class="memname">
         <tr>
           <td class="memname"><a class="el" href="classlimelight_1_1Limelight.html">Limelight</a> &amp; limelight::Limelight::WithStaleFrameThreshold </td>
@@ -890,11 +855,6 @@ Static Public Attributes</h2></td></tr>
           <td> &amp;</td>
         </tr>
       </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
-  </tr>
-</table>
 </div><div class="memdoc">
 
 <p>Sets the maximum age of the newest frame. </p>
@@ -914,9 +874,6 @@ Static Public Attributes</h2></td></tr>
 
 <div class="memitem">
 <div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
       <table class="memname">
         <tr>
           <td class="memname"><a class="el" href="classlimelight_1_1Limelight.html">Limelight</a> &amp;&amp; limelight::Limelight::WithStaleFrameThreshold </td>
@@ -926,11 +883,6 @@ Static Public Attributes</h2></td></tr>
           <td> &amp;&amp;</td>
         </tr>
       </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
-  </tr>
-</table>
 </div><div class="memdoc">
 
 <p>Sets the maximum age of the newest frame.   </p>
@@ -950,9 +902,6 @@ Static Public Attributes</h2></td></tr>
 
 <div class="memitem">
 <div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
       <table class="memname">
         <tr>
           <td class="memname"><a class="el" href="classlimelight_1_1Limelight.html">Limelight</a> &amp; limelight::Limelight::WithPoseEstimateConfig_MT1 </td>
@@ -962,11 +911,6 @@ Static Public Attributes</h2></td></tr>
           <td> &amp;</td>
         </tr>
       </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
-  </tr>
-</table>
 </div><div class="memdoc">
 
 <p>Configures filtering and fusion standard deviations for every MegaTag1 pose estimate. </p>
@@ -986,9 +930,6 @@ Static Public Attributes</h2></td></tr>
 
 <div class="memitem">
 <div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
       <table class="memname">
         <tr>
           <td class="memname"><a class="el" href="classlimelight_1_1Limelight.html">Limelight</a> &amp;&amp; limelight::Limelight::WithPoseEstimateConfig_MT1 </td>
@@ -998,11 +939,6 @@ Static Public Attributes</h2></td></tr>
           <td> &amp;&amp;</td>
         </tr>
       </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
-  </tr>
-</table>
 </div><div class="memdoc">
 
 <p>Configures filtering and fusion standard deviations for every MegaTag1 pose estimate.   </p>
@@ -1022,9 +958,6 @@ Static Public Attributes</h2></td></tr>
 
 <div class="memitem">
 <div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
       <table class="memname">
         <tr>
           <td class="memname"><a class="el" href="classlimelight_1_1Limelight.html">Limelight</a> &amp; limelight::Limelight::WithPoseEstimateConfig_MT2 </td>
@@ -1034,11 +967,6 @@ Static Public Attributes</h2></td></tr>
           <td> &amp;</td>
         </tr>
       </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
-  </tr>
-</table>
 </div><div class="memdoc">
 
 <p>Configures filtering and fusion standard deviations for every MegaTag2 pose estimate. </p>
@@ -1057,9 +985,6 @@ Static Public Attributes</h2></td></tr>
 
 <div class="memitem">
 <div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
       <table class="memname">
         <tr>
           <td class="memname"><a class="el" href="classlimelight_1_1Limelight.html">Limelight</a> &amp;&amp; limelight::Limelight::WithPoseEstimateConfig_MT2 </td>
@@ -1069,11 +994,6 @@ Static Public Attributes</h2></td></tr>
           <td> &amp;&amp;</td>
         </tr>
       </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
-  </tr>
-</table>
 </div><div class="memdoc">
 
 <p>Configures filtering and fusion standard deviations for every MegaTag2 pose estimate.   </p>
@@ -1092,9 +1012,6 @@ Static Public Attributes</h2></td></tr>
 
 <div class="memitem">
 <div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
       <table class="memname">
         <tr>
           <td class="memname"><a class="el" href="classlimelight_1_1Limelight.html">Limelight</a> &amp; limelight::Limelight::WithTelemetry </td>
@@ -1104,11 +1021,6 @@ Static Public Attributes</h2></td></tr>
           <td> &amp;</td>
         </tr>
       </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
-  </tr>
-</table>
 </div><div class="memdoc">
 
 <p>Enables or disables automatic pose-estimate telemetry. </p>
@@ -1130,9 +1042,6 @@ Static Public Attributes</h2></td></tr>
 
 <div class="memitem">
 <div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
       <table class="memname">
         <tr>
           <td class="memname"><a class="el" href="classlimelight_1_1Limelight.html">Limelight</a> &amp;&amp; limelight::Limelight::WithTelemetry </td>
@@ -1142,11 +1051,6 @@ Static Public Attributes</h2></td></tr>
           <td> &amp;&amp;</td>
         </tr>
       </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
-  </tr>
-</table>
 </div><div class="memdoc">
 
 <p>Enables or disables automatic pose-estimate telemetry.   </p>
@@ -1194,9 +1098,6 @@ Static Public Attributes</h2></td></tr>
 
 <div class="memitem">
 <div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
       <table class="memname">
         <tr>
           <td class="memname">int limelight::Limelight::GetProtocolVersion </td>
@@ -1205,11 +1106,6 @@ Static Public Attributes</h2></td></tr>
           <td></td>
         </tr>
       </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
-  </tr>
-</table>
 </div><div class="memdoc">
 <dl class="section return"><dt>Returns</dt><dd>The msgpack envelope protocol version from the camera. 0 if the camera has not connected or runs old software </dd></dl>
 
@@ -1220,9 +1116,6 @@ Static Public Attributes</h2></td></tr>
 
 <div class="memitem">
 <div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
       <table class="memname">
         <tr>
           <td class="memname">const <a class="el" href="classlimelight_1_1LimelightResults.html">LimelightResults</a> &amp; limelight::Limelight::GetLatestResults </td>
@@ -1231,11 +1124,6 @@ Static Public Attributes</h2></td></tr>
           <td></td>
         </tr>
       </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
-  </tr>
-</table>
 </div><div class="memdoc">
 
 <p>Returns the latest results envelope. </p>
@@ -1244,8 +1132,8 @@ Static Public Attributes</h2></td></tr>
 
 </div>
 </div>
-<a id="ada556a6fe4fb2c02f6b161a6c3b50559" name="ada556a6fe4fb2c02f6b161a6c3b50559"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ada556a6fe4fb2c02f6b161a6c3b50559">&#9670;&#160;</a></span>Decode() <span class="overload">[1/2]</span></h2>
+<a id="a24219e0b64a22187effe6e619cd69383" name="a24219e0b64a22187effe6e619cd69383"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a24219e0b64a22187effe6e619cd69383">&#9670;&#160;</a></span>Decode() <span class="overload">[1/2]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1254,7 +1142,7 @@ Static Public Attributes</h2></td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname"><a class="el" href="classlimelight_1_1LimelightResults.html">LimelightResults</a> limelight::Limelight::Decode </td>
+          <td class="memname">static <a class="el" href="classlimelight_1_1LimelightResults.html">LimelightResults</a> limelight::Limelight::Decode </td>
           <td>(</td>
           <td class="paramtype">std::span&lt; const uint8_t &gt;&#160;</td>
           <td class="paramname"><em>envelope</em></td><td>)</td>
@@ -1263,14 +1151,14 @@ Static Public Attributes</h2></td></tr>
       </table>
   </td>
   <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel">inline</span><span class="mlabel">static</span></span>  </td>
+<span class="mlabels"><span class="mlabel">static</span></span>  </td>
   </tr>
 </table>
 </div><div class="memdoc">
 
 <p>Decodes a results envelope from raw MessagePack bytes. </p>
 <p>Decode failures are reported in <a class="el" href="classlimelight_1_1LimelightResults.html#a3edfb44db6df8188fed39c5e1bde0578" title="Non-empty if the envelope failed to decode.">LimelightResults::error</a>. This method never throws. Use it for unit tests.</p>
-<p><code>receiveTimestamp</code> stays 0. Pose estimates built from the result are rejected as NO_TIMESTAMP. Use <a class="el" href="classlimelight_1_1Limelight.html#a7bd13c7c7389e11165c9bb29cef6aed9" title="Decodes a results envelope and stamps it with its NetworkTables receive time.">Decode(std::span&lt;const uint8_t&gt;, int64_t)</a> for pose estimate tests.</p>
+<p><code>receiveTimestamp</code> stays 0. Pose estimates built from the result are rejected as NO_TIMESTAMP. Use <a class="el" href="classlimelight_1_1Limelight.html#a1ed839d481249d2fe4e5c8e7e68d2bd1" title="Decodes a results envelope and stamps it with its NetworkTables receive time.">Decode(std::span&lt;const uint8_t&gt;, int64_t)</a> for pose estimate tests.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">envelope</td><td>The raw MessagePack results dump </td></tr>
@@ -1281,8 +1169,8 @@ Static Public Attributes</h2></td></tr>
 
 </div>
 </div>
-<a id="a7bd13c7c7389e11165c9bb29cef6aed9" name="a7bd13c7c7389e11165c9bb29cef6aed9"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a7bd13c7c7389e11165c9bb29cef6aed9">&#9670;&#160;</a></span>Decode() <span class="overload">[2/2]</span></h2>
+<a id="a1ed839d481249d2fe4e5c8e7e68d2bd1" name="a1ed839d481249d2fe4e5c8e7e68d2bd1"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a1ed839d481249d2fe4e5c8e7e68d2bd1">&#9670;&#160;</a></span>Decode() <span class="overload">[2/2]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1291,7 +1179,7 @@ Static Public Attributes</h2></td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname"><a class="el" href="classlimelight_1_1LimelightResults.html">LimelightResults</a> limelight::Limelight::Decode </td>
+          <td class="memname">static <a class="el" href="classlimelight_1_1LimelightResults.html">LimelightResults</a> limelight::Limelight::Decode </td>
           <td>(</td>
           <td class="paramtype">std::span&lt; const uint8_t &gt;&#160;</td>
           <td class="paramname"><em>envelope</em>, </td>
@@ -1310,7 +1198,7 @@ Static Public Attributes</h2></td></tr>
       </table>
   </td>
   <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel">inline</span><span class="mlabel">static</span></span>  </td>
+<span class="mlabels"><span class="mlabel">static</span></span>  </td>
   </tr>
 </table>
 </div><div class="memdoc">
@@ -1332,9 +1220,6 @@ Static Public Attributes</h2></td></tr>
 
 <div class="memitem">
 <div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
       <table class="memname">
         <tr>
           <td class="memname"><a class="el" href="namespacelimelight.html#a99f4514031e5c156442101bc5be5688b">Status</a> limelight::Limelight::GetStatus </td>
@@ -1343,11 +1228,6 @@ Static Public Attributes</h2></td></tr>
           <td></td>
         </tr>
       </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
-  </tr>
-</table>
 </div><div class="memdoc">
 <dl class="section return"><dt>Returns</dt><dd>The current health of the camera from the point of view of this consumer. <a class="el" href="namespacelimelight.html#a99f4514031e5c156442101bc5be5688bae0aa021e21dddbd6d8cecec71e9cf564" title="A decodable frame has been received recently.">Status::OK</a> means a decodable frame arrived within the stale threshold. The threshold is STALE_FRAME_SECONDS unless you override it with <a class="el" href="classlimelight_1_1Limelight.html#a2e91f9d9bce79ffffe1a521228a861bc" title="Sets the maximum age of the newest frame.">WithStaleFrameThreshold()</a>. </dd></dl>
 
@@ -1358,9 +1238,6 @@ Static Public Attributes</h2></td></tr>
 
 <div class="memitem">
 <div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
       <table class="memname">
         <tr>
           <td class="memname">bool limelight::Limelight::IsConnected </td>
@@ -1369,11 +1246,6 @@ Static Public Attributes</h2></td></tr>
           <td></td>
         </tr>
       </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
-  </tr>
-</table>
 </div><div class="memdoc">
 <dl class="section return"><dt>Returns</dt><dd>True if the camera is reachable. The status is not <a class="el" href="namespacelimelight.html#a99f4514031e5c156442101bc5be5688baee69335f36c559202930f685b01c009e" title="The camera has not sent a results envelope.">Status::NO_DATA</a> and not <a class="el" href="namespacelimelight.html#a99f4514031e5c156442101bc5be5688ba4d855a061b3066dc14a3b12ed26b5456" title="The newest frame is older than the stale threshold.">Status::STALE</a> </dd></dl>
 
@@ -1384,9 +1256,6 @@ Static Public Attributes</h2></td></tr>
 
 <div class="memitem">
 <div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
       <table class="memname">
         <tr>
           <td class="memname">bool limelight::Limelight::HasTarget </td>
@@ -1395,11 +1264,6 @@ Static Public Attributes</h2></td></tr>
           <td></td>
         </tr>
       </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
-  </tr>
-</table>
 </div><div class="memdoc">
 <dl class="section return"><dt>Returns</dt><dd>True if the camera is connected, sends fresh frames, and has at least one valid target. Returns false when the newest frame is older than the stale threshold. </dd></dl>
 
@@ -1410,9 +1274,6 @@ Static Public Attributes</h2></td></tr>
 
 <div class="memitem">
 <div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
       <table class="memname">
         <tr>
           <td class="memname">wpi::units::degree_t limelight::Limelight::GetTX </td>
@@ -1421,11 +1282,6 @@ Static Public Attributes</h2></td></tr>
           <td></td>
         </tr>
       </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
-  </tr>
-</table>
 </div><div class="memdoc">
 <dl class="section return"><dt>Returns</dt><dd>Horizontal offset from crosshair to target in degrees. This value holds the last received value after a disconnect. Check <a class="el" href="classlimelight_1_1Limelight.html#a41e916b647bbda08e7311973bcfd6645">HasTarget()</a> every loop. </dd></dl>
 
@@ -1436,9 +1292,6 @@ Static Public Attributes</h2></td></tr>
 
 <div class="memitem">
 <div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
       <table class="memname">
         <tr>
           <td class="memname">wpi::units::degree_t limelight::Limelight::GetTY </td>
@@ -1447,11 +1300,6 @@ Static Public Attributes</h2></td></tr>
           <td></td>
         </tr>
       </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
-  </tr>
-</table>
 </div><div class="memdoc">
 <dl class="section return"><dt>Returns</dt><dd>Vertical offset from crosshair to target in degrees. This value holds the last received value after a disconnect. Check <a class="el" href="classlimelight_1_1Limelight.html#a41e916b647bbda08e7311973bcfd6645">HasTarget()</a> every loop. </dd></dl>
 
@@ -1462,9 +1310,6 @@ Static Public Attributes</h2></td></tr>
 
 <div class="memitem">
 <div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
       <table class="memname">
         <tr>
           <td class="memname">wpi::units::degree_t limelight::Limelight::GetTXNoCrosshair </td>
@@ -1473,11 +1318,6 @@ Static Public Attributes</h2></td></tr>
           <td></td>
         </tr>
       </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
-  </tr>
-</table>
 </div><div class="memdoc">
 <dl class="section return"><dt>Returns</dt><dd>Horizontal offset from principal pixel to target in degrees (crosshair-independent) </dd></dl>
 
@@ -1488,9 +1328,6 @@ Static Public Attributes</h2></td></tr>
 
 <div class="memitem">
 <div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
       <table class="memname">
         <tr>
           <td class="memname">wpi::units::degree_t limelight::Limelight::GetTYNoCrosshair </td>
@@ -1499,11 +1336,6 @@ Static Public Attributes</h2></td></tr>
           <td></td>
         </tr>
       </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
-  </tr>
-</table>
 </div><div class="memdoc">
 <dl class="section return"><dt>Returns</dt><dd>Vertical offset from principal pixel to target in degrees (crosshair-independent) </dd></dl>
 
@@ -1514,9 +1346,6 @@ Static Public Attributes</h2></td></tr>
 
 <div class="memitem">
 <div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
       <table class="memname">
         <tr>
           <td class="memname">double limelight::Limelight::GetTargetAreaPercent </td>
@@ -1525,11 +1354,6 @@ Static Public Attributes</h2></td></tr>
           <td></td>
         </tr>
       </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
-  </tr>
-</table>
 </div><div class="memdoc">
 <dl class="section return"><dt>Returns</dt><dd>Target area as a percentage of the image (0-100). This value holds the last received value after a disconnect. Check <a class="el" href="classlimelight_1_1Limelight.html#a41e916b647bbda08e7311973bcfd6645">HasTarget()</a> every loop. </dd></dl>
 
@@ -1540,9 +1364,6 @@ Static Public Attributes</h2></td></tr>
 
 <div class="memitem">
 <div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
       <table class="memname">
         <tr>
           <td class="memname">wpi::units::meter_t limelight::Limelight::GetTargetDistance </td>
@@ -1551,11 +1372,6 @@ Static Public Attributes</h2></td></tr>
           <td></td>
         </tr>
       </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
-  </tr>
-</table>
 </div><div class="memdoc">
 <dl class="section return"><dt>Returns</dt><dd>3D distance from the camera to the primary fiducial target in meters. 0 if not available </dd></dl>
 
@@ -1566,9 +1382,6 @@ Static Public Attributes</h2></td></tr>
 
 <div class="memitem">
 <div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
       <table class="memname">
         <tr>
           <td class="memname">int limelight::Limelight::GetPrimaryTagID </td>
@@ -1577,11 +1390,6 @@ Static Public Attributes</h2></td></tr>
           <td></td>
         </tr>
       </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
-  </tr>
-</table>
 </div><div class="memdoc">
 <dl class="section return"><dt>Returns</dt><dd>The ID of the primary AprilTag, the tag that tx, ty, and ta describe. -1 if the latest frame has no fiducials, or if a priority tag ID is set and that tag is not in view. This value holds the last received value after a disconnect. Check <a class="el" href="classlimelight_1_1Limelight.html#a41e916b647bbda08e7311973bcfd6645">HasTarget()</a> every loop. </dd></dl>
 
@@ -1592,9 +1400,6 @@ Static Public Attributes</h2></td></tr>
 
 <div class="memitem">
 <div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
       <table class="memname">
         <tr>
           <td class="memname">int limelight::Limelight::GetTargetCount </td>
@@ -1603,11 +1408,6 @@ Static Public Attributes</h2></td></tr>
           <td></td>
         </tr>
       </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
-  </tr>
-</table>
 </div><div class="memdoc">
 <dl class="section return"><dt>Returns</dt><dd>Total number of retro, fiducial, detector, classifier, and barcode targets in the latest frame </dd></dl>
 
@@ -1618,9 +1418,6 @@ Static Public Attributes</h2></td></tr>
 
 <div class="memitem">
 <div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
       <table class="memname">
         <tr>
           <td class="memname">int limelight::Limelight::GetCurrentPipelineIndex </td>
@@ -1629,11 +1426,6 @@ Static Public Attributes</h2></td></tr>
           <td></td>
         </tr>
       </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
-  </tr>
-</table>
 </div><div class="memdoc">
 <dl class="section return"><dt>Returns</dt><dd>Active pipeline index (0-9). -1 before the first frame arrives </dd></dl>
 
@@ -1644,9 +1436,6 @@ Static Public Attributes</h2></td></tr>
 
 <div class="memitem">
 <div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
       <table class="memname">
         <tr>
           <td class="memname">const std::string &amp; limelight::Limelight::GetCurrentPipelineType </td>
@@ -1655,11 +1444,6 @@ Static Public Attributes</h2></td></tr>
           <td></td>
         </tr>
       </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
-  </tr>
-</table>
 </div><div class="memdoc">
 <dl class="section return"><dt>Returns</dt><dd>Active pipeline type, for example "pipe_fiducial", "pipe_color", or "pipe_detector" </dd></dl>
 
@@ -1670,9 +1454,6 @@ Static Public Attributes</h2></td></tr>
 
 <div class="memitem">
 <div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
       <table class="memname">
         <tr>
           <td class="memname">wpi::units::millisecond_t limelight::Limelight::GetTargetingLatency </td>
@@ -1681,11 +1462,6 @@ Static Public Attributes</h2></td></tr>
           <td></td>
         </tr>
       </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
-  </tr>
-</table>
 </div><div class="memdoc">
 <dl class="section return"><dt>Returns</dt><dd>Targeting/pipeline latency in milliseconds </dd></dl>
 
@@ -1696,9 +1472,6 @@ Static Public Attributes</h2></td></tr>
 
 <div class="memitem">
 <div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
       <table class="memname">
         <tr>
           <td class="memname">wpi::units::millisecond_t limelight::Limelight::GetCaptureLatency </td>
@@ -1707,11 +1480,6 @@ Static Public Attributes</h2></td></tr>
           <td></td>
         </tr>
       </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
-  </tr>
-</table>
 </div><div class="memdoc">
 <dl class="section return"><dt>Returns</dt><dd>Capture latency in milliseconds </dd></dl>
 
@@ -1722,9 +1490,6 @@ Static Public Attributes</h2></td></tr>
 
 <div class="memitem">
 <div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
       <table class="memname">
         <tr>
           <td class="memname">const <a class="el" href="structlimelight_1_1IMUData.html">IMUData</a> &amp; limelight::Limelight::GetIMUData </td>
@@ -1733,11 +1498,6 @@ Static Public Attributes</h2></td></tr>
           <td></td>
         </tr>
       </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
-  </tr>
-</table>
 </div><div class="memdoc">
 <dl class="section return"><dt>Returns</dt><dd>IMU state from the latest frame </dd></dl>
 
@@ -1748,9 +1508,6 @@ Static Public Attributes</h2></td></tr>
 
 <div class="memitem">
 <div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
       <table class="memname">
         <tr>
           <td class="memname">double limelight::Limelight::GetFPS </td>
@@ -1759,11 +1516,6 @@ Static Public Attributes</h2></td></tr>
           <td></td>
         </tr>
       </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
-  </tr>
-</table>
 </div><div class="memdoc">
 <dl class="section return"><dt>Returns</dt><dd>Frames per second, averaged over 32 frames by the camera. 0 before the first frame arrives or when the camera software does not report it. This value holds the last received value after a disconnect </dd></dl>
 
@@ -1774,9 +1526,6 @@ Static Public Attributes</h2></td></tr>
 
 <div class="memitem">
 <div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
       <table class="memname">
         <tr>
           <td class="memname">const <a class="el" href="structlimelight_1_1HardwareData.html">HardwareData</a> &amp; limelight::Limelight::GetHardwareData </td>
@@ -1785,11 +1534,6 @@ Static Public Attributes</h2></td></tr>
           <td></td>
         </tr>
       </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
-  </tr>
-</table>
 </div><div class="memdoc">
 <dl class="section return"><dt>Returns</dt><dd>Hardware/system stats from the latest frame </dd></dl>
 
@@ -1800,9 +1544,6 @@ Static Public Attributes</h2></td></tr>
 
 <div class="memitem">
 <div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
       <table class="memname">
         <tr>
           <td class="memname">const <a class="el" href="structlimelight_1_1CameraIntrinsics.html">CameraIntrinsics</a> &amp; limelight::Limelight::GetCameraIntrinsics </td>
@@ -1811,11 +1552,6 @@ Static Public Attributes</h2></td></tr>
           <td></td>
         </tr>
       </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
-  </tr>
-</table>
 </div><div class="memdoc">
 <dl class="section return"><dt>Returns</dt><dd>The active camera intrinsics, scaled to the current processing resolution: the camera matrix, the OpenCV distortion coefficients, and the FOV </dd></dl>
 
@@ -1826,9 +1562,6 @@ Static Public Attributes</h2></td></tr>
 
 <div class="memitem">
 <div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
       <table class="memname">
         <tr>
           <td class="memname">bool limelight::Limelight::IsUsingCustomCalibration </td>
@@ -1837,11 +1570,6 @@ Static Public Attributes</h2></td></tr>
           <td></td>
         </tr>
       </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
-  </tr>
-</table>
 </div><div class="memdoc">
 <dl class="section return"><dt>Returns</dt><dd>True if the camera uses a user-uploaded calibration instead of a built-in default. See <a class="el" href="structlimelight_1_1CameraIntrinsics.html#a7d2c40d3b19c2be9066a96ceebf80768" title="True when the camera uses a user-uploaded calibration file.">CameraIntrinsics::customCalibration</a>. False before the first frame arrives. </dd></dl>
 
@@ -1852,9 +1580,6 @@ Static Public Attributes</h2></td></tr>
 
 <div class="memitem">
 <div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
       <table class="memname">
         <tr>
           <td class="memname">const std::vector&lt; double &gt; &amp; limelight::Limelight::GetPythonScriptData </td>
@@ -1863,11 +1588,6 @@ Static Public Attributes</h2></td></tr>
           <td></td>
         </tr>
       </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
-  </tr>
-</table>
 </div><div class="memdoc">
 <dl class="section return"><dt>Returns</dt><dd>Data set by a python snapscript via llpython </dd></dl>
 
@@ -1878,9 +1598,6 @@ Static Public Attributes</h2></td></tr>
 
 <div class="memitem">
 <div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
       <table class="memname">
         <tr>
           <td class="memname"><a class="el" href="classlimelight_1_1PoseEstimate.html">PoseEstimate</a> limelight::Limelight::GetPoseEstimate </td>
@@ -1890,11 +1607,6 @@ Static Public Attributes</h2></td></tr>
           <td></td>
         </tr>
       </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
-  </tr>
-</table>
 </div><div class="memdoc">
 
 <p>Gets the pose estimate of the given type from the newest frame. </p>
@@ -1913,9 +1625,6 @@ Static Public Attributes</h2></td></tr>
 
 <div class="memitem">
 <div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
       <table class="memname">
         <tr>
           <td class="memname">std::vector&lt; <a class="el" href="classlimelight_1_1LimelightResults.html">LimelightResults</a> &gt; limelight::Limelight::ReadResultsQueue </td>
@@ -1924,11 +1633,6 @@ Static Public Attributes</h2></td></tr>
           <td></td>
         </tr>
       </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
-  </tr>
-</table>
 </div><div class="memdoc">
 
 <p>Decodes and returns every buffered results envelope received since the last queue read. </p>
@@ -1943,9 +1647,6 @@ Static Public Attributes</h2></td></tr>
 
 <div class="memitem">
 <div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
       <table class="memname">
         <tr>
           <td class="memname">std::vector&lt; <a class="el" href="classlimelight_1_1PoseEstimate.html">PoseEstimate</a> &gt; limelight::Limelight::ReadPoseEstimateQueue </td>
@@ -1955,11 +1656,6 @@ Static Public Attributes</h2></td></tr>
           <td></td>
         </tr>
       </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
-  </tr>
-</table>
 </div><div class="memdoc">
 
 <p>Reads every frame received since the last queue read and returns one pose estimate for each. </p>
@@ -1980,9 +1676,6 @@ Static Public Attributes</h2></td></tr>
 
 <div class="memitem">
 <div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
       <table class="memname">
         <tr>
           <td class="memname">std::vector&lt; <a class="el" href="classlimelight_1_1PoseEstimate.html">PoseEstimate</a> &gt; limelight::Limelight::ReadAcceptedPoseEstimates </td>
@@ -1992,11 +1685,6 @@ Static Public Attributes</h2></td></tr>
           <td></td>
         </tr>
       </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
-  </tr>
-</table>
 </div><div class="memdoc">
 
 <p>Reads every frame received since the last queue read. </p>
@@ -2024,9 +1712,6 @@ Static Public Attributes</h2></td></tr>
 
 <div class="memitem">
 <div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
       <table class="memname">
         <tr>
           <td class="memname">wpi::nt::TimestampedRaw limelight::Limelight::GetLatestRawFrame </td>
@@ -2035,15 +1720,10 @@ Static Public Attributes</h2></td></tr>
           <td></td>
         </tr>
       </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
-  </tr>
-</table>
 </div><div class="memdoc">
 
 <p>Returns the newest raw results envelope without decoding it. </p>
-<p>The result has the MessagePack bytes and the NetworkTables receive timestamp in microseconds (local NetworkTables timebase). This method does not consume the frame queue. Use it with <a class="el" href="classlimelight_1_1Limelight.html#a7bd13c7c7389e11165c9bb29cef6aed9" title="Decodes a results envelope and stamps it with its NetworkTables receive time.">Decode(std::span&lt;const uint8_t&gt;, int64_t)</a> for logging and replay.</p>
+<p>The result has the MessagePack bytes and the NetworkTables receive timestamp in microseconds (local NetworkTables timebase). This method does not consume the frame queue. Use it with <a class="el" href="classlimelight_1_1Limelight.html#a1ed839d481249d2fe4e5c8e7e68d2bd1" title="Decodes a results envelope and stamps it with its NetworkTables receive time.">Decode(std::span&lt;const uint8_t&gt;, int64_t)</a> for logging and replay.</p>
 <dl class="section return"><dt>Returns</dt><dd>The newest raw frame. The value is empty if no frame has arrived </dd></dl>
 
 </div>
@@ -2053,9 +1733,6 @@ Static Public Attributes</h2></td></tr>
 
 <div class="memitem">
 <div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
       <table class="memname">
         <tr>
           <td class="memname">std::vector&lt; wpi::nt::TimestampedRaw &gt; limelight::Limelight::ReadRawFrameQueue </td>
@@ -2064,15 +1741,10 @@ Static Public Attributes</h2></td></tr>
           <td></td>
         </tr>
       </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
-  </tr>
-</table>
 </div><div class="memdoc">
 
 <p>Reads every raw envelope received since the last queue read, without decoding. </p>
-<p>Use this for logging and replay systems. These systems record raw frames and decode them with <a class="el" href="classlimelight_1_1Limelight.html#a7bd13c7c7389e11165c9bb29cef6aed9" title="Decodes a results envelope and stamps it with its NetworkTables receive time.">Decode(std::span&lt;const uint8_t&gt;, int64_t)</a>, live or from a log.</p>
+<p>Use this for logging and replay systems. These systems record raw frames and decode them with <a class="el" href="classlimelight_1_1Limelight.html#a1ed839d481249d2fe4e5c8e7e68d2bd1" title="Decodes a results envelope and stamps it with its NetworkTables receive time.">Decode(std::span&lt;const uint8_t&gt;, int64_t)</a>, live or from a log.</p>
 <p>This method consumes the queue. Do not use another queue reading method for this camera.</p>
 <dl class="section return"><dt>Returns</dt><dd>All buffered raw frames, oldest first. Empty if no new frame arrived </dd></dl>
 
@@ -2083,9 +1755,6 @@ Static Public Attributes</h2></td></tr>
 
 <div class="memitem">
 <div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
       <table class="memname">
         <tr>
           <td class="memname">wpi::math::Pose3d limelight::Limelight::GetRobotPose </td>
@@ -2095,11 +1764,6 @@ Static Public Attributes</h2></td></tr>
           <td></td>
         </tr>
       </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
-  </tr>
-</table>
 </div><div class="memdoc">
 <dl class="section return"><dt>Returns</dt><dd>The full 3D robot pose for the given estimate type. The type selects the origin and the algorithm </dd></dl>
 
@@ -2110,9 +1774,6 @@ Static Public Attributes</h2></td></tr>
 
 <div class="memitem">
 <div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
       <table class="memname">
         <tr>
           <td class="memname">wpi::math::Pose3d limelight::Limelight::GetCameraPose_RobotSpace </td>
@@ -2121,11 +1782,6 @@ Static Public Attributes</h2></td></tr>
           <td></td>
         </tr>
       </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
-  </tr>
-</table>
 </div><div class="memdoc">
 <dl class="section return"><dt>Returns</dt><dd>Camera pose in robot space (meters, degrees) as a Pose3d </dd></dl>
 
@@ -2136,9 +1792,6 @@ Static Public Attributes</h2></td></tr>
 
 <div class="memitem">
 <div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
       <table class="memname">
         <tr>
           <td class="memname"><a class="el" href="classlimelight_1_1PoseEstimate.html">PoseEstimate</a> limelight::Limelight::GetPoseEstimate </td>
@@ -2158,11 +1811,6 @@ Static Public Attributes</h2></td></tr>
           <td></td><td></td>
         </tr>
       </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
-  </tr>
-</table>
 </div><div class="memdoc">
 
 <p>Builds a pose estimate of the given type from one results envelope. </p>
@@ -2182,9 +1830,6 @@ Static Public Attributes</h2></td></tr>
 
 <div class="memitem">
 <div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
       <table class="memname">
         <tr>
           <td class="memname">void limelight::Limelight::SetPipelineIndex </td>
@@ -2194,11 +1839,6 @@ Static Public Attributes</h2></td></tr>
           <td></td>
         </tr>
       </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
-  </tr>
-</table>
 </div><div class="memdoc">
 
 <p>Switches to the given pipeline. </p>
@@ -2216,9 +1856,6 @@ Static Public Attributes</h2></td></tr>
 
 <div class="memitem">
 <div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
       <table class="memname">
         <tr>
           <td class="memname">void limelight::Limelight::SetPipelineConfigurationOverride </td>
@@ -2238,11 +1875,6 @@ Static Public Attributes</h2></td></tr>
           <td></td><td></td>
         </tr>
       </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
-  </tr>
-</table>
 </div><div class="memdoc">
 
 <p>Publishes a pipeline configuration override to this camera, enables or disables it, and flushes NetworkTables immediately. </p>
@@ -2250,11 +1882,11 @@ Static Public Attributes</h2></td></tr>
 <p>Create the <a class="el" href="classlimelight_1_1PipelineConfiguration.html" title="An immutable, validated pipeline configuration override.">PipelineConfiguration</a> during robot initialization. Publishing is only a NetworkTables write. It does not access the disk. You can switch between several prepared configurations during a match: </p><div class="fragment"><div class="line"><span class="comment">// RobotInit</span></div>
 <div class="line"><span class="keyword">using </span><a class="code hl_class" href="classlimelight_1_1Limelight.html">limelight::Limelight</a>;</div>
 <div class="line"><span class="keyword">using </span><a class="code hl_class" href="classlimelight_1_1PipelineConfiguration.html">limelight::PipelineConfiguration</a>;</div>
-<div class="line"><span class="keyword">auto</span> aiming = <a class="code hl_function" href="classlimelight_1_1PipelineConfiguration.html#a67b804bf0822e7d48df2669c73b5102c">PipelineConfiguration::FromDeployFolder</a>(<span class="stringliteral">&quot;aiming&quot;</span>);</div>
+<div class="line"><span class="keyword">auto</span> aiming = <a class="code hl_function" href="classlimelight_1_1PipelineConfiguration.html#ae850cb16f978b9dba6396754b27790c3">PipelineConfiguration::FromDeployFolder</a>(<span class="stringliteral">&quot;aiming&quot;</span>);</div>
 <div class="line"><span class="comment">// whenever</span></div>
 <div class="line">camera.SetPipelineConfigurationOverride(aiming);</div>
 <div class="ttc" id="aclasslimelight_1_1PipelineConfiguration_html"><div class="ttname"><a href="classlimelight_1_1PipelineConfiguration.html">limelight::PipelineConfiguration</a></div><div class="ttdoc">An immutable, validated pipeline configuration override.</div><div class="ttdef"><b>Definition</b> PipelineConfiguration.h:33</div></div>
-<div class="ttc" id="aclasslimelight_1_1PipelineConfiguration_html_a67b804bf0822e7d48df2669c73b5102c"><div class="ttname"><a href="classlimelight_1_1PipelineConfiguration.html#a67b804bf0822e7d48df2669c73b5102c">limelight::PipelineConfiguration::FromDeployFolder</a></div><div class="ttdeci">static PipelineConfiguration FromDeployFolder(std::string_view deployRelativePath)</div><div class="ttdoc">Reads a .vpr pipeline file from the deploy directory of the robot program (src/main/deploy in the rob...</div><div class="ttdef"><b>Definition</b> PipelineConfigurationImpl.h:36</div></div>
+<div class="ttc" id="aclasslimelight_1_1PipelineConfiguration_html_ae850cb16f978b9dba6396754b27790c3"><div class="ttname"><a href="classlimelight_1_1PipelineConfiguration.html#ae850cb16f978b9dba6396754b27790c3">limelight::PipelineConfiguration::FromDeployFolder</a></div><div class="ttdeci">static PipelineConfiguration FromDeployFolder(std::string_view deployRelativePath)</div><div class="ttdoc">Reads a .vpr pipeline file from the deploy directory of the robot program (src/main/deploy in the rob...</div></div>
 </div><!-- fragment --><dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">config</td><td>The configuration to publish. The method ignores a configuration that is not valid and prints a warning </td></tr>
@@ -2270,9 +1902,6 @@ Static Public Attributes</h2></td></tr>
 
 <div class="memitem">
 <div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
       <table class="memname">
         <tr>
           <td class="memname">void limelight::Limelight::ClearPipelineConfigurationOverride </td>
@@ -2281,11 +1910,6 @@ Static Public Attributes</h2></td></tr>
           <td></td>
         </tr>
       </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
-  </tr>
-</table>
 </div><div class="memdoc">
 
 <p>Clears the published pipeline configuration override. </p>
@@ -2298,9 +1922,6 @@ Static Public Attributes</h2></td></tr>
 
 <div class="memitem">
 <div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
       <table class="memname">
         <tr>
           <td class="memname">void limelight::Limelight::SetUsePipelineConfigurationOverride </td>
@@ -2310,11 +1931,6 @@ Static Public Attributes</h2></td></tr>
           <td></td>
         </tr>
       </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
-  </tr>
-</table>
 </div><div class="memdoc">
 
 <p>Enables or disables the pipeline configuration override. </p>
@@ -2333,9 +1949,6 @@ Static Public Attributes</h2></td></tr>
 
 <div class="memitem">
 <div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
       <table class="memname">
         <tr>
           <td class="memname">bool limelight::Limelight::IsPipelineConfigurationOverrideEnabled </td>
@@ -2344,11 +1957,6 @@ Static Public Attributes</h2></td></tr>
           <td></td>
         </tr>
       </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
-  </tr>
-</table>
 </div><div class="memdoc">
 
 <p>Reads back whether the camera runs the pipeline configuration override. </p>
@@ -2362,9 +1970,6 @@ Static Public Attributes</h2></td></tr>
 
 <div class="memitem">
 <div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
       <table class="memname">
         <tr>
           <td class="memname"><a class="el" href="namespacelimelight.html#a81bd7999a2e707e38898a925114053ea">PipelineConfigurationOverrideState</a> limelight::Limelight::GetPipelineConfigurationOverrideState </td>
@@ -2373,11 +1978,6 @@ Static Public Attributes</h2></td></tr>
           <td></td>
         </tr>
       </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
-  </tr>
-</table>
 </div><div class="memdoc">
 <dl class="section return"><dt>Returns</dt><dd>The camera's pipeline configuration override state from the latest results envelope </dd></dl>
 
@@ -2388,9 +1988,6 @@ Static Public Attributes</h2></td></tr>
 
 <div class="memitem">
 <div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
       <table class="memname">
         <tr>
           <td class="memname">bool limelight::Limelight::IsSharedMapActive </td>
@@ -2399,13 +1996,8 @@ Static Public Attributes</h2></td></tr>
           <td></td>
         </tr>
       </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
-  </tr>
-</table>
 </div><div class="memdoc">
-<dl class="section return"><dt>Returns</dt><dd>True if the camera localizes with the shared field map published with <a class="el" href="classlimelight_1_1Limelight.html#a77d6baf293b6ded95e2e4dfdeec2b26a" title="Publishes a shared field map on the &quot;limelightshared&quot; table.">SetSharedMap()</a>. The value comes from the latest results envelope </dd></dl>
+<dl class="section return"><dt>Returns</dt><dd>True if the camera localizes with the shared field map published with <a class="el" href="classlimelight_1_1Limelight.html#a970e4410d388ae0c0b6267accf32432e" title="Publishes a shared field map on the &quot;limelightshared&quot; table.">SetSharedMap()</a>. The value comes from the latest results envelope </dd></dl>
 
 </div>
 </div>
@@ -2414,9 +2006,6 @@ Static Public Attributes</h2></td></tr>
 
 <div class="memitem">
 <div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
       <table class="memname">
         <tr>
           <td class="memname"><a class="el" href="namespacelimelight.html#add4c113a006e408016a3beed0467b6a4">SharedMapState</a> limelight::Limelight::GetSharedMapState </td>
@@ -2425,18 +2014,13 @@ Static Public Attributes</h2></td></tr>
           <td></td>
         </tr>
       </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
-  </tr>
-</table>
 </div><div class="memdoc">
 <dl class="section return"><dt>Returns</dt><dd>The camera's shared field map state from the latest results envelope </dd></dl>
 
 </div>
 </div>
-<a id="a77d6baf293b6ded95e2e4dfdeec2b26a" name="a77d6baf293b6ded95e2e4dfdeec2b26a"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a77d6baf293b6ded95e2e4dfdeec2b26a">&#9670;&#160;</a></span>SetSharedMap()</h2>
+<a id="a970e4410d388ae0c0b6267accf32432e" name="a970e4410d388ae0c0b6267accf32432e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a970e4410d388ae0c0b6267accf32432e">&#9670;&#160;</a></span>SetSharedMap()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -2445,7 +2029,7 @@ Static Public Attributes</h2></td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">void limelight::Limelight::SetSharedMap </td>
+          <td class="memname">static void limelight::Limelight::SetSharedMap </td>
           <td>(</td>
           <td class="paramtype">const <a class="el" href="classlimelight_1_1FieldMap.html">FieldMap</a> &amp;&#160;</td>
           <td class="paramname"><em>fieldMap</em></td><td>)</td>
@@ -2454,7 +2038,7 @@ Static Public Attributes</h2></td></tr>
       </table>
   </td>
   <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel">inline</span><span class="mlabel">static</span></span>  </td>
+<span class="mlabels"><span class="mlabel">static</span></span>  </td>
   </tr>
 </table>
 </div><div class="memdoc">
@@ -2470,8 +2054,8 @@ Static Public Attributes</h2></td></tr>
 
 </div>
 </div>
-<a id="a4f7f4aaa058ebec6d7e6f424eb2faf7a" name="a4f7f4aaa058ebec6d7e6f424eb2faf7a"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a4f7f4aaa058ebec6d7e6f424eb2faf7a">&#9670;&#160;</a></span>ClearSharedMap()</h2>
+<a id="ac381baa8b860c87f867d26fb2eb9df75" name="ac381baa8b860c87f867d26fb2eb9df75"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac381baa8b860c87f867d26fb2eb9df75">&#9670;&#160;</a></span>ClearSharedMap()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -2480,7 +2064,7 @@ Static Public Attributes</h2></td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">void limelight::Limelight::ClearSharedMap </td>
+          <td class="memname">static void limelight::Limelight::ClearSharedMap </td>
           <td>(</td>
           <td class="paramname"></td><td>)</td>
           <td></td>
@@ -2488,7 +2072,7 @@ Static Public Attributes</h2></td></tr>
       </table>
   </td>
   <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel">inline</span><span class="mlabel">static</span></span>  </td>
+<span class="mlabels"><span class="mlabel">static</span></span>  </td>
   </tr>
 </table>
 </div><div class="memdoc">
@@ -2503,9 +2087,6 @@ Static Public Attributes</h2></td></tr>
 
 <div class="memitem">
 <div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
       <table class="memname">
         <tr>
           <td class="memname">void limelight::Limelight::SetPriorityTagIDOverride </td>
@@ -2515,11 +2096,6 @@ Static Public Attributes</h2></td></tr>
           <td></td>
         </tr>
       </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
-  </tr>
-</table>
 </div><div class="memdoc">
 
 <p>Sets the priority AprilTag ID for tx/ty targeting. </p>
@@ -2537,9 +2113,6 @@ Static Public Attributes</h2></td></tr>
 
 <div class="memitem">
 <div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
       <table class="memname">
         <tr>
           <td class="memname">void limelight::Limelight::ClearPriorityTagIDOverride </td>
@@ -2548,11 +2121,6 @@ Static Public Attributes</h2></td></tr>
           <td></td>
         </tr>
       </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
-  </tr>
-</table>
 </div><div class="memdoc">
 
 <p>Clears the priority AprilTag ID override. </p>
@@ -2565,9 +2133,6 @@ Static Public Attributes</h2></td></tr>
 
 <div class="memitem">
 <div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
       <table class="memname">
         <tr>
           <td class="memname">void limelight::Limelight::SetLEDMode </td>
@@ -2577,11 +2142,6 @@ Static Public Attributes</h2></td></tr>
           <td></td>
         </tr>
       </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
-  </tr>
-</table>
 </div><div class="memdoc">
 
 <p>Sets the LED behavior. </p>
@@ -2593,9 +2153,6 @@ Static Public Attributes</h2></td></tr>
 
 <div class="memitem">
 <div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
       <table class="memname">
         <tr>
           <td class="memname">void limelight::Limelight::SetCropWindowOverride </td>
@@ -2627,11 +2184,6 @@ Static Public Attributes</h2></td></tr>
           <td></td><td></td>
         </tr>
       </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
-  </tr>
-</table>
 </div><div class="memdoc">
 
 <p>Sets the crop window. </p>
@@ -2652,9 +2204,6 @@ Static Public Attributes</h2></td></tr>
 
 <div class="memitem">
 <div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
       <table class="memname">
         <tr>
           <td class="memname">void limelight::Limelight::ClearCropWindowOverride </td>
@@ -2663,11 +2212,6 @@ Static Public Attributes</h2></td></tr>
           <td></td>
         </tr>
       </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
-  </tr>
-</table>
 </div><div class="memdoc">
 
 <p>Clears the crop window override, returning to the full image. </p>
@@ -2679,9 +2223,6 @@ Static Public Attributes</h2></td></tr>
 
 <div class="memitem">
 <div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
       <table class="memname">
         <tr>
           <td class="memname">void limelight::Limelight::SetKeystoneOverride </td>
@@ -2701,11 +2242,6 @@ Static Public Attributes</h2></td></tr>
           <td></td><td></td>
         </tr>
       </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
-  </tr>
-</table>
 </div><div class="memdoc">
 
 <p>Sets the keystone modification for the crop window. </p>
@@ -2724,9 +2260,6 @@ Static Public Attributes</h2></td></tr>
 
 <div class="memitem">
 <div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
       <table class="memname">
         <tr>
           <td class="memname">void limelight::Limelight::ClearKeystoneOverride </td>
@@ -2735,11 +2268,6 @@ Static Public Attributes</h2></td></tr>
           <td></td>
         </tr>
       </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
-  </tr>
-</table>
 </div><div class="memdoc">
 
 <p>Clears the keystone override. </p>
@@ -2751,9 +2279,6 @@ Static Public Attributes</h2></td></tr>
 
 <div class="memitem">
 <div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
       <table class="memname">
         <tr>
           <td class="memname">void limelight::Limelight::SetFiducial3DOffsetOverride </td>
@@ -2779,11 +2304,6 @@ Static Public Attributes</h2></td></tr>
           <td></td><td></td>
         </tr>
       </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
-  </tr>
-</table>
 </div><div class="memdoc">
 
 <p>Moves the 3D targeting point away from the center of the primary in-view fiducial. </p>
@@ -2804,9 +2324,6 @@ Static Public Attributes</h2></td></tr>
 
 <div class="memitem">
 <div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
       <table class="memname">
         <tr>
           <td class="memname">void limelight::Limelight::SetFiducial3DOffsetOverride </td>
@@ -2816,11 +2333,6 @@ Static Public Attributes</h2></td></tr>
           <td></td>
         </tr>
       </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
-  </tr>
-</table>
 </div><div class="memdoc">
 
 <p>Moves the 3D targeting point away from the center of the primary in-view fiducial. </p>
@@ -2840,9 +2352,6 @@ wpi::units::meter_t, wpi::units::meter_t)</a> with a Translation3d.</p>
 
 <div class="memitem">
 <div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
       <table class="memname">
         <tr>
           <td class="memname">void limelight::Limelight::ClearFiducial3DOffsetOverride </td>
@@ -2851,11 +2360,6 @@ wpi::units::meter_t, wpi::units::meter_t)</a> with a Translation3d.</p>
           <td></td>
         </tr>
       </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
-  </tr>
-</table>
 </div><div class="memdoc">
 
 <p>Clears the fiducial 3D offset override. </p>
@@ -2868,9 +2372,6 @@ wpi::units::meter_t, wpi::units::meter_t)</a> with a Translation3d.</p>
 
 <div class="memitem">
 <div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
       <table class="memname">
         <tr>
           <td class="memname">void limelight::Limelight::SetRobotOrientation </td>
@@ -2890,20 +2391,15 @@ wpi::units::meter_t, wpi::units::meter_t)</a> with a Translation3d.</p>
           <td></td><td></td>
         </tr>
       </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
-  </tr>
-</table>
 </div><div class="memdoc">
 
 <p>(ADVANCED) Sets the individual robot orientation of this camera for the MegaTag2 algorithm. </p>
-<p>Almost all robots should use <a class="el" href="classlimelight_1_1Limelight.html#af4650dedf21ac1b8c0616bc69d44643e" title="Sets the robot orientation for MegaTag2 on the shared &quot;limelightshared&quot; table.">SetSharedRobotOrientation()</a> instead, which updates every camera in one call.</p>
-<p>Calling this method opts this camera out of the shared orientation so it reads only its own <code>robot_orientation_set</code> topic going forward. Call SetUseSharedOrientation(true) only if you explicitly want this camera to resume following <a class="el" href="classlimelight_1_1Limelight.html#af4650dedf21ac1b8c0616bc69d44643e" title="Sets the robot orientation for MegaTag2 on the shared &quot;limelightshared&quot; table.">SetSharedRobotOrientation()</a>.</p>
+<p>Almost all robots should use <a class="el" href="classlimelight_1_1Limelight.html#a152deddefbea1b3b4e69c05ac699b422" title="Sets the robot orientation for MegaTag2 on the shared &quot;limelightshared&quot; table.">SetSharedRobotOrientation()</a> instead, which updates every camera in one call.</p>
+<p>Calling this method opts this camera out of the shared orientation so it reads only its own <code>robot_orientation_set</code> topic going forward. Call SetUseSharedOrientation(true) only if you explicitly want this camera to resume following <a class="el" href="classlimelight_1_1Limelight.html#a152deddefbea1b3b4e69c05ac699b422" title="Sets the robot orientation for MegaTag2 on the shared &quot;limelightshared&quot; table.">SetSharedRobotOrientation()</a>.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">yaw</td><td>Robot yaw in WPILib blue-alliance coordinates (degrees, counter-clockwise positive, 0 facing away from the blue alliance wall) </td></tr>
-    <tr><td class="paramname">flush</td><td>True to flush NetworkTables immediately. Pass false when you update several cameras in one loop. Then call <a class="el" href="classlimelight_1_1Limelight.html#a5988eedf226748211aed170828a3bf7a" title="Flushes NetworkTables immediately.">FlushNT()</a> one time. </td></tr>
+    <tr><td class="paramname">flush</td><td>True to flush NetworkTables immediately. Pass false when you update several cameras in one loop. Then call <a class="el" href="classlimelight_1_1Limelight.html#a1bbe5b7c17e91e540aa9965634df1dba" title="Flushes NetworkTables immediately.">FlushNT()</a> one time. </td></tr>
   </table>
   </dd>
 </dl>
@@ -2915,9 +2411,6 @@ wpi::units::meter_t, wpi::units::meter_t)</a> with a Translation3d.</p>
 
 <div class="memitem">
 <div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
       <table class="memname">
         <tr>
           <td class="memname">void limelight::Limelight::SetRobotOrientation </td>
@@ -2967,15 +2460,10 @@ wpi::units::meter_t, wpi::units::meter_t)</a> with a Translation3d.</p>
           <td></td><td></td>
         </tr>
       </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
-  </tr>
-</table>
 </div><div class="memdoc">
 
 <p>(ADVANCED) Sets the full individual robot orientation of this camera for the MegaTag2 algorithm. </p>
-<p>Almost all robots should use <a class="el" href="classlimelight_1_1Limelight.html#af4650dedf21ac1b8c0616bc69d44643e" title="Sets the robot orientation for MegaTag2 on the shared &quot;limelightshared&quot; table.">SetSharedRobotOrientation()</a> instead. Calling this method permanently opts this camera out of the shared orientation until SetUseSharedOrientation(true) is called.</p>
+<p>Almost all robots should use <a class="el" href="classlimelight_1_1Limelight.html#a152deddefbea1b3b4e69c05ac699b422" title="Sets the robot orientation for MegaTag2 on the shared &quot;limelightshared&quot; table.">SetSharedRobotOrientation()</a> instead. Calling this method permanently opts this camera out of the shared orientation until SetUseSharedOrientation(true) is called.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">yaw</td><td>Robot yaw in WPILib blue-alliance coordinates (degrees, counter-clockwise positive) </td></tr>
@@ -2984,7 +2472,7 @@ wpi::units::meter_t, wpi::units::meter_t)</a> with a Translation3d.</p>
     <tr><td class="paramname">pitchRate</td><td>(optional, may be 0) Angular velocity of robot pitch in degrees per second </td></tr>
     <tr><td class="paramname">roll</td><td>(optional, may be 0) Robot roll in degrees </td></tr>
     <tr><td class="paramname">rollRate</td><td>(optional, may be 0) Angular velocity of robot roll in degrees per second </td></tr>
-    <tr><td class="paramname">flush</td><td>True to flush NetworkTables immediately. Pass false when you update several cameras in one loop. Then call <a class="el" href="classlimelight_1_1Limelight.html#a5988eedf226748211aed170828a3bf7a" title="Flushes NetworkTables immediately.">FlushNT()</a> one time. </td></tr>
+    <tr><td class="paramname">flush</td><td>True to flush NetworkTables immediately. Pass false when you update several cameras in one loop. Then call <a class="el" href="classlimelight_1_1Limelight.html#a1bbe5b7c17e91e540aa9965634df1dba" title="Flushes NetworkTables immediately.">FlushNT()</a> one time. </td></tr>
   </table>
   </dd>
 </dl>
@@ -2996,9 +2484,6 @@ wpi::units::meter_t, wpi::units::meter_t)</a> with a Translation3d.</p>
 
 <div class="memitem">
 <div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
       <table class="memname">
         <tr>
           <td class="memname">void limelight::Limelight::SetUseSharedOrientation </td>
@@ -3008,14 +2493,9 @@ wpi::units::meter_t, wpi::units::meter_t)</a> with a Translation3d.</p>
           <td></td>
         </tr>
       </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
-  </tr>
-</table>
 </div><div class="memdoc">
 
-<p>(ADVANCED) Controls whether this camera reads the shared orientation from <a class="el" href="classlimelight_1_1Limelight.html#af4650dedf21ac1b8c0616bc69d44643e" title="Sets the robot orientation for MegaTag2 on the shared &quot;limelightshared&quot; table.">SetSharedRobotOrientation()</a>. </p>
+<p>(ADVANCED) Controls whether this camera reads the shared orientation from <a class="el" href="classlimelight_1_1Limelight.html#a152deddefbea1b3b4e69c05ac699b422" title="Sets the robot orientation for MegaTag2 on the shared &quot;limelightshared&quot; table.">SetSharedRobotOrientation()</a>. </p>
 <p>Cameras follow the shared orientation by default. Calling <a class="el" href="classlimelight_1_1Limelight.html#abb63822f656d40bf783466de6922493d" title="(ADVANCED) Sets the individual robot orientation of this camera for the MegaTag2 algorithm.">SetRobotOrientation()</a> opts a camera out so it uses only its own orientation. Call this method with true to return the camera to the shared orientation.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
@@ -3026,8 +2506,8 @@ wpi::units::meter_t, wpi::units::meter_t)</a> with a Translation3d.</p>
 
 </div>
 </div>
-<a id="af4650dedf21ac1b8c0616bc69d44643e" name="af4650dedf21ac1b8c0616bc69d44643e"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#af4650dedf21ac1b8c0616bc69d44643e">&#9670;&#160;</a></span>SetSharedRobotOrientation() <span class="overload">[1/2]</span></h2>
+<a id="a152deddefbea1b3b4e69c05ac699b422" name="a152deddefbea1b3b4e69c05ac699b422"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a152deddefbea1b3b4e69c05ac699b422">&#9670;&#160;</a></span>SetSharedRobotOrientation() <span class="overload">[1/2]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -3036,7 +2516,7 @@ wpi::units::meter_t, wpi::units::meter_t)</a> with a Translation3d.</p>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">void limelight::Limelight::SetSharedRobotOrientation </td>
+          <td class="memname">static void limelight::Limelight::SetSharedRobotOrientation </td>
           <td>(</td>
           <td class="paramtype">wpi::units::degree_t&#160;</td>
           <td class="paramname"><em>yaw</em></td><td>)</td>
@@ -3045,7 +2525,7 @@ wpi::units::meter_t, wpi::units::meter_t)</a> with a Translation3d.</p>
       </table>
   </td>
   <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel">inline</span><span class="mlabel">static</span></span>  </td>
+<span class="mlabels"><span class="mlabel">static</span></span>  </td>
   </tr>
 </table>
 </div><div class="memdoc">
@@ -3062,8 +2542,8 @@ wpi::units::meter_t, wpi::units::meter_t)</a> with a Translation3d.</p>
 
 </div>
 </div>
-<a id="a41d54717dab2f1d4e133b8ca2250b83c" name="a41d54717dab2f1d4e133b8ca2250b83c"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a41d54717dab2f1d4e133b8ca2250b83c">&#9670;&#160;</a></span>SetSharedRobotOrientation() <span class="overload">[2/2]</span></h2>
+<a id="aebfa1cc36a7c6ba0ca3a88ca77d792ce" name="aebfa1cc36a7c6ba0ca3a88ca77d792ce"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aebfa1cc36a7c6ba0ca3a88ca77d792ce">&#9670;&#160;</a></span>SetSharedRobotOrientation() <span class="overload">[2/2]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -3072,7 +2552,7 @@ wpi::units::meter_t, wpi::units::meter_t)</a> with a Translation3d.</p>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">void limelight::Limelight::SetSharedRobotOrientation </td>
+          <td class="memname">static void limelight::Limelight::SetSharedRobotOrientation </td>
           <td>(</td>
           <td class="paramtype">wpi::units::degree_t&#160;</td>
           <td class="paramname"><em>yaw</em>, </td>
@@ -3115,7 +2595,7 @@ wpi::units::meter_t, wpi::units::meter_t)</a> with a Translation3d.</p>
       </table>
   </td>
   <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel">inline</span><span class="mlabel">static</span></span>  </td>
+<span class="mlabels"><span class="mlabel">static</span></span>  </td>
   </tr>
 </table>
 </div><div class="memdoc">
@@ -3141,9 +2621,6 @@ wpi::units::meter_t, wpi::units::meter_t)</a> with a Translation3d.</p>
 
 <div class="memitem">
 <div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
       <table class="memname">
         <tr>
           <td class="memname">void limelight::Limelight::SetIMUMode </td>
@@ -3153,11 +2630,6 @@ wpi::units::meter_t, wpi::units::meter_t)</a> with a Translation3d.</p>
           <td></td>
         </tr>
       </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
-  </tr>
-</table>
 </div><div class="memdoc">
 
 <p>Configures the robot-yaw source for MegaTag2 localization. </p>
@@ -3169,9 +2641,6 @@ wpi::units::meter_t, wpi::units::meter_t)</a> with a Translation3d.</p>
 
 <div class="memitem">
 <div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
       <table class="memname">
         <tr>
           <td class="memname">void limelight::Limelight::SetIMUAssistAlpha </td>
@@ -3181,11 +2650,6 @@ wpi::units::meter_t, wpi::units::meter_t)</a> with a Translation3d.</p>
           <td></td>
         </tr>
       </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
-  </tr>
-</table>
 </div><div class="memdoc">
 
 <p>Configures the complementary filter alpha for the IMU assist modes (modes 3 and 4). </p>
@@ -3203,9 +2667,6 @@ wpi::units::meter_t, wpi::units::meter_t)</a> with a Translation3d.</p>
 
 <div class="memitem">
 <div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
       <table class="memname">
         <tr>
           <td class="memname">void limelight::Limelight::SetThrottle </td>
@@ -3215,11 +2676,6 @@ wpi::units::meter_t, wpi::units::meter_t)</a> with a Translation3d.</p>
           <td></td>
         </tr>
       </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
-  </tr>
-</table>
 </div><div class="memdoc">
 
 <p>Configures the throttle value. </p>
@@ -3238,9 +2694,6 @@ wpi::units::meter_t, wpi::units::meter_t)</a> with a Translation3d.</p>
 
 <div class="memitem">
 <div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
       <table class="memname">
         <tr>
           <td class="memname">void limelight::Limelight::SetFiducialIDFiltersOverride </td>
@@ -3250,11 +2703,6 @@ wpi::units::meter_t, wpi::units::meter_t)</a> with a Translation3d.</p>
           <td></td>
         </tr>
       </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
-  </tr>
-</table>
 </div><div class="memdoc">
 
 <p>Overrides the valid AprilTag IDs for localization. </p>
@@ -3272,9 +2720,6 @@ wpi::units::meter_t, wpi::units::meter_t)</a> with a Translation3d.</p>
 
 <div class="memitem">
 <div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
       <table class="memname">
         <tr>
           <td class="memname">void limelight::Limelight::ClearFiducialIDFiltersOverride </td>
@@ -3283,11 +2728,6 @@ wpi::units::meter_t, wpi::units::meter_t)</a> with a Translation3d.</p>
           <td></td>
         </tr>
       </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
-  </tr>
-</table>
 </div><div class="memdoc">
 
 <p>Clears the AprilTag ID filter override. </p>
@@ -3300,9 +2740,6 @@ wpi::units::meter_t, wpi::units::meter_t)</a> with a Translation3d.</p>
 
 <div class="memitem">
 <div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
       <table class="memname">
         <tr>
           <td class="memname">void limelight::Limelight::SetFiducialDownscalingOverride </td>
@@ -3312,11 +2749,6 @@ wpi::units::meter_t, wpi::units::meter_t)</a> with a Translation3d.</p>
           <td></td>
         </tr>
       </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
-  </tr>
-</table>
 </div><div class="memdoc">
 
 <p>Overrides the AprilTag detector's downscaling factor. </p>
@@ -3328,9 +2760,6 @@ wpi::units::meter_t, wpi::units::meter_t)</a> with a Translation3d.</p>
 
 <div class="memitem">
 <div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
       <table class="memname">
         <tr>
           <td class="memname">void limelight::Limelight::ClearFiducialDownscalingOverride </td>
@@ -3339,11 +2768,6 @@ wpi::units::meter_t, wpi::units::meter_t)</a> with a Translation3d.</p>
           <td></td>
         </tr>
       </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
-  </tr>
-</table>
 </div><div class="memdoc">
 
 <p>Clears the AprilTag downscaling override. </p>
@@ -3356,9 +2780,6 @@ wpi::units::meter_t, wpi::units::meter_t)</a> with a Translation3d.</p>
 
 <div class="memitem">
 <div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
       <table class="memname">
         <tr>
           <td class="memname">void limelight::Limelight::SetCameraPose_RobotSpaceOverride </td>
@@ -3408,11 +2829,6 @@ wpi::units::meter_t, wpi::units::meter_t)</a> with a Translation3d.</p>
           <td></td><td></td>
         </tr>
       </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
-  </tr>
-</table>
 </div><div class="memdoc">
 
 <p>Sets the camera pose relative to the robot. </p>
@@ -3425,7 +2841,7 @@ wpi::units::meter_t, wpi::units::meter_t)</a> with a Translation3d.</p>
     <tr><td class="paramname">roll</td><td>Roll angle in degrees </td></tr>
     <tr><td class="paramname">pitch</td><td>Pitch angle in degrees </td></tr>
     <tr><td class="paramname">yaw</td><td>Yaw angle in degrees </td></tr>
-    <tr><td class="paramname">flush</td><td>True to flush NetworkTables immediately. Pass false when you update several cameras in one loop. Then call <a class="el" href="classlimelight_1_1Limelight.html#a5988eedf226748211aed170828a3bf7a" title="Flushes NetworkTables immediately.">FlushNT()</a> one time. </td></tr>
+    <tr><td class="paramname">flush</td><td>True to flush NetworkTables immediately. Pass false when you update several cameras in one loop. Then call <a class="el" href="classlimelight_1_1Limelight.html#a1bbe5b7c17e91e540aa9965634df1dba" title="Flushes NetworkTables immediately.">FlushNT()</a> one time. </td></tr>
   </table>
   </dd>
 </dl>
@@ -3437,9 +2853,6 @@ wpi::units::meter_t, wpi::units::meter_t)</a> with a Translation3d.</p>
 
 <div class="memitem">
 <div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
       <table class="memname">
         <tr>
           <td class="memname">void limelight::Limelight::SetCameraPose_RobotSpaceOverride </td>
@@ -3459,11 +2872,6 @@ wpi::units::meter_t, wpi::units::meter_t)</a> with a Translation3d.</p>
           <td></td><td></td>
         </tr>
       </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
-  </tr>
-</table>
 </div><div class="memdoc">
 
 <p>Sets the camera pose relative to the robot. </p>
@@ -3473,7 +2881,7 @@ wpi::units::degree_t, wpi::units::degree_t, bool)</a>.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">cameraPoseRobotSpace</td><td>The pose of the camera relative to the robot center (x = forward, y = left, z = up, in meters). An all-zero pose is the clear value </td></tr>
-    <tr><td class="paramname">flush</td><td>True to flush NetworkTables immediately. Pass false when you update several cameras in one loop. Then call <a class="el" href="classlimelight_1_1Limelight.html#a5988eedf226748211aed170828a3bf7a" title="Flushes NetworkTables immediately.">FlushNT()</a> one time. </td></tr>
+    <tr><td class="paramname">flush</td><td>True to flush NetworkTables immediately. Pass false when you update several cameras in one loop. Then call <a class="el" href="classlimelight_1_1Limelight.html#a1bbe5b7c17e91e540aa9965634df1dba" title="Flushes NetworkTables immediately.">FlushNT()</a> one time. </td></tr>
   </table>
   </dd>
 </dl>
@@ -3485,9 +2893,6 @@ wpi::units::degree_t, wpi::units::degree_t, bool)</a>.</p>
 
 <div class="memitem">
 <div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
       <table class="memname">
         <tr>
           <td class="memname">void limelight::Limelight::ClearCameraPose_RobotSpaceOverride </td>
@@ -3496,11 +2901,6 @@ wpi::units::degree_t, wpi::units::degree_t, bool)</a>.</p>
           <td></td>
         </tr>
       </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
-  </tr>
-</table>
 </div><div class="memdoc">
 
 <p>Clears the camera pose override. </p>
@@ -3513,9 +2913,6 @@ wpi::units::degree_t, wpi::units::degree_t, bool)</a>.</p>
 
 <div class="memitem">
 <div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
       <table class="memname">
         <tr>
           <td class="memname">void limelight::Limelight::SetPythonScriptData </td>
@@ -3525,11 +2922,6 @@ wpi::units::degree_t, wpi::units::degree_t, bool)</a>.</p>
           <td></td>
         </tr>
       </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
-  </tr>
-</table>
 </div><div class="memdoc">
 
 <p>Sends data to a running python snapscript via llrobot. </p>
@@ -3541,9 +2933,6 @@ wpi::units::degree_t, wpi::units::degree_t, bool)</a>.</p>
 
 <div class="memitem">
 <div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
       <table class="memname">
         <tr>
           <td class="memname">void limelight::Limelight::TriggerSnapshot </td>
@@ -3552,11 +2941,6 @@ wpi::units::degree_t, wpi::units::degree_t, bool)</a>.</p>
           <td></td>
         </tr>
       </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
-  </tr>
-</table>
 </div><div class="memdoc">
 
 <p>Triggers a snapshot capture. </p>
@@ -3569,9 +2953,6 @@ wpi::units::degree_t, wpi::units::degree_t, bool)</a>.</p>
 
 <div class="memitem">
 <div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
       <table class="memname">
         <tr>
           <td class="memname">void limelight::Limelight::ResetCounter </td>
@@ -3580,11 +2961,6 @@ wpi::units::degree_t, wpi::units::degree_t, bool)</a>.</p>
           <td></td>
         </tr>
       </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
-  </tr>
-</table>
 </div><div class="memdoc">
 
 <p>Resets the object counter of a counter pipeline to zero. </p>
@@ -3597,9 +2973,6 @@ wpi::units::degree_t, wpi::units::degree_t, bool)</a>.</p>
 
 <div class="memitem">
 <div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
       <table class="memname">
         <tr>
           <td class="memname">void limelight::Limelight::SetRewindEnabled </td>
@@ -3609,11 +2982,6 @@ wpi::units::degree_t, wpi::units::degree_t, bool)</a>.</p>
           <td></td>
         </tr>
       </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
-  </tr>
-</table>
 </div><div class="memdoc">
 
 <p>Enables or pauses the rewind buffer recording. </p>
@@ -3631,9 +2999,6 @@ wpi::units::degree_t, wpi::units::degree_t, bool)</a>.</p>
 
 <div class="memitem">
 <div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
       <table class="memname">
         <tr>
           <td class="memname">void limelight::Limelight::TriggerRewindCapture </td>
@@ -3643,11 +3008,6 @@ wpi::units::degree_t, wpi::units::degree_t, bool)</a>.</p>
           <td></td>
         </tr>
       </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
-  </tr>
-</table>
 </div><div class="memdoc">
 
 <p>Triggers a rewind capture with the given duration. </p>
@@ -3660,8 +3020,8 @@ wpi::units::degree_t, wpi::units::degree_t, bool)</a>.</p>
 
 </div>
 </div>
-<a id="a5988eedf226748211aed170828a3bf7a" name="a5988eedf226748211aed170828a3bf7a"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a5988eedf226748211aed170828a3bf7a">&#9670;&#160;</a></span>FlushNT()</h2>
+<a id="a1bbe5b7c17e91e540aa9965634df1dba" name="a1bbe5b7c17e91e540aa9965634df1dba"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a1bbe5b7c17e91e540aa9965634df1dba">&#9670;&#160;</a></span>FlushNT()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -3670,7 +3030,7 @@ wpi::units::degree_t, wpi::units::degree_t, bool)</a>.</p>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">void limelight::Limelight::FlushNT </td>
+          <td class="memname">static void limelight::Limelight::FlushNT </td>
           <td>(</td>
           <td class="paramname"></td><td>)</td>
           <td></td>
@@ -3678,13 +3038,13 @@ wpi::units::degree_t, wpi::units::degree_t, bool)</a>.</p>
       </table>
   </td>
   <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel">inline</span><span class="mlabel">static</span></span>  </td>
+<span class="mlabels"><span class="mlabel">static</span></span>  </td>
   </tr>
 </table>
 </div><div class="memdoc">
 
 <p>Flushes NetworkTables immediately. </p>
-<p>These methods call it automatically: the pose-setting constructors, <a class="el" href="classlimelight_1_1Limelight.html#af4650dedf21ac1b8c0616bc69d44643e" title="Sets the robot orientation for MegaTag2 on the shared &quot;limelightshared&quot; table.">SetSharedRobotOrientation()</a>, <a class="el" href="classlimelight_1_1Limelight.html#a115e12130911e35464306514880d25a0" title="Publishes a pipeline configuration override to this camera, enables or disables it,...">SetPipelineConfigurationOverride()</a>, <a class="el" href="classlimelight_1_1Limelight.html#a3c69d455d6b276b7f47deef4fbeb1025" title="Clears the published pipeline configuration override.">ClearPipelineConfigurationOverride()</a>, <a class="el" href="classlimelight_1_1Limelight.html#a77d6baf293b6ded95e2e4dfdeec2b26a" title="Publishes a shared field map on the &quot;limelightshared&quot; table.">SetSharedMap()</a>, <a class="el" href="classlimelight_1_1Limelight.html#a4f7f4aaa058ebec6d7e6f424eb2faf7a" title="Clears the shared field map.">ClearSharedMap()</a>, <a class="el" href="classlimelight_1_1Limelight.html#abc7ae77706b50a7f4aae7ce00e41358e" title="Clears the camera pose override.">ClearCameraPose_RobotSpaceOverride()</a>, and <a class="el" href="classlimelight_1_1Limelight.html#abb63822f656d40bf783466de6922493d" title="(ADVANCED) Sets the individual robot orientation of this camera for the MegaTag2 algorithm.">SetRobotOrientation()</a> / <a class="el" href="classlimelight_1_1Limelight.html#a23104b116ec1e9ce009ad9fb1e3579be" title="Sets the camera pose relative to the robot.">SetCameraPose_RobotSpaceOverride()</a> when their flush argument is true. The other setters and Clear methods do not flush. Call it yourself after a group of them. </p>
+<p>These methods call it automatically: the pose-setting constructors, <a class="el" href="classlimelight_1_1Limelight.html#a152deddefbea1b3b4e69c05ac699b422" title="Sets the robot orientation for MegaTag2 on the shared &quot;limelightshared&quot; table.">SetSharedRobotOrientation()</a>, <a class="el" href="classlimelight_1_1Limelight.html#a115e12130911e35464306514880d25a0" title="Publishes a pipeline configuration override to this camera, enables or disables it,...">SetPipelineConfigurationOverride()</a>, <a class="el" href="classlimelight_1_1Limelight.html#a3c69d455d6b276b7f47deef4fbeb1025" title="Clears the published pipeline configuration override.">ClearPipelineConfigurationOverride()</a>, <a class="el" href="classlimelight_1_1Limelight.html#a970e4410d388ae0c0b6267accf32432e" title="Publishes a shared field map on the &quot;limelightshared&quot; table.">SetSharedMap()</a>, <a class="el" href="classlimelight_1_1Limelight.html#ac381baa8b860c87f867d26fb2eb9df75" title="Clears the shared field map.">ClearSharedMap()</a>, <a class="el" href="classlimelight_1_1Limelight.html#abc7ae77706b50a7f4aae7ce00e41358e" title="Clears the camera pose override.">ClearCameraPose_RobotSpaceOverride()</a>, and <a class="el" href="classlimelight_1_1Limelight.html#abb63822f656d40bf783466de6922493d" title="(ADVANCED) Sets the individual robot orientation of this camera for the MegaTag2 algorithm.">SetRobotOrientation()</a> / <a class="el" href="classlimelight_1_1Limelight.html#a23104b116ec1e9ce009ad9fb1e3579be" title="Sets the camera pose relative to the robot.">SetCameraPose_RobotSpaceOverride()</a> when their flush argument is true. The other setters and Clear methods do not flush. Call it yourself after a group of them. </p>
 
 </div>
 </div>
@@ -3910,9 +3270,8 @@ wpi::units::degree_t, wpi::units::degree_t, bool)</a>.</p>
 
 </div>
 </div>
-<hr/>The documentation for this class was generated from the following files:<ul>
+<hr/>The documentation for this class was generated from the following file:<ul>
 <li><a class="el" href="limelight_2Limelight_8h.html">limelight/Limelight.h</a></li>
-<li><a class="el" href="LimelightImpl_8h.html">LimelightImpl.h</a></li>
 </ul>
 </div><!-- contents -->
 </div><!-- doc-content -->

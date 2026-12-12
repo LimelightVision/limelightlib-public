@@ -1,23 +1,5 @@
 var searchData=
 [
-  ['kambiguitygain_0',['kAmbiguityGain',['../structlimelight_1_1sim_1_1LimelightSim_1_1Impl.html#a0af1c60ef13e7f72c9160a10ffa92f95',1,'limelight::sim::LimelightSim::Impl']]],
-  ['kanglenoiseperpixel_1',['kAngleNoisePerPixel',['../structlimelight_1_1sim_1_1LimelightSim_1_1Impl.html#af493e0abe4ba39531eb99ef06823b572',1,'limelight::sim::LimelightSim::Impl']]],
-  ['kdegtorad_2',['kDegToRad',['../structlimelight_1_1sim_1_1LimelightSim_1_1Impl.html#adc2da46efddd40a33b97ba3095aea752',1,'limelight::sim::LimelightSim::Impl']]],
-  ['kendmarginmeters_3',['kEndMarginMeters',['../classlimelight_1_1sim_1_1detail_1_1SimFieldGeometry.html#a900286cb5a8d0d24b089e1801713e8b7',1,'limelight::sim::detail::SimFieldGeometry']]],
-  ['kfiducialtype_4',['kFiducialType',['../structlimelight_1_1sim_1_1detail_1_1SimPipeline.html#aed98c6cd0d244b25c48e13f1c726ef72',1,'limelight::sim::detail::SimPipeline']]],
-  ['kflipholdmaxframes_5',['kFlipHoldMaxFrames',['../structlimelight_1_1sim_1_1LimelightSim_1_1Impl.html#a5ab710e8ceae8df26a1f1f4f960525c3',1,'limelight::sim::LimelightSim::Impl']]],
-  ['kflipholdminframes_6',['kFlipHoldMinFrames',['../structlimelight_1_1sim_1_1LimelightSim_1_1Impl.html#a361836dae8e28d4dc4f1959c3dbdc36c',1,'limelight::sim::LimelightSim::Impl']]],
-  ['kflipthreshold_7',['kFlipThreshold',['../structlimelight_1_1sim_1_1LimelightSim_1_1Impl.html#a59a67aafa37b895873410d5b4f39ced6',1,'limelight::sim::LimelightSim::Impl']]],
-  ['kmaxbytes_8',['kMaxBytes',['../classlimelight_1_1sim_1_1detail_1_1SimFieldGeometry.html#ab8f698e6e236e04b68239457c6c6819f',1,'limelight::sim::detail::SimFieldGeometry']]],
-  ['kmaxposehistory_9',['kMaxPoseHistory',['../structlimelight_1_1sim_1_1LimelightSim_1_1Impl.html#a89688fbef708f971116c82242f50d4df',1,'limelight::sim::LimelightSim::Impl']]],
-  ['kmt2noisefactor_10',['kMt2NoiseFactor',['../structlimelight_1_1sim_1_1LimelightSim_1_1Impl.html#aeb8e7ea99fa8c21f14a6dbe9275fce38',1,'limelight::sim::LimelightSim::Impl']]],
-  ['kposearraylength_11',['kPoseArrayLength',['../namespacelimelight.html#a41cd7705b03ad01f93dc4e9ff211c25a',1,'limelight']]],
-  ['kposeestimatetypecount_12',['kPoseEstimateTypeCount',['../namespacelimelight.html#ab7280d82732fb53986a9a15be464614a',1,'limelight']]],
-  ['kposehistorywindowseconds_13',['kPoseHistoryWindowSeconds',['../structlimelight_1_1sim_1_1LimelightSim_1_1Impl.html#a08805675c9d3bad800e91bdc75ce20f5',1,'limelight::sim::LimelightSim::Impl']]],
-  ['kradtodeg_14',['kRadToDeg',['../structlimelight_1_1sim_1_1LimelightSim_1_1Impl.html#abd00fd8643c1b2015f6f364b797fd7f2',1,'limelight::sim::LimelightSim::Impl']]],
-  ['krangegain_15',['kRangeGain',['../structlimelight_1_1sim_1_1LimelightSim_1_1Impl.html#abaf4d23490f3d31fcac2ff217a6c7e52',1,'limelight::sim::LimelightSim::Impl']]],
-  ['ktaghalfsizefallback_16',['kTagHalfSizeFallback',['../structlimelight_1_1sim_1_1LimelightSim_1_1Impl.html#a7b20e03b1890eaceaaca95f545e1ac71',1,'limelight::sim::LimelightSim::Impl']]],
-  ['kteleportthresholdmeters_17',['kTeleportThresholdMeters',['../structlimelight_1_1sim_1_1LimelightSim_1_1Impl.html#a1c7a0d5b3bc0716e09387db4d94ceeb4',1,'limelight::sim::LimelightSim::Impl']]],
-  ['kwheelraystartmeters_18',['kWheelRayStartMeters',['../structlimelight_1_1sim_1_1LimelightSim_1_1Impl.html#afebb694086ef129276f57f2122e67193',1,'limelight::sim::LimelightSim::Impl']]],
-  ['kwheelspawnraystartmeters_19',['kWheelSpawnRayStartMeters',['../structlimelight_1_1sim_1_1LimelightSim_1_1Impl.html#aa29176fdd3855b5db0ee05e948041c0b',1,'limelight::sim::LimelightSim::Impl']]]
+  ['kposearraylength_0',['kPoseArrayLength',['../namespacelimelight.html#a41cd7705b03ad01f93dc4e9ff211c25a',1,'limelight']]],
+  ['kposeestimatetypecount_1',['kPoseEstimateTypeCount',['../namespacelimelight.html#ab7280d82732fb53986a9a15be464614a',1,'limelight']]]
 ];

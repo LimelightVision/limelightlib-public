@@ -1,7 +1,6 @@
 var searchData=
 [
-  ['edgeasymmetrypixels_0',['EdgeAsymmetryPixels',['../structlimelight_1_1sim_1_1LimelightSim_1_1Impl.html#a400276af9a4f1d2c198c92a1ce7566ca',1,'limelight::sim::LimelightSim::Impl']]],
-  ['encode_1',['Encode',['../structlimelight_1_1sim_1_1LimelightSim_1_1Impl.html#a2fe4a83c78202de00ecddbaec453d1ac',1,'limelight::sim::LimelightSim::Impl']]],
-  ['entry_2',['entry',['../classlimelight_1_1sim_1_1detail_1_1MsgPackWriter.html#a44358afc06616c393c85c1be7c45d89f',1,'limelight::sim::detail::MsgPackWriter::Entry(std::string_view key, std::string_view value)'],['../classlimelight_1_1sim_1_1detail_1_1MsgPackWriter.html#ad11c1a18da07780dc28cf4c2a9a3925a',1,'limelight::sim::detail::MsgPackWriter::Entry(std::string_view key, const char *value)'],['../classlimelight_1_1sim_1_1detail_1_1MsgPackWriter.html#a5bfe2d571e4d47619c0291b49790ebbb',1,'limelight::sim::detail::MsgPackWriter::Entry(std::string_view key, double value)'],['../classlimelight_1_1sim_1_1detail_1_1MsgPackWriter.html#a40876225f0123e7d85146b4657569fdb',1,'limelight::sim::detail::MsgPackWriter::Entry(std::string_view key, int64_t value)'],['../classlimelight_1_1sim_1_1detail_1_1MsgPackWriter.html#a67b7c13b84e8c86fb43c9cad4ddb9e6a',1,'limelight::sim::detail::MsgPackWriter::Entry(std::string_view key, bool value)'],['../classlimelight_1_1sim_1_1detail_1_1MsgPackWriter.html#a1ab52cb90afd22c04c8252d33816ccb0',1,'limelight::sim::detail::MsgPackWriter::Entry(std::string_view key, std::span&lt; const double &gt; values)']]],
-  ['estimateposes_3',['EstimatePoses',['../structlimelight_1_1sim_1_1LimelightSim_1_1Impl.html#a4777b1dcd91f7582237daabfb679ab6e',1,'limelight::sim::LimelightSim::Impl']]]
+  ['hardware_0',['Hardware',['../classlimelight_1_1sim_1_1Hardware.html#a1debfe43b46a662a777208ff396f6db5',1,'limelight::sim::Hardware']]],
+  ['hasimu_1',['HasImu',['../classlimelight_1_1sim_1_1Hardware.html#a8bd062d0d269fd7ccb3eed921ebdbf4c',1,'limelight::sim::Hardware']]],
+  ['hastarget_2',['HasTarget',['../classlimelight_1_1Limelight.html#a41e916b647bbda08e7311973bcfd6645',1,'limelight::Limelight']]]
 ];

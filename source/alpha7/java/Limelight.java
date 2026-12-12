@@ -36,13 +36,13 @@ import org.wpilib.util.UsageReporting;
  * {@snippet :
  * double turnKp = -0.02;
  * Limelight camera = new Limelight("limelight");
- * //Limelight camera = new Limelight(Limelight.SYSTEMCORE_USB0);
- * //Limelight camera = new Limelight(Limelight.SYSTEMCORE_USB1);
+ * // Limelight camera = new Limelight(Limelight.SYSTEMCORE_USB0);
+ * // Limelight camera = new Limelight(Limelight.SYSTEMCORE_USB1);
  *
  * // Each loop
  * double turn = joystick.getRightX();
- * if(aimingEnabled && camera.hasTarget()){
- *      turn = turnKp * camera.getTXDegrees();
+ * if (aimingEnabled && camera.hasTarget()) {
+ *   turn = turnKp * camera.getTXDegrees();
  * }
  * drivetrain.arcadeDrive(forward, turn);
  * }

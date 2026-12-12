@@ -320,7 +320,7 @@ Variables</h2></td></tr>
 </div><div class="memdoc">
 
 <p>IMU sources for the robot yaw that MegaTag2 uses. </p>
-<p>The external orientation comes from <a class="el" href="classlimelight_1_1Limelight.html#abb63822f656d40bf783466de6922493d" title="(ADVANCED) Sets the individual robot orientation of this camera for the MegaTag2 algorithm.">Limelight::SetRobotOrientation()</a> or <a class="el" href="classlimelight_1_1Limelight.html#af4650dedf21ac1b8c0616bc69d44643e" title="Sets the robot orientation for MegaTag2 on the shared &quot;limelightshared&quot; table.">Limelight::SetSharedRobotOrientation()</a>. Only cameras with a built-in IMU use this. </p>
+<p>The external orientation comes from <a class="el" href="classlimelight_1_1Limelight.html#abb63822f656d40bf783466de6922493d" title="(ADVANCED) Sets the individual robot orientation of this camera for the MegaTag2 algorithm.">Limelight::SetRobotOrientation()</a> or <a class="el" href="classlimelight_1_1Limelight.html#a152deddefbea1b3b4e69c05ac699b422" title="Sets the robot orientation for MegaTag2 on the shared &quot;limelightshared&quot; table.">Limelight::SetSharedRobotOrientation()</a>. Only cameras with a built-in IMU use this. </p>
 <table class="fieldtable">
 <tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="a455b1b33a8e4588648a5c371331464aaa3932d629fb5e2be9d09b3a4485b3cc9d" name="a455b1b33a8e4588648a5c371331464aaa3932d629fb5e2be9d09b3a4485b3cc9d"></a>EXTERNAL&#160;</td><td class="fielddoc"><p>Use the external orientation directly. </p>
 </td></tr>
@@ -469,7 +469,7 @@ Variables</h2></td></tr>
 
 <p>The robot pose estimate outputs. </p>
 <p>Names use the form {algorithm}_{origin}.</p>
-<p>MegaTag1 (MT1) computes the full robot pose from tag geometry only. MegaTag2 (MT2) also uses the robot orientation from <a class="el" href="classlimelight_1_1Limelight.html#abb63822f656d40bf783466de6922493d" title="(ADVANCED) Sets the individual robot orientation of this camera for the MegaTag2 algorithm.">Limelight::SetRobotOrientation()</a> or <a class="el" href="classlimelight_1_1Limelight.html#af4650dedf21ac1b8c0616bc69d44643e" title="Sets the robot orientation for MegaTag2 on the shared &quot;limelightshared&quot; table.">Limelight::SetSharedRobotOrientation()</a>. MT2 is usually more stable. MT2 requires you to publish the orientation every loop. </p>
+<p>MegaTag1 (MT1) computes the full robot pose from tag geometry only. MegaTag2 (MT2) also uses the robot orientation from <a class="el" href="classlimelight_1_1Limelight.html#abb63822f656d40bf783466de6922493d" title="(ADVANCED) Sets the individual robot orientation of this camera for the MegaTag2 algorithm.">Limelight::SetRobotOrientation()</a> or <a class="el" href="classlimelight_1_1Limelight.html#a152deddefbea1b3b4e69c05ac699b422" title="Sets the robot orientation for MegaTag2 on the shared &quot;limelightshared&quot; table.">Limelight::SetSharedRobotOrientation()</a>. MT2 is usually more stable. MT2 requires you to publish the orientation every loop. </p>
 <table class="fieldtable">
 <tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="a255aff3b61615749d53ad8349a797328aa1902b37417ff417cfe360fa4baaad9b" name="a255aff3b61615749d53ad8349a797328aa1902b37417ff417cfe360fa4baaad9b"></a>MT1_WPIBLUE&#160;</td><td class="fielddoc"><p>MegaTag1, WPILib blue-alliance-corner origin (botpose_wpiblue) </p>
 </td></tr>

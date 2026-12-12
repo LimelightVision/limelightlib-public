@@ -8,7 +8,5 @@ var searchData=
   ['hasimu_5',['HasImu',['../classlimelight_1_1sim_1_1Hardware.html#a8bd062d0d269fd7ccb3eed921ebdbf4c',1,'limelight::sim::Hardware']]],
   ['hasnumericvalue_6',['hasNumericValue',['../structlimelight_1_1OCRTarget.html#a7f6b340b9ae04efbd3fab1df77e5f14d',1,'limelight::OCRTarget']]],
   ['hastarget_7',['HasTarget',['../classlimelight_1_1Limelight.html#a41e916b647bbda08e7311973bcfd6645',1,'limelight::Limelight']]],
-  ['height_8',['height',['../classlimelight_1_1sim_1_1detail_1_1SimCamera.html#ae7c53c4dffe00cb9141526e0f37ad0c8',1,'limelight::sim::detail::SimCamera']]],
-  ['hfov_9',['hfov',['../structlimelight_1_1CameraIntrinsics.html#ad217c451ceb68ad045f553399e054e2b',1,'limelight::CameraIntrinsics']]],
-  ['hfovdegrees_10',['HfovDegrees',['../classlimelight_1_1sim_1_1detail_1_1SimCamera.html#a599085e52de3b1074e2fb775b49308c1',1,'limelight::sim::detail::SimCamera']]]
+  ['hfov_8',['hfov',['../structlimelight_1_1CameraIntrinsics.html#ad217c451ceb68ad045f553399e054e2b',1,'limelight::CameraIntrinsics']]]
 ];

@@ -1,9 +1,7 @@
 var searchData=
 [
-  ['blockedbystructures_0',['BlockedByStructures',['../structlimelight_1_1sim_1_1LimelightSim_1_1Impl.html#af6f962f233a59b07b70e43467c7e91db',1,'limelight::sim::LimelightSim::Impl']]],
-  ['blocks_1',['Blocks',['../classlimelight_1_1sim_1_1detail_1_1SimFieldGeometry.html#a378251bf1b0c6b208510aa53056a41dd',1,'limelight::sim::detail::SimFieldGeometry']]],
-  ['bluetocenter_2',['BlueToCenter',['../structlimelight_1_1sim_1_1LimelightSim_1_1Impl.html#ac15155e10f7cc3cc033b376264fc8965',1,'limelight::sim::LimelightSim::Impl']]],
-  ['bluetored_3',['BlueToRed',['../structlimelight_1_1sim_1_1LimelightSim_1_1Impl.html#a1ed3b121a8f909a7c06459767ea66be6',1,'limelight::sim::LimelightSim::Impl']]],
-  ['bool_4',['Bool',['../classlimelight_1_1sim_1_1detail_1_1MsgPackWriter.html#afaed61dddcc63e0c6f6a0d1b317cf75d',1,'limelight::sim::detail::MsgPackWriter']]],
-  ['bytes_5',['Bytes',['../classlimelight_1_1sim_1_1detail_1_1MsgPackWriter.html#a06cd270ebabdee2acf85cbab5fee4eaa',1,'limelight::sim::detail::MsgPackWriter']]]
+  ['decode_0',['decode',['../classlimelight_1_1Limelight.html#a24219e0b64a22187effe6e619cd69383',1,'limelight::Limelight::Decode(std::span&lt; const uint8_t &gt; envelope)'],['../classlimelight_1_1Limelight.html#a1ed839d481249d2fe4e5c8e7e68d2bd1',1,'limelight::Limelight::Decode(std::span&lt; const uint8_t &gt; envelope, int64_t receiveTimestampMicros)']]],
+  ['defaultmt1_1',['DefaultMT1',['../classlimelight_1_1PoseEstimateConfig.html#a8b47b8dc57a1e03c21b0775921e0cc35',1,'limelight::PoseEstimateConfig']]],
+  ['defaultmt2_2',['DefaultMT2',['../classlimelight_1_1PoseEstimateConfig.html#a2e343ed1278bec75cae220e6cd2037cd',1,'limelight::PoseEstimateConfig']]],
+  ['describerejection_3',['DescribeRejection',['../classlimelight_1_1PoseEstimateConfig.html#adcf0cbbbdf661cf05cf687d1b7334b13',1,'limelight::PoseEstimateConfig']]]
 ];

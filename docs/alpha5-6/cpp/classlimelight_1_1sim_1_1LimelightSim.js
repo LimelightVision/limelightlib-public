@@ -1,6 +1,5 @@
 var classlimelight_1_1sim_1_1LimelightSim =
 [
-    [ "Impl", "structlimelight_1_1sim_1_1LimelightSim_1_1Impl.html", "structlimelight_1_1sim_1_1LimelightSim_1_1Impl" ],
     [ "LimelightSim", "classlimelight_1_1sim_1_1LimelightSim.html#a24b739019cbe87fe22f837802c01607c", null ],
     [ "LimelightSim", "classlimelight_1_1sim_1_1LimelightSim.html#a529b9aee2cca651dfa8d86bc206a9865", null ],
     [ "LimelightSim", "classlimelight_1_1sim_1_1LimelightSim.html#a4b8b46bf2adec7e18282324560f7c1c7", null ],

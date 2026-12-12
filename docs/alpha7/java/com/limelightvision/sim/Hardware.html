@@ -81,6 +81,7 @@ loadScripts(document, 'script');</script>
 <li><a href="#LOGITECH_1080P_PRO_STREAM" tabindex="0">LOGITECH_1080P_PRO_STREAM</a></li>
 <li><a href="#WAVESHARE_OV9281_USB" tabindex="0">WAVESHARE_OV9281_USB</a></li>
 <li><a href="#UC60_GOBILDA_ROLLING" tabindex="0">UC60_GOBILDA_ROLLING</a></li>
+<li><a href="#THRIFTYBOT_THRIFTYCAM" tabindex="0">THRIFTYBOT_THRIFTYCAM</a></li>
 <li><a href="#THRIFTYBOT_THRIFTIESTCAM" tabindex="0">THRIFTYBOT_THRIFTIESTCAM</a></li>
 <li><a href="#MICROSOFT_LIFECAM_HD_3000" tabindex="0">MICROSOFT_LIFECAM_HD_3000</a></li>
 <li><a href="#SONY_PS3_EYE" tabindex="0">SONY_PS3_EYE</a></li>
@@ -121,15 +122,11 @@ loadScripts(document, 'script');</script>
 <div class="horizontal-scroll">
 <div class="type-signature"><span class="modifiers">public enum </span><span class="element-name type-name-label">Hardware</span>
 <span class="extends-implements">extends <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Enum.html" title="class or interface in java.lang" class="external-link">Enum</a>&lt;<a href="Hardware.html" title="enum class in com.limelightvision.sim">Hardware</a>&gt;</span></div>
-<div class="block">Camera hardware presets for the simulation. Each preset carries the default calibration the
-camera firmware ships for that model: the camera matrix and distortion coefficients at the
-processing resolution, plus a nominal frame rate. The simulation projects tags with this
-calibration. It also reports the calibration in the results envelope, so <code>
-getCameraIntrinsics()</code> returns what a real camera of that model reports before a custom
-calibration is uploaded.
-
-<p>This table is generated from the firmware's default calibration data. Do not edit the values
-by hand.</div>
+<div class="block">Camera hardware presets for the simulation. Each preset carries an idealized calibration derived
+from the camera firmware's default calibration for that model: the model's focal length and
+radial distortion at the processing resolution, with a centered principal point and zero
+tangential distortion, plus a nominal frame rate. The simulation projects tags with this
+calibration and reports it in the results envelope.</div>
 </div>
 </section>
 <section class="summary">
@@ -243,12 +240,16 @@ by hand.</div>
 <div class="col-last even-row-color">
 <div class="block">ThriftyBot ThriftiestCam on a Systemcore USB port.</div>
 </div>
-<div class="col-first odd-row-color"><code><a href="#UC60_GOBILDA_ROLLING" class="member-name-link">UC60_GOBILDA_ROLLING</a></code></div>
+<div class="col-first odd-row-color"><code><a href="#THRIFTYBOT_THRIFTYCAM" class="member-name-link">THRIFTYBOT_THRIFTYCAM</a></code></div>
 <div class="col-last odd-row-color">
+<div class="block">ThriftyBot ThriftyCam on a Systemcore USB port.</div>
+</div>
+<div class="col-first even-row-color"><code><a href="#UC60_GOBILDA_ROLLING" class="member-name-link">UC60_GOBILDA_ROLLING</a></code></div>
+<div class="col-last even-row-color">
 <div class="block">UC60 / goBILDA Rolling on a Systemcore USB port.</div>
 </div>
-<div class="col-first even-row-color"><code><a href="#WAVESHARE_OV9281_USB" class="member-name-link">WAVESHARE_OV9281_USB</a></code></div>
-<div class="col-last even-row-color">
+<div class="col-first odd-row-color"><code><a href="#WAVESHARE_OV9281_USB" class="member-name-link">WAVESHARE_OV9281_USB</a></code></div>
+<div class="col-last odd-row-color">
 <div class="block">Waveshare OV9281 USB on a Systemcore USB port.</div>
 </div>
 </div>
@@ -531,6 +532,15 @@ the order they are declared.</div>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="Hardware.html" title="enum class in com.limelightvision.sim">Hardware</a></span>&nbsp;<span class="element-name">UC60_GOBILDA_ROLLING</span></div>
 <div class="block">UC60 / goBILDA Rolling on a Systemcore USB port.</div>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="THRIFTYBOT_THRIFTYCAM">
+<h3>THRIFTYBOT_THRIFTYCAM</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="Hardware.html" title="enum class in com.limelightvision.sim">Hardware</a></span>&nbsp;<span class="element-name">THRIFTYBOT_THRIFTYCAM</span></div>
+<div class="block">ThriftyBot ThriftyCam on a Systemcore USB port.</div>
 </div>
 </section>
 </li>
