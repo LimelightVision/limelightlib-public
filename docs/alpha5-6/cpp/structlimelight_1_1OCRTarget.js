@@ -13,5 +13,5 @@ var structlimelight_1_1OCRTarget =
     [ "alarmState", "structlimelight_1_1OCRTarget.html#ae3a57544e17f9137a08022e9ea948852", null ],
     [ "alarmString", "structlimelight_1_1OCRTarget.html#a9430b2503f60f89bee12e520adc3ffd5", null ],
     [ "boundingBox", "structlimelight_1_1OCRTarget.html#a6792e64033a8abc0c137063bbfb36eb6", null ],
-    [ "processingTimeMs", "structlimelight_1_1OCRTarget.html#a9a576d91cbedb699f4fc2624c1cb6102", null ]
+    [ "processingTime", "structlimelight_1_1OCRTarget.html#ab59f3cfad7979b2ce4bf62de6b2ab9e0", null ]
 ];

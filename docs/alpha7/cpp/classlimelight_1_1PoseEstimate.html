@@ -25,7 +25,7 @@
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">LimelightLib 2<span id="projectnumber">&#160;2027.1.0-alpha7</span>
+   <div id="projectname">LimelightLib 2<span id="projectnumber">&#160;2027.1.1-alpha7</span>
    </div>
    <div id="projectbrief">Limelight interface for WPILib C++ projects</div>
   </td>
@@ -142,9 +142,9 @@ Public Attributes</h2></td></tr>
 <tr class="memitem:a81c90f2d2a5241fe4190a6e02efaf4d9" id="r_a81c90f2d2a5241fe4190a6e02efaf4d9"><td class="memItemLeft" align="right" valign="top">wpi::util::array&lt; double, 3 &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classlimelight_1_1PoseEstimate.html#a81c90f2d2a5241fe4190a6e02efaf4d9">stdDevs</a></td></tr>
 <tr class="memdesc:a81c90f2d2a5241fe4190a6e02efaf4d9"><td class="mdescLeft">&#160;</td><td class="mdescRight">Fusion-ready standard deviations [x meters, y meters, theta radians].  <br /></td></tr>
 <tr class="separator:a81c90f2d2a5241fe4190a6e02efaf4d9"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a9236bb553b026a99144c37d7ccea7921" id="r_a9236bb553b026a99144c37d7ccea7921"><td class="memItemLeft" align="right" valign="top">std::vector&lt; double &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classlimelight_1_1PoseEstimate.html#a9236bb553b026a99144c37d7ccea7921">reportedStdDevs</a></td></tr>
-<tr class="memdesc:a9236bb553b026a99144c37d7ccea7921"><td class="mdescLeft">&#160;</td><td class="mdescRight">Standard deviations [x, y, z, roll, pitch, yaw] reported by the camera.  <br /></td></tr>
-<tr class="separator:a9236bb553b026a99144c37d7ccea7921"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a4cffcbcf67e31c84fd5bbdb9ae41a0b7" id="r_a4cffcbcf67e31c84fd5bbdb9ae41a0b7"><td class="memItemLeft" align="right" valign="top">std::array&lt; double, <a class="el" href="namespacelimelight.html#a41cd7705b03ad01f93dc4e9ff211c25a">kPoseArrayLength</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classlimelight_1_1PoseEstimate.html#a4cffcbcf67e31c84fd5bbdb9ae41a0b7">reportedStdDevs</a> {}</td></tr>
+<tr class="memdesc:a4cffcbcf67e31c84fd5bbdb9ae41a0b7"><td class="mdescLeft">&#160;</td><td class="mdescRight">Standard deviations [x, y, z, roll, pitch, yaw] reported by the camera.  <br /></td></tr>
+<tr class="separator:a4cffcbcf67e31c84fd5bbdb9ae41a0b7"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a5507ba70edf352873bcb5c20c2ae807c" id="r_a5507ba70edf352873bcb5c20c2ae807c"><td class="memItemLeft" align="right" valign="top">std::vector&lt; <a class="el" href="structlimelight_1_1FiducialTarget.html">FiducialTarget</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classlimelight_1_1PoseEstimate.html#a5507ba70edf352873bcb5c20c2ae807c">rawFiducials</a></td></tr>
 <tr class="memdesc:a5507ba70edf352873bcb5c20c2ae807c"><td class="mdescLeft">&#160;</td><td class="mdescRight">The fiducials visible in this frame.  <br /></td></tr>
 <tr class="separator:a5507ba70edf352873bcb5c20c2ae807c"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -155,7 +155,7 @@ Public Attributes</h2></td></tr>
 <tr class="memdesc:a7e71802f74b1c69061d12c6fd69703a1"><td class="mdescLeft">&#160;</td><td class="mdescRight">Frame index reported by the source camera.  <br /></td></tr>
 <tr class="separator:a7e71802f74b1c69061d12c6fd69703a1"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:aeb6e1822c0b951c1025c6feaa9861655" id="r_aeb6e1822c0b951c1025c6feaa9861655"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classlimelight_1_1PoseEstimate.html#aeb6e1822c0b951c1025c6feaa9861655">rejectionFlags</a> = 0</td></tr>
-<tr class="memdesc:aeb6e1822c0b951c1025c6feaa9861655"><td class="mdescLeft">&#160;</td><td class="mdescRight">OR of the <a class="el" href="classlimelight_1_1PoseEstimateConfig.html" title="A reusable configuration object for rejection filters and standard deviation scaling.">PoseEstimateConfig</a> REJECT_* flags for every check this estimate failed.  <br /></td></tr>
+<tr class="memdesc:aeb6e1822c0b951c1025c6feaa9861655"><td class="mdescLeft">&#160;</td><td class="mdescRight">OR of the <a class="el" href="classlimelight_1_1PoseEstimateConfig.html" title="Reusable rejection filter and standard-deviation scaling configuration for pose estimates.">PoseEstimateConfig</a> REJECT_* flags for every check this estimate failed.  <br /></td></tr>
 <tr class="separator:aeb6e1822c0b951c1025c6feaa9861655"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
@@ -388,24 +388,26 @@ Public Attributes</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
-<b>Initial value:</b><div class="fragment"><div class="line">{<a class="code hl_variable" href="classlimelight_1_1PoseEstimateConfig.html#aaf8f5a702fe019f353bdd3eef1baa904">PoseEstimateConfig::UNTRUSTED</a>,</div>
-<div class="line">                                      <a class="code hl_variable" href="classlimelight_1_1PoseEstimateConfig.html#aaf8f5a702fe019f353bdd3eef1baa904">PoseEstimateConfig::UNTRUSTED</a>,</div>
-<div class="line">                                      <a class="code hl_variable" href="classlimelight_1_1PoseEstimateConfig.html#aaf8f5a702fe019f353bdd3eef1baa904">PoseEstimateConfig::UNTRUSTED</a>}</div>
-<div class="ttc" id="aclasslimelight_1_1PoseEstimateConfig_html_aaf8f5a702fe019f353bdd3eef1baa904"><div class="ttname"><a href="classlimelight_1_1PoseEstimateConfig.html#aaf8f5a702fe019f353bdd3eef1baa904">limelight::PoseEstimateConfig::UNTRUSTED</a></div><div class="ttdeci">static constexpr double UNTRUSTED</div><div class="ttdoc">A standard deviation so large that a pose estimator ignores the measurement.</div><div class="ttdef"><b>Definition</b> PoseEstimateConfig.h:88</div></div>
+<b>Initial value:</b><div class="fragment"><div class="line">{</div>
+<div class="line">      <a class="code hl_variable" href="classlimelight_1_1PoseEstimateConfig.html#a0c83d02e2504b044c96a15ce322e608a">PoseEstimateConfig::UNTRUSTED_XY</a>.value(),</div>
+<div class="line">      <a class="code hl_variable" href="classlimelight_1_1PoseEstimateConfig.html#a0c83d02e2504b044c96a15ce322e608a">PoseEstimateConfig::UNTRUSTED_XY</a>.value(),</div>
+<div class="line">      <a class="code hl_variable" href="classlimelight_1_1PoseEstimateConfig.html#aba13fb8454729d3e4b11f540acae6119">PoseEstimateConfig::UNTRUSTED_THETA</a>.value()}</div>
+<div class="ttc" id="aclasslimelight_1_1PoseEstimateConfig_html_a0c83d02e2504b044c96a15ce322e608a"><div class="ttname"><a href="classlimelight_1_1PoseEstimateConfig.html#a0c83d02e2504b044c96a15ce322e608a">limelight::PoseEstimateConfig::UNTRUSTED_XY</a></div><div class="ttdeci">static constexpr wpi::units::meter_t UNTRUSTED_XY</div><div class="ttdoc">Standard deviation large enough to exclude XY from fusion.</div><div class="ttdef"><b>Definition</b> PoseEstimateConfig.h:54</div></div>
+<div class="ttc" id="aclasslimelight_1_1PoseEstimateConfig_html_aba13fb8454729d3e4b11f540acae6119"><div class="ttname"><a href="classlimelight_1_1PoseEstimateConfig.html#aba13fb8454729d3e4b11f540acae6119">limelight::PoseEstimateConfig::UNTRUSTED_THETA</a></div><div class="ttdeci">static constexpr wpi::units::radian_t UNTRUSTED_THETA</div><div class="ttdoc">Standard deviation large enough to exclude heading from fusion.</div><div class="ttdef"><b>Definition</b> PoseEstimateConfig.h:56</div></div>
 </div><!-- fragment -->
 <p>Fusion-ready standard deviations [x meters, y meters, theta radians]. </p>
-<p>The <a class="el" href="classlimelight_1_1PoseEstimateConfig.html" title="A reusable configuration object for rejection filters and standard deviation scaling.">PoseEstimateConfig</a> of this camera computes them from tag distance and tag count. Pass this value as the third argument to AddVisionMeasurement. </p>
+<p>The <a class="el" href="classlimelight_1_1PoseEstimateConfig.html" title="Reusable rejection filter and standard-deviation scaling configuration for pose estimates.">PoseEstimateConfig</a> of this camera computes them from tag distance and tag count. Pass this value as the third argument to AddVisionMeasurement. </p>
 
 </div>
 </div>
-<a id="a9236bb553b026a99144c37d7ccea7921" name="a9236bb553b026a99144c37d7ccea7921"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a9236bb553b026a99144c37d7ccea7921">&#9670;&#160;</a></span>reportedStdDevs</h2>
+<a id="a4cffcbcf67e31c84fd5bbdb9ae41a0b7" name="a4cffcbcf67e31c84fd5bbdb9ae41a0b7"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a4cffcbcf67e31c84fd5bbdb9ae41a0b7">&#9670;&#160;</a></span>reportedStdDevs</h2>
 
 <div class="memitem">
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">std::vector&lt;double&gt; limelight::PoseEstimate::reportedStdDevs</td>
+          <td class="memname">std::array&lt;double, <a class="el" href="namespacelimelight.html#a41cd7705b03ad01f93dc4e9ff211c25a">kPoseArrayLength</a>&gt; limelight::PoseEstimate::reportedStdDevs {}</td>
         </tr>
       </table>
 </div><div class="memdoc">
@@ -476,8 +478,8 @@ Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p>OR of the <a class="el" href="classlimelight_1_1PoseEstimateConfig.html" title="A reusable configuration object for rejection filters and standard deviation scaling.">PoseEstimateConfig</a> REJECT_* flags for every check this estimate failed. </p>
-<p>0 = accepted. Decode with <a class="el" href="classlimelight_1_1PoseEstimateConfig.html#adcf0cbbbdf661cf05cf687d1b7334b13">PoseEstimateConfig::DescribeRejection</a>. The flags reflect the filter configured for the algorithm of this estimate. </p>
+<p>OR of the <a class="el" href="classlimelight_1_1PoseEstimateConfig.html" title="Reusable rejection filter and standard-deviation scaling configuration for pose estimates.">PoseEstimateConfig</a> REJECT_* flags for every check this estimate failed. </p>
+<p>0 = accepted. Decode with <a class="el" href="classlimelight_1_1PoseEstimateConfig.html#adcf0cbbbdf661cf05cf687d1b7334b13" title="Formats rejection flags as pipe-separated names, or empty if accepted.">PoseEstimateConfig::DescribeRejection</a>. The flags reflect the filter configured for the algorithm of this estimate. </p>
 
 </div>
 </div>

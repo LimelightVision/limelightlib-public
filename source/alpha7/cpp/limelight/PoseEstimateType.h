@@ -5,7 +5,7 @@
 #pragma once
 
 #include <cstddef>
-#include <string_view>
+
 namespace limelight {
 
 /**
@@ -22,43 +22,17 @@ enum class PoseEstimateType {
   MT1_WPIBLUE,
   /** MegaTag1, WPILib red-alliance-corner origin (botpose_wpired) */
   MT1_WPIRED,
+  /** MegaTag1, field-center origin (botpose) */
+  MT1_CENTERED,
   /** MegaTag2, WPILib blue-alliance-corner origin (botpose_orb_wpiblue) */
   MT2_WPIBLUE,
   /** MegaTag2, WPILib red-alliance-corner origin (botpose_orb_wpired) */
-  MT2_WPIRED
+  MT2_WPIRED,
+  /** MegaTag2, field-center origin (botpose_orb) */
+  MT2_CENTERED
 };
 
 /** Number of PoseEstimateType values. */
-inline constexpr size_t kPoseEstimateTypeCount = 4;
-
-namespace detail {
-
-constexpr bool UsesMT2(PoseEstimateType type) {
-  switch (type) {
-    case PoseEstimateType::MT1_WPIBLUE:
-    case PoseEstimateType::MT1_WPIRED:
-      return false;
-    case PoseEstimateType::MT2_WPIBLUE:
-    case PoseEstimateType::MT2_WPIRED:
-    default:
-      return true;
-  }
-}
-
-constexpr std::string_view PoseEstimateTypeName(PoseEstimateType type) {
-  switch (type) {
-    case PoseEstimateType::MT1_WPIBLUE:
-      return "MT1_WPIBLUE";
-    case PoseEstimateType::MT1_WPIRED:
-      return "MT1_WPIRED";
-    case PoseEstimateType::MT2_WPIBLUE:
-      return "MT2_WPIBLUE";
-    case PoseEstimateType::MT2_WPIRED:
-    default:
-      return "MT2_WPIRED";
-  }
-}
-
-}  // namespace detail
+inline constexpr size_t kPoseEstimateTypeCount = 6;
 
 }  // namespace limelight

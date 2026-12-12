@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['timebase_2eh_0',['Timebase.h',['../Timebase_8h.html',1,'']]]
+  ['telemetrymode_2eh_0',['TelemetryMode.h',['../TelemetryMode_8h.html',1,'']]]
 ];

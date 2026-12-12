@@ -54,9 +54,9 @@ var NAVTREE =
 var NAVTREEINDEX =
 [
 "BarcodeTarget_8h.html",
-"classlimelight_1_1Limelight.html#aeec94419ebbbf11cf3e03a1ea4c64329",
-"classlimelight_1_1sim_1_1Hardware.html#af6d3427a891879a9b146b6658595af3a",
-"structlimelight_1_1FiducialTarget.html#a22b3d8fc21a9c08f92dc39118992dd4a"
+"classlimelight_1_1Limelight.html#aec338f137281a96ddfc28ffe8fca8ec0",
+"classlimelight_1_1sim_1_1LimelightSim.html",
+"structlimelight_1_1FiducialTarget.html#aa68065eb568fe7bdde939e7e5770b02e"
 ];
 
 var SYNCONMSG = 'click to disable panel synchronisation';

@@ -14,7 +14,7 @@ import java.nio.file.Path;
  *
  * {@snippet :
  * // robotInit
- * FieldMap fieldMap = FieldMap.fromDeployFolder("field");
+ * FieldMap fieldMap = FieldMap.fromDeployDirectory("field");
  * Limelight.setSharedMap(fieldMap);
  * }
  *
@@ -62,7 +62,7 @@ public final class FieldMap {
    *     "field" or "maps/field.fmap". ".fmap" is added when missing
    * @return The loaded field map. Check {@link #isValid}
    */
-  public static FieldMap fromDeployFolder(String deployRelativePath) {
+  public static FieldMap fromDeployDirectory(String deployRelativePath) {
     if (deployRelativePath == null || deployRelativePath.isEmpty()) {
       Limelight.reportWarning("Limelight - no field map file name given");
       return new FieldMap(null, 0, LoadStatus.NO_CONTENTS);
@@ -115,7 +115,7 @@ public final class FieldMap {
    *
    * @return The field map's size in bytes, or 0 when invalid
    */
-  public int sizeBytes() {
+  public int getSizeBytes() {
     return byteLength;
   }
 }

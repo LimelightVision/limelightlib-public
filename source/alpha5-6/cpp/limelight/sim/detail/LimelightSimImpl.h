@@ -22,7 +22,7 @@
 #include <utility>
 #include <vector>
 
-#include "limelight/Timebase.h"
+#include "limelight/LimelightResults.h"
 #include "limelight/sim/LimelightSim.h"
 #include "limelight/sim/detail/MsgPackWriter.h"
 #include "limelight/sim/detail/SimCamera.h"
@@ -34,11 +34,13 @@
 #include "wpi/math/geometry/Translation3d.hpp"
 #include "wpi/math/linalg/EigenCore.hpp"
 #include "wpi/nt/DoubleArrayTopic.hpp"
+#include "wpi/nt/DoubleTopic.hpp"
 #include "wpi/nt/IntegerArrayTopic.hpp"
 #include "wpi/nt/IntegerTopic.hpp"
 #include "wpi/nt/NetworkTable.hpp"
 #include "wpi/nt/NetworkTableInstance.hpp"
 #include "wpi/nt/RawTopic.hpp"
+#include "wpi/nt/StringTopic.hpp"
 #include "wpi/nt/StructArrayTopic.hpp"
 #include "wpi/nt/StructTopic.hpp"
 #include "wpi/nt/ntcore_cpp.hpp"
@@ -57,9 +59,6 @@ struct LimelightSim::Impl {
   static constexpr double kMt2NoiseFactor = 0.5;
   static constexpr double kPoseHistoryWindowSeconds = 0.5;
   static constexpr size_t kMaxPoseHistory = 100;
-  static constexpr double kWheelRayStartMeters = 0.0508;
-  static constexpr double kWheelSpawnRayStartMeters = 0.35;
-  static constexpr double kTeleportThresholdMeters = 0.25;
   static constexpr double kRadToDeg = 180.0 / std::numbers::pi;
   static constexpr double kDegToRad = std::numbers::pi / 180.0;
 
@@ -103,7 +102,6 @@ struct LimelightSim::Impl {
     int pipelineIndex = 0;
     std::string pipelineType;
     bool sendCorners = false;
-    std::array<double, 4> crosshairs{0.0, 0.0, 0.0, 0.0};
     double captureLatencyMs = 0.0;
     double targetingLatencyMs = 0.0;
     bool priorityMissing = false;
@@ -134,25 +132,80 @@ struct LimelightSim::Impl {
         m_frameRateHz(hardware.GetFrameRate().value()) {
     wpi::nt::NetworkTableInstance instance =
         wpi::nt::NetworkTableInstance::GetDefault();
-    m_table = instance.GetTable(m_name);
-    m_sharedTable = instance.GetTable("limelightshared");
+    std::shared_ptr<wpi::nt::NetworkTable> table = instance.GetTable(m_name);
+    std::shared_ptr<wpi::nt::NetworkTable> sharedTable =
+        instance.GetTable("limelightshared");
     wpi::nt::PubSubOptions sendAll;
     sendAll.sendAll = true;
     m_resultsPublisher =
-        m_table->GetRawTopic("results_msgpack").Publish("msgpack", sendAll);
-    m_protocolPublisher = m_table->GetIntegerTopic("protover").Publish();
+        table->GetRawTopic("results_msgpack").Publish("msgpack", sendAll);
+    m_protocolPublisher = table->GetIntegerTopic("protover").Publish();
     m_protocolPublisher.Set(Limelight::SUPPORTED_PROTOCOL_VERSION);
-    m_payloadsPublisher = m_table->GetDoubleArrayTopic("payloads").Publish();
+    m_payloadsPublisher = table->GetDoubleArrayTopic("payloads").Publish();
     m_codePipelineEnabledPublisher =
-        m_table->GetIntegerTopic("getcodepipeline_enabled").Publish();
+        table->GetIntegerTopic("getcodepipeline_enabled").Publish();
+    m_txPublisher = table->GetDoubleTopic("tx").Publish();
+    m_tyPublisher = table->GetDoubleTopic("ty").Publish();
+    m_throttleSubscriber = table->GetDoubleTopic("throttle_set").Subscribe(0.0);
+    m_pipelineSubscriber = table->GetDoubleTopic("pipeline").Subscribe(0.0);
+    m_sharedMapSubscriber =
+        sharedTable->GetStringTopic("map_set").Subscribe("");
+    m_cameraPoseSubscriber =
+        table->GetDoubleArrayTopic("camerapose_robotspace_set").Subscribe({});
+    m_codePipelineEnableSubscriber =
+        table->GetIntegerTopic("codepipeline_enable_set").Subscribe(0);
+    m_codePipelineSubscriber =
+        table->GetStringTopic("codepipeline_set").Subscribe("");
+    m_ignoreSharedOrientationSubscriber =
+        table->GetIntegerTopic("robot_orientation_ignoreshared_set")
+            .Subscribe(0);
+    m_robotOrientationSubscriber =
+        table->GetDoubleArrayTopic("robot_orientation_set").Subscribe({});
+    m_sharedRobotOrientationSubscriber =
+        sharedTable->GetDoubleArrayTopic("robot_orientation_set").Subscribe({});
+    m_fiducialIdFiltersSubscriber =
+        table->GetDoubleArrayTopic("fiducial_id_filters_set").Subscribe({});
+    m_fiducialOffsetSubscriber =
+        table->GetDoubleArrayTopic("fiducial_offset_set").Subscribe({});
+    m_priorityIdSubscriber =
+        table->GetDoubleTopic("priorityid").Subscribe(-1.0);
+    m_cropSubscriber = table->GetDoubleArrayTopic("crop").Subscribe({});
+    m_keystoneSubscriber =
+        table->GetDoubleArrayTopic("keystone_set").Subscribe({});
+  }
+
+  static bool IsFinitePose(const wpi::math::Pose3d& pose) {
+    const auto& q = pose.Rotation().GetQuaternion();
+    return std::isfinite(pose.X().value() + pose.Y().value() +
+                         pose.Z().value() + q.W() + q.X() + q.Y() + q.Z());
+  }
+
+  static int ClampInt(double value, int lo, int hi, int fallback) {
+    return std::isfinite(value)
+               ? static_cast<int>(std::clamp(value, static_cast<double>(lo),
+                                             static_cast<double>(hi)))
+               : fallback;
+  }
+
+  void CloseVisualization() {
+    m_cameraPosePublisher.reset();
+    m_visibleTagsPublisher.reset();
+    m_visibleTagIdsPublisher.reset();
+    m_robotPosePublisher.reset();
+    m_robotPose3dPublisher.reset();
+    m_mapTagsPublisher.reset();
+    m_mapTagIdsPublisher.reset();
+    m_publishedMap.reset();
   }
 
   void Update(const wpi::math::Pose2d& robotPose) {
-    RefreshFieldMap();
-    Update(GroundContact(robotPose));
+    Update(wpi::math::Pose3d{robotPose});
   }
 
   void Update(const wpi::math::Pose3d& robotPose) {
+    if (!IsFinitePose(robotPose)) {
+      return;
+    }
     int64_t nowTicks = wpi::nt::Now();
     double nowSeconds = static_cast<double>(nowTicks) / NT_TICKS_PER_SECOND;
     if (nowSeconds < m_lastFrameSeconds) {
@@ -161,8 +214,7 @@ struct LimelightSim::Impl {
       m_poseHistory.clear();
     }
     RecordPoseSample(nowSeconds, robotPose);
-    int throttle = static_cast<int>(
-        std::max(0.0, m_table->GetEntry("throttle_set").GetDouble(0.0)));
+    int throttle = ClampInt(m_throttleSubscriber.Get(), 0, 1000, 0);
     double period =
         static_cast<double>(throttle + 1) / std::max(1.0, m_frameRateHz);
     if (nowSeconds - m_lastFrameSeconds < period) {
@@ -185,8 +237,7 @@ struct LimelightSim::Impl {
     RefreshFieldMap();
     wpi::math::Pose3d cameraRobot = CurrentCameraPose();
     detail::SimPipeline pipeline = CurrentPipeline();
-    int pipelineIndex = static_cast<int>(
-        std::clamp(m_table->GetEntry("pipeline").GetDouble(0.0), 0.0, 9.0));
+    int pipelineIndex = ClampInt(m_pipelineSubscriber.Get(), 0, 9, 0);
 
     Frame frame;
     frame.captureLatencyMs =
@@ -201,8 +252,6 @@ struct LimelightSim::Impl {
     frame.pipelineIndex = pipelineIndex;
     frame.pipelineType = pipeline.type;
     frame.sendCorners = pipeline.sendCorners;
-    frame.crosshairs = {pipeline.crossAx, pipeline.crossAy, pipeline.crossBx,
-                        pipeline.crossBy};
 
     if (m_fieldMap && pipeline.IsAprilTag()) {
       Observe(frame, pipeline);
@@ -217,55 +266,7 @@ struct LimelightSim::Impl {
     std::array<double, 2> payloads{0.0, static_cast<double>(envelope.size())};
     m_payloadsPublisher.Set(payloads);
     m_codePipelineEnabledPublisher.Set(m_overrideActive ? 1 : 0);
-    PublishClassic(frame, pipeline);
-  }
-
-  wpi::math::Pose3d GroundContact(const wpi::math::Pose2d& robotPose) {
-    if (m_wheelbaseMeters <= 0.0 || m_trackWidthMeters <= 0.0 || !m_fieldMap ||
-        m_fieldMap->geometry.meshes.empty()) {
-      return wpi::math::Pose3d{robotPose};
-    }
-    bool resetRayStart = std::isnan(m_lastGroundX) ||
-                         std::hypot(robotPose.X().value() - m_lastGroundX,
-                                    robotPose.Y().value() - m_lastGroundY) >
-                             kTeleportThresholdMeters;
-    m_lastGroundX = robotPose.X().value();
-    m_lastGroundY = robotPose.Y().value();
-    wpi::math::Pose3d center = BlueToCenter(wpi::math::Pose3d{robotPose});
-    double yaw = robotPose.Rotation().Radians().value();
-    double cosYaw = std::cos(yaw);
-    double sinYaw = std::sin(yaw);
-    double halfL = m_wheelbaseMeters / 2.0;
-    double halfW = m_trackWidthMeters / 2.0;
-    const std::array<std::array<double, 2>, 4> wheels{
-        {{halfL, halfW}, {halfL, -halfW}, {-halfL, halfW}, {-halfL, -halfW}}};
-    for (size_t i = 0; i < 4; ++i) {
-      double fx =
-          center.X().value() + wheels[i][0] * cosYaw - wheels[i][1] * sinYaw;
-      double fy =
-          center.Y().value() + wheels[i][0] * sinYaw + wheels[i][1] * cosYaw;
-      double fromZ = resetRayStart ? kWheelSpawnRayStartMeters
-                                   : m_wheelHeights[i] + kWheelRayStartMeters;
-      m_wheelHeights[i] = m_fieldMap->geometry.GroundHeight(fx, fy, fromZ);
-    }
-    double a = (m_wheelHeights[0] + m_wheelHeights[1] - m_wheelHeights[2] -
-                m_wheelHeights[3]) /
-               (4.0 * halfL);
-    double b = (m_wheelHeights[0] + m_wheelHeights[2] - m_wheelHeights[1] -
-                m_wheelHeights[3]) /
-               (4.0 * halfW);
-    double c = (m_wheelHeights[0] + m_wheelHeights[1] + m_wheelHeights[2] +
-                m_wheelHeights[3]) /
-               4.0;
-    wpi::math::Rotation3d tilt{wpi::units::radian_t{std::atan(b)},
-                               wpi::units::radian_t{-std::atan(a)},
-                               wpi::units::radian_t{0.0}};
-    return wpi::math::Pose3d{
-        wpi::math::Translation3d{robotPose.X(), robotPose.Y(),
-                                 wpi::units::meter_t{c}},
-        tilt.RotateBy(wpi::math::Rotation3d{wpi::units::radian_t{0.0},
-                                            wpi::units::radian_t{0.0},
-                                            wpi::units::radian_t{yaw}})};
+    PublishBasicTargeting(frame);
   }
 
   void RecordPoseSample(double timeSeconds, const wpi::math::Pose3d& pose) {
@@ -320,7 +321,13 @@ struct LimelightSim::Impl {
   }
 
   void RefreshFieldMap() {
-    std::string shared = m_sharedTable->GetEntry("map_set").GetString("");
+    int64_t change = m_sharedMapSubscriber.GetLastChange();
+    if (change == m_lastSharedMapChange &&
+        (m_fieldMap || m_warnedNoMap || m_sharedMapState == "parseError")) {
+      return;
+    }
+    m_lastSharedMapChange = change;
+    std::string shared = m_sharedMapSubscriber.Get();
     if (!shared.empty()) {
       if (shared != m_lastSharedMapRaw) {
         m_lastSharedMapRaw = shared;
@@ -331,6 +338,7 @@ struct LimelightSim::Impl {
           m_sharedMapActive = true;
           m_sharedMapState = "active";
         } else {
+          m_fieldMap = m_explicitFieldMap;
           m_sharedMapActive = false;
           m_sharedMapState = "parseError";
         }
@@ -347,7 +355,7 @@ struct LimelightSim::Impl {
       m_warnedNoMap = true;
       WPILIB_ReportWarning(
           "LimelightSim - {}: no field map. Publish one with "
-          "Limelight::SetSharedMap or call SetFieldMap. The sim will see no "
+          "Limelight::SetSharedMap or call WithFieldMap. The sim will see no "
           "tags until then.",
           m_name);
     }
@@ -376,11 +384,13 @@ struct LimelightSim::Impl {
   }
 
   wpi::math::Pose3d CurrentCameraPose() {
-    std::vector<double> published =
-        m_table->GetEntry("camerapose_robotspace_set").GetDoubleArray({});
+    std::vector<double> published = m_cameraPoseSubscriber.Get();
     bool allZero =
         std::ranges::all_of(published, [](double v) { return v == 0.0; });
-    if (published.size() >= 6 && !allZero) {
+    if (published.size() >= 6 &&
+        std::ranges::all_of(published,
+                            [](double v) { return std::isfinite(v); }) &&
+        !allZero) {
       return wpi::math::Pose3d{
           wpi::math::Translation3d{wpi::units::meter_t{published[0]},
                                    wpi::units::meter_t{published[1]},
@@ -396,18 +406,16 @@ struct LimelightSim::Impl {
       m_warnedNoCameraPose = true;
       WPILIB_ReportWarning(
           "LimelightSim - {}: no camera pose. Pass one to the Limelight "
-          "constructor or call SetCameraPose. Using the robot center.",
+          "constructor or call WithCameraPose. Using the robot center.",
           m_name);
     }
     return wpi::math::Pose3d{};
   }
 
   detail::SimPipeline CurrentPipeline() {
-    bool enabled =
-        m_table->GetEntry("codepipeline_enable_set").GetInteger(0) != 0;
+    bool enabled = m_codePipelineEnableSubscriber.Get() != 0;
     if (enabled) {
-      std::string overrideRaw =
-          m_table->GetEntry("codepipeline_set").GetString("");
+      std::string overrideRaw = m_codePipelineSubscriber.Get();
       if (overrideRaw.empty()) {
         m_overrideActive = false;
         m_overrideState = "noString";
@@ -436,24 +444,19 @@ struct LimelightSim::Impl {
       m_overrideActive = false;
       m_overrideState = "off";
     }
-    int index = static_cast<int>(
-        std::clamp(m_table->GetEntry("pipeline").GetDouble(0.0), 0.0, 9.0));
+    int index = ClampInt(m_pipelineSubscriber.Get(), 0, 9, 0);
     auto it = m_pipelines.find(index);
     return it != m_pipelines.end() ? it->second
                                    : detail::SimPipeline::DefaultAprilTag();
   }
 
   std::vector<double> PublishedRobotOrientation() const {
-    bool ignoreShared =
-        m_table->GetEntry("robot_orientation_ignoreshared_set").GetInteger(0) !=
-        0;
-    std::vector<double> own =
-        m_table->GetEntry("robot_orientation_set").GetDoubleArray({});
+    bool ignoreShared = m_ignoreSharedOrientationSubscriber.Get() != 0;
+    std::vector<double> own = m_robotOrientationSubscriber.Get();
     if (ignoreShared) {
       return own;
     }
-    std::vector<double> shared =
-        m_sharedTable->GetEntry("robot_orientation_set").GetDoubleArray({});
+    std::vector<double> shared = m_sharedRobotOrientationSubscriber.Get();
     return !shared.empty() ? shared : own;
   }
 
@@ -462,10 +465,8 @@ struct LimelightSim::Impl {
     wpi::math::Transform3d robotToCamera{frame.cameraPoseRobot.Translation(),
                                          frame.cameraPoseRobot.Rotation()};
     wpi::math::Pose3d cameraCenter = robotCenter.TransformBy(robotToCamera);
-    std::vector<double> idFilterOverride =
-        m_table->GetEntry("fiducial_id_filters_set").GetDoubleArray({});
-    std::vector<double> poiOverride =
-        m_table->GetEntry("fiducial_offset_set").GetDoubleArray({});
+    std::vector<double> idFilterOverride = m_fiducialIdFiltersSubscriber.Get();
+    std::vector<double> poiOverride = m_fiducialOffsetSubscriber.Get();
     std::array<std::array<double, 2>, 4> cropQuad = CropQuad(pipeline);
 
     for (const detail::SimTag& tag : m_fieldMap->tags) {
@@ -496,8 +497,10 @@ struct LimelightSim::Impl {
       if (cosine <= 0.0 || viewAngle > m_maxViewAngleDegrees) {
         continue;
       }
-      double half =
-          tag.sizeMeters > 0.0 ? tag.sizeMeters / 2.0 : kTagHalfSizeFallback;
+      double half = tag.sizeMeters > 0.0 ? tag.sizeMeters / 2.0
+                                         : (pipeline.tagSizeMeters > 0.0
+                                                ? pipeline.tagSizeMeters / 2.0
+                                                : kTagHalfSizeFallback);
       std::array<wpi::math::Translation3d, 4> worldCorners =
           detail::SimFieldGeometry::TagCorners(tag, half);
       if (BlockedByStructures(cameraCenter, worldCorners)) {
@@ -570,8 +573,8 @@ struct LimelightSim::Impl {
                            return -a.area < -b.area;
                        }
                      });
-    int priorityId =
-        static_cast<int>(m_table->GetEntry("priorityid").GetDouble(-1.0));
+    int priorityId = ClampInt(m_priorityIdSubscriber.Get(), -1,
+                              std::numeric_limits<int>::max(), -1);
     if (priorityId >= 0) {
       bool found = false;
       for (size_t i = 0; i < targets.size(); ++i) {
@@ -593,8 +596,12 @@ struct LimelightSim::Impl {
     double xMax = ClampUnit(std::max(pipeline.cropXMin, pipeline.cropXMax));
     double yMin = ClampUnit(std::min(pipeline.cropYMin, pipeline.cropYMax));
     double yMax = ClampUnit(std::max(pipeline.cropYMin, pipeline.cropYMax));
-    std::vector<double> crop = m_table->GetEntry("crop").GetDoubleArray({});
-    if (crop.size() >= 4 && !IsZero(crop)) {
+    std::vector<double> crop = m_cropSubscriber.Get();
+    bool clearedCrop = crop.size() >= 4 && crop[0] == -1.0 && crop[1] == 1.0 &&
+                       crop[2] == -1.0 && crop[3] == 1.0;
+    if (crop.size() >= 4 &&
+        std::ranges::all_of(crop, [](double v) { return std::isfinite(v); }) &&
+        !IsZero(crop) && !clearedCrop) {
       xMin = ClampUnit(std::min(crop[0], crop[1]));
       xMax = ClampUnit(std::max(crop[0], crop[1]));
       yMin = ClampUnit(std::min(crop[2], crop[3]));
@@ -603,9 +610,11 @@ struct LimelightSim::Impl {
     double perspectiveH = pipeline.perspectiveH;
     double perspectiveV = pipeline.perspectiveV;
     if (perspectiveH == 0.0 && perspectiveV == 0.0) {
-      std::vector<double> keystone =
-          m_table->GetEntry("keystone_set").GetDoubleArray({});
-      if (keystone.size() == 2 && !IsZero(keystone)) {
+      std::vector<double> keystone = m_keystoneSubscriber.Get();
+      if (keystone.size() == 2 &&
+          std::ranges::all_of(keystone,
+                              [](double v) { return std::isfinite(v); }) &&
+          !IsZero(keystone)) {
         perspectiveH = keystone[0];
         perspectiveV = keystone[1];
       }
@@ -693,7 +702,10 @@ struct LimelightSim::Impl {
                                       wpi::units::meter_t{pipeline.poi[1]},
                                       wpi::units::meter_t{pipeline.poi[2]}};
     }
-    if (overridePoi.size() == 3 && !IsZero(overridePoi)) {
+    if (overridePoi.size() == 3 &&
+        std::ranges::all_of(overridePoi,
+                            [](double v) { return std::isfinite(v); }) &&
+        !IsZero(overridePoi)) {
       return wpi::math::Translation3d{wpi::units::meter_t{overridePoi[0]},
                                       wpi::units::meter_t{overridePoi[1]},
                                       wpi::units::meter_t{overridePoi[2]}};
@@ -782,9 +794,12 @@ struct LimelightSim::Impl {
                                       : Noisy(robotCenter, mt1Xy, mt1Yaw);
 
     std::vector<double> orient = PublishedRobotOrientation();
-    double publishedYaw = orient.size() > 0 ? orient[0] : 0.0;
-    double publishedPitch = orient.size() > 2 ? orient[2] : 0.0;
-    double publishedRoll = orient.size() > 4 ? orient[4] : 0.0;
+    double publishedYaw =
+        (orient.size() > 0 && std::isfinite(orient[0])) ? orient[0] : 0.0;
+    double publishedPitch =
+        (orient.size() > 2 && std::isfinite(orient[2])) ? orient[2] : 0.0;
+    double publishedRoll =
+        (orient.size() > 4 && std::isfinite(orient[4])) ? orient[4] : 0.0;
     wpi::math::Rotation3d publishedRotation{
         wpi::units::degree_t{publishedRoll},
         wpi::units::degree_t{publishedPitch},
@@ -965,7 +980,7 @@ struct LimelightSim::Impl {
       return true;
     }
     for (double v : filter) {
-      if (static_cast<int>(v) == id) {
+      if (std::isfinite(v) && detail::SafeInt(v, -1) == id) {
         return true;
       }
     }
@@ -1007,184 +1022,10 @@ struct LimelightSim::Impl {
             pose->Rotation().Z().value() * kRadToDeg};
   }
 
-  static std::array<double, 4> SidesAndExtents(
-      const std::array<std::array<double, 2>, 4>& c) {
-    double minX = std::numeric_limits<double>::max();
-    double maxX = -std::numeric_limits<double>::max();
-    double minY = std::numeric_limits<double>::max();
-    double maxY = -std::numeric_limits<double>::max();
-    for (const auto& p : c) {
-      minX = std::min(minX, p[0]);
-      maxX = std::max(maxX, p[0]);
-      minY = std::min(minY, p[1]);
-      maxY = std::max(maxY, p[1]);
-    }
-    double top = std::hypot(c[3][0] - c[2][0], c[3][1] - c[2][1]);
-    double left = std::hypot(c[0][0] - c[3][0], c[0][1] - c[3][1]);
-    return {std::max(top, left), std::min(top, left), maxX - minX, maxY - minY};
-  }
-
-  static std::vector<double> RawFiducials(const Frame& frame) {
-    std::vector<double> out;
-    out.reserve(7 * frame.observations.size());
-    for (const Observation& o : frame.observations) {
-      out.push_back(static_cast<double>(o.tag.id));
-      out.push_back(o.txnc);
-      out.push_back(o.tync);
-      out.push_back(o.area);
-      out.push_back(o.distance);
-      out.push_back(o.tagRobot.Translation().Norm().value());
-      out.push_back(o.ambiguity);
-    }
-    return out;
-  }
-
-  static std::vector<double> ClassicBotPose(
-      const Frame& frame, const wpi::math::Pose3d* pose,
-      const std::vector<double>& rawFiducials) {
-    std::vector<double> out(11 + rawFiducials.size(), 0.0);
-    std::array<double, 6> p = PoseArray(pose);
-    std::copy(p.begin(), p.end(), out.begin());
-    out[6] = frame.captureLatencyMs + frame.targetingLatencyMs;
-    out[7] = static_cast<double>(frame.observations.size());
-    out[8] = frame.span;
-    out[9] = frame.avgDistance;
-    out[10] = frame.avgArea;
-    std::copy(rawFiducials.begin(), rawFiducials.end(), out.begin() + 11);
-    return out;
-  }
-
-  void PublishClassic(const Frame& frame, const detail::SimPipeline& pipeline) {
+  void PublishBasicTargeting(const Frame& frame) {
     const Observation* primary = PrimaryTarget(frame);
-    m_table->GetEntry("tx").SetDouble(primary == nullptr ? 0.0 : primary->tx);
-    m_table->GetEntry("ty").SetDouble(primary == nullptr ? 0.0 : primary->ty);
-    if (!pipeline.classicNt) {
-      return;
-    }
-    bool valid = primary != nullptr;
-    bool hasTags = !frame.observations.empty();
-    double tl = frame.targetingLatencyMs;
-    double cl = frame.captureLatencyMs;
-    std::array<double, 4> sides =
-        primary == nullptr ? std::array<double, 4>{0.0, 0.0, 0.0, 0.0}
-                           : SidesAndExtents(primary->corners);
-    m_table->GetEntry("tv").SetDouble(valid ? 1.0 : 0.0);
-    m_table->GetEntry("tl").SetDouble(tl);
-    m_table->GetEntry("cl").SetDouble(cl);
-    m_table->GetEntry("txnc").SetDouble(primary == nullptr ? 0.0
-                                                           : primary->txnc);
-    m_table->GetEntry("tync").SetDouble(primary == nullptr ? 0.0
-                                                           : primary->tync);
-    m_table->GetEntry("tdist").SetDouble(
-        primary == nullptr ? 0.0 : primary->poiDistance);
-    m_table->GetEntry("ta").SetDouble(primary == nullptr ? 0.0 : primary->area);
-    m_table->GetEntry("tid").SetDouble(
-        primary == nullptr ? -1.0 : static_cast<double>(primary->tag.id));
-    std::array<double, 18> t2d{
-        valid ? 1.0 : 0.0,
-        static_cast<double>(frame.observations.size()),
-        tl,
-        cl,
-        primary == nullptr ? 0.0 : primary->tx,
-        primary == nullptr ? 0.0 : primary->ty,
-        primary == nullptr ? 0.0 : primary->txnc,
-        primary == nullptr ? 0.0 : primary->tync,
-        primary == nullptr ? 0.0 : primary->area,
-        primary == nullptr ? -1.0 : static_cast<double>(primary->tag.id),
-        -1.0,
-        -1.0,
-        sides[0],
-        sides[1],
-        sides[2],
-        sides[3],
-        0.0,
-        primary == nullptr ? 0.0 : primary->poiDistance};
-    m_table->GetEntry("t2d").SetDoubleArray(t2d);
-    m_table->GetEntry("getpipe").SetDouble(frame.pipelineIndex);
-    m_table->GetEntry("getpipetype").SetString(frame.pipelineType);
-    std::array<double, 4> hw{45.0, 30.0, 40.0, m_frameRateHz};
-    m_table->GetEntry("hw").SetDoubleArray(hw);
-    m_table->GetEntry("hb").SetDouble(static_cast<double>(m_frameIndex));
-    m_table->GetEntry("tcclass").SetString("");
-    m_table->GetEntry("tdclass").SetString("");
-    std::array<double, 3> emptyTc{0.0, 0.0, 0.0};
-    m_table->GetEntry("tc").SetDoubleArray(emptyTc);
-    m_table->GetEntry("crosshairs").SetDoubleArray(frame.crosshairs);
-    if (frame.sendCorners) {
-      if (primary != nullptr) {
-        std::array<double, 8> flat{};
-        for (size_t i = 0; i < 4; ++i) {
-          flat[2 * i] = primary->corners[i][0];
-          flat[2 * i + 1] = primary->corners[i][1];
-        }
-        m_table->GetEntry("tcornxy").SetDoubleArray(flat);
-      } else {
-        m_table->GetEntry("tcornxy").SetDoubleArray(std::span<const double>{});
-      }
-    }
-    m_table->GetEntry("json").SetString("");
-    m_table->GetEntry("rawtargets").SetDoubleArray(std::span<const double>{});
-    m_table->GetEntry("rawdetections")
-        .SetDoubleArray(std::span<const double>{});
-    std::vector<double> rawFids = RawFiducials(frame);
-    m_table->GetEntry("rawfiducials").SetDoubleArray(rawFids);
-    std::array<double, 12> stdDevs{};
-    if (hasTags) {
-      std::copy(frame.mt1StdDevs.begin(), frame.mt1StdDevs.end(),
-                stdDevs.begin());
-      std::copy(frame.mt2StdDevs.begin(), frame.mt2StdDevs.end(),
-                stdDevs.begin() + 6);
-    }
-    m_table->GetEntry("stddevs").SetDoubleArray(stdDevs);
-    double yawDegrees =
-        m_hardware.HasImu()
-            ? frame.robotPoseBlue.Rotation().Z().value() * kRadToDeg
-            : 0.0;
-    std::array<double, 10> imu{yawDegrees, 0.0, 0.0, yawDegrees, 0.0,
-                               0.0,        0.0, 0.0, 0.0,        9.81};
-    m_table->GetEntry("imu").SetDoubleArray(imu);
-    m_table->GetEntry("imu_yaw_offset").SetDouble(0.0);
-    wpi::math::Pose3d centerMt1;
-    wpi::math::Pose3d centerMt2;
-    wpi::math::Pose3d redMt1;
-    wpi::math::Pose3d redMt2;
-    if (hasTags) {
-      centerMt1 = BlueToCenter(frame.mt1PoseBlue);
-      centerMt2 = BlueToCenter(frame.mt2PoseBlue);
-      redMt1 = BlueToRed(frame.mt1PoseBlue);
-      redMt2 = BlueToRed(frame.mt2PoseBlue);
-    }
-    m_table->GetEntry("botpose").SetDoubleArray(
-        ClassicBotPose(frame, hasTags ? &centerMt1 : nullptr, rawFids));
-    m_table->GetEntry("botpose_wpiblue")
-        .SetDoubleArray(ClassicBotPose(
-            frame, hasTags ? &frame.mt1PoseBlue : nullptr, rawFids));
-    m_table->GetEntry("botpose_wpired")
-        .SetDoubleArray(
-            ClassicBotPose(frame, hasTags ? &redMt1 : nullptr, rawFids));
-    m_table->GetEntry("botpose_orb")
-        .SetDoubleArray(
-            ClassicBotPose(frame, hasTags ? &centerMt2 : nullptr, rawFids));
-    m_table->GetEntry("botpose_orb_wpiblue")
-        .SetDoubleArray(ClassicBotPose(
-            frame, hasTags ? &frame.mt2PoseBlue : nullptr, rawFids));
-    m_table->GetEntry("botpose_orb_wpired")
-        .SetDoubleArray(
-            ClassicBotPose(frame, hasTags ? &redMt2 : nullptr, rawFids));
-    m_table->GetEntry("camerapose_targetspace")
-        .SetDoubleArray(PoseArray(
-            primary == nullptr ? nullptr : &primary->cameraTagEstimate));
-    m_table->GetEntry("targetpose_cameraspace")
-        .SetDoubleArray(PoseArray(
-            primary == nullptr ? nullptr : &primary->tagCameraEstimate));
-    m_table->GetEntry("botpose_targetspace")
-        .SetDoubleArray(PoseArray(
-            primary == nullptr ? nullptr : &primary->robotTagEstimate));
-    m_table->GetEntry("targetpose_robotspace")
-        .SetDoubleArray(PoseArray(
-            primary == nullptr ? nullptr : &primary->tagRobotEstimate));
-    m_table->GetEntry("camerapose_robotspace")
-        .SetDoubleArray(PoseArray(&frame.cameraPoseRobot));
+    m_txPublisher.Set(primary == nullptr ? 0.0 : primary->tx);
+    m_tyPublisher.Set(primary == nullptr ? 0.0 : primary->ty);
   }
 
   std::vector<uint8_t> Encode(const Frame& frame, double nowSeconds) const {
@@ -1299,7 +1140,7 @@ struct LimelightSim::Impl {
 
   void WriteImu(detail::MsgPackWriter& w, const Frame& frame) const {
     double yaw =
-        m_hardware.HasImu() ? frame.robotPoseBlue.Rotation().Z().value() : 0.0;
+        m_hardware.HasIMU() ? frame.robotPoseBlue.Rotation().Z().value() : 0.0;
     double half = yaw / 2.0;
     w.MapHeader(3);
     std::array<double, 4> quat{std::cos(half), 0.0, 0.0, std::sin(half)};
@@ -1375,12 +1216,26 @@ struct LimelightSim::Impl {
   std::string m_name;
   Hardware m_hardware;
   detail::SimCamera m_cameraModel;
-  std::shared_ptr<wpi::nt::NetworkTable> m_table;
-  std::shared_ptr<wpi::nt::NetworkTable> m_sharedTable;
   wpi::nt::RawPublisher m_resultsPublisher;
   wpi::nt::IntegerPublisher m_protocolPublisher;
   wpi::nt::DoubleArrayPublisher m_payloadsPublisher;
   wpi::nt::IntegerPublisher m_codePipelineEnabledPublisher;
+  wpi::nt::DoublePublisher m_txPublisher;
+  wpi::nt::DoublePublisher m_tyPublisher;
+  wpi::nt::DoubleSubscriber m_throttleSubscriber;
+  wpi::nt::DoubleSubscriber m_pipelineSubscriber;
+  wpi::nt::StringSubscriber m_sharedMapSubscriber;
+  wpi::nt::DoubleArraySubscriber m_cameraPoseSubscriber;
+  wpi::nt::IntegerSubscriber m_codePipelineEnableSubscriber;
+  wpi::nt::StringSubscriber m_codePipelineSubscriber;
+  wpi::nt::IntegerSubscriber m_ignoreSharedOrientationSubscriber;
+  wpi::nt::DoubleArraySubscriber m_robotOrientationSubscriber;
+  wpi::nt::DoubleArraySubscriber m_sharedRobotOrientationSubscriber;
+  wpi::nt::DoubleArraySubscriber m_fiducialIdFiltersSubscriber;
+  wpi::nt::DoubleArraySubscriber m_fiducialOffsetSubscriber;
+  wpi::nt::DoubleSubscriber m_priorityIdSubscriber;
+  wpi::nt::DoubleArraySubscriber m_cropSubscriber;
+  wpi::nt::DoubleArraySubscriber m_keystoneSubscriber;
 
   std::map<int, detail::SimPipeline> m_pipelines;
   std::map<int, FlipState> m_flipStates;
@@ -1390,6 +1245,7 @@ struct LimelightSim::Impl {
   std::shared_ptr<const detail::SimFieldMap> m_fieldMap;
   std::shared_ptr<const detail::SimFieldMap> m_explicitFieldMap;
   std::string m_lastSharedMapRaw;
+  int64_t m_lastSharedMapChange = -1;
   bool m_sharedMapActive = false;
   std::string m_sharedMapState = "off";
 
@@ -1411,12 +1267,6 @@ struct LimelightSim::Impl {
   double m_disconnectsPerSecond = 0.0;
   double m_reconnectSeconds = 2.0;
   double m_disconnectedUntilSeconds = -std::numeric_limits<double>::infinity();
-
-  double m_wheelbaseMeters = 0.0;
-  double m_trackWidthMeters = 0.0;
-  std::array<double, 4> m_wheelHeights{0.0, 0.0, 0.0, 0.0};
-  double m_lastGroundX = std::numeric_limits<double>::quiet_NaN();
-  double m_lastGroundY = std::numeric_limits<double>::quiet_NaN();
 
   bool m_visualization = true;
   bool m_warnedNoMap = false;
@@ -1453,10 +1303,10 @@ inline LimelightSim::LimelightSim(LimelightSim&&) noexcept = default;
 inline LimelightSim& LimelightSim::operator=(LimelightSim&&) noexcept = default;
 inline LimelightSim::~LimelightSim() = default;
 
-inline LimelightSim& LimelightSim::SetFieldMap(const FieldMap& map) & {
+inline LimelightSim& LimelightSim::WithFieldMap(const FieldMap& map) {
   if (map.IsValid()) {
     std::shared_ptr<const detail::SimFieldMap> parsed =
-        m_impl->ParseFieldMap(map.GetContents(), "SetFieldMap");
+        m_impl->ParseFieldMap(map.GetContents(), "WithFieldMap");
     if (parsed) {
       m_impl->m_explicitFieldMap = parsed;
       if (!m_impl->m_sharedMapActive) {
@@ -1467,25 +1317,14 @@ inline LimelightSim& LimelightSim::SetFieldMap(const FieldMap& map) & {
   return *this;
 }
 
-inline LimelightSim&& LimelightSim::SetFieldMap(const FieldMap& map) && {
-  SetFieldMap(map);
-  return std::move(*this);
-}
-
-inline LimelightSim& LimelightSim::SetCameraPose(
-    const wpi::math::Pose3d& pose) & {
+inline LimelightSim& LimelightSim::WithCameraPose(
+    const wpi::math::Pose3d& pose) {
   m_impl->m_cameraPoseRobotSpace = pose;
   return *this;
 }
 
-inline LimelightSim&& LimelightSim::SetCameraPose(
-    const wpi::math::Pose3d& pose) && {
-  SetCameraPose(pose);
-  return std::move(*this);
-}
-
-inline LimelightSim& LimelightSim::SetPipeline(
-    int index, const PipelineConfiguration& config) & {
+inline LimelightSim& LimelightSim::WithPipeline(
+    int index, const PipelineConfiguration& config) {
   if (!config.IsValid()) {
     m_impl->m_pipelines.erase(index);
   } else {
@@ -1495,34 +1334,17 @@ inline LimelightSim& LimelightSim::SetPipeline(
   return *this;
 }
 
-inline LimelightSim&& LimelightSim::SetPipeline(
-    int index, const PipelineConfiguration& config) && {
-  SetPipeline(index, config);
-  return std::move(*this);
-}
-
-inline LimelightSim& LimelightSim::ClearPipeline(int index) & {
+inline LimelightSim& LimelightSim::ClearPipeline(int index) {
   m_impl->m_pipelines.erase(index);
   return *this;
 }
 
-inline LimelightSim&& LimelightSim::ClearPipeline(int index) && {
-  ClearPipeline(index);
-  return std::move(*this);
-}
-
-inline LimelightSim& LimelightSim::WithSeed(uint64_t seed) & {
+inline LimelightSim& LimelightSim::WithSeed(uint64_t seed) {
   m_impl->m_random.seed(seed);
   return *this;
 }
 
-inline LimelightSim&& LimelightSim::WithSeed(uint64_t seed) && {
-  WithSeed(seed);
-  return std::move(*this);
-}
-
-inline LimelightSim& LimelightSim::WithMaxRange(
-    wpi::units::meter_t distance) & {
+inline LimelightSim& LimelightSim::WithMaxRange(wpi::units::meter_t distance) {
   double meters = distance.value();
   if (std::isfinite(meters) && meters > 0.0) {
     m_impl->m_maxRangeMeters = meters;
@@ -1530,14 +1352,8 @@ inline LimelightSim& LimelightSim::WithMaxRange(
   return *this;
 }
 
-inline LimelightSim&& LimelightSim::WithMaxRange(
-    wpi::units::meter_t distance) && {
-  WithMaxRange(distance);
-  return std::move(*this);
-}
-
 inline LimelightSim& LimelightSim::WithMaxViewAngle(
-    wpi::units::degree_t angle) & {
+    wpi::units::degree_t angle) {
   double degrees = angle.value();
   if (std::isfinite(degrees)) {
     m_impl->m_maxViewAngleDegrees = std::clamp(degrees, 0.0, 90.0);
@@ -1545,28 +1361,17 @@ inline LimelightSim& LimelightSim::WithMaxViewAngle(
   return *this;
 }
 
-inline LimelightSim&& LimelightSim::WithMaxViewAngle(
-    wpi::units::degree_t angle) && {
-  WithMaxViewAngle(angle);
-  return std::move(*this);
-}
-
-inline LimelightSim& LimelightSim::WithPixelNoise(double pixels) & {
+inline LimelightSim& LimelightSim::WithPixelNoise(double pixels) {
   if (std::isfinite(pixels)) {
     m_impl->m_pixelNoiseSigma = std::max(0.0, pixels);
   }
   return *this;
 }
 
-inline LimelightSim&& LimelightSim::WithPixelNoise(double pixels) && {
-  WithPixelNoise(pixels);
-  return std::move(*this);
-}
-
 inline LimelightSim& LimelightSim::WithLatency(
     wpi::units::millisecond_t captureMin, wpi::units::millisecond_t captureMax,
     wpi::units::millisecond_t targetingMin,
-    wpi::units::millisecond_t targetingMax) & {
+    wpi::units::millisecond_t targetingMax) {
   double cMin = captureMin.value();
   double cMax = captureMax.value();
   if (std::isfinite(cMin) && std::isfinite(cMax)) {
@@ -1582,16 +1387,8 @@ inline LimelightSim& LimelightSim::WithLatency(
   return *this;
 }
 
-inline LimelightSim&& LimelightSim::WithLatency(
-    wpi::units::millisecond_t captureMin, wpi::units::millisecond_t captureMax,
-    wpi::units::millisecond_t targetingMin,
-    wpi::units::millisecond_t targetingMax) && {
-  WithLatency(captureMin, captureMax, targetingMin, targetingMax);
-  return std::move(*this);
-}
-
 inline LimelightSim& LimelightSim::WithFrameRate(
-    wpi::units::hertz_t framesPerSecond) & {
+    wpi::units::hertz_t framesPerSecond) {
   double hz = framesPerSecond.value();
   if (std::isfinite(hz) && hz > 0.0) {
     m_impl->m_frameRateHz = hz;
@@ -1599,15 +1396,9 @@ inline LimelightSim& LimelightSim::WithFrameRate(
   return *this;
 }
 
-inline LimelightSim&& LimelightSim::WithFrameRate(
-    wpi::units::hertz_t framesPerSecond) && {
-  WithFrameRate(framesPerSecond);
-  return std::move(*this);
-}
-
 inline LimelightSim& LimelightSim::WithDisconnections(
     wpi::units::hertz_t disconnectsPerSecond,
-    wpi::units::second_t reconnectDuration) & {
+    wpi::units::second_t reconnectDuration) {
   double rate = disconnectsPerSecond.value();
   double dur = reconnectDuration.value();
   if (std::isfinite(rate)) {
@@ -1619,38 +1410,12 @@ inline LimelightSim& LimelightSim::WithDisconnections(
   return *this;
 }
 
-inline LimelightSim&& LimelightSim::WithDisconnections(
-    wpi::units::hertz_t disconnectsPerSecond,
-    wpi::units::second_t reconnectDuration) && {
-  WithDisconnections(disconnectsPerSecond, reconnectDuration);
-  return std::move(*this);
-}
-
-inline LimelightSim& LimelightSim::WithVisualization(bool enabled) & {
+inline LimelightSim& LimelightSim::WithVisualization(bool enabled) {
   m_impl->m_visualization = enabled;
-  return *this;
-}
-
-inline LimelightSim&& LimelightSim::WithVisualization(bool enabled) && {
-  WithVisualization(enabled);
-  return std::move(*this);
-}
-
-inline LimelightSim& LimelightSim::WithGroundContact(
-    wpi::units::meter_t wheelbase, wpi::units::meter_t trackWidth) & {
-  if (std::isfinite(wheelbase.value())) {
-    m_impl->m_wheelbaseMeters = std::max(0.0, wheelbase.value());
-  }
-  if (std::isfinite(trackWidth.value())) {
-    m_impl->m_trackWidthMeters = std::max(0.0, trackWidth.value());
+  if (!enabled) {
+    m_impl->CloseVisualization();
   }
   return *this;
-}
-
-inline LimelightSim&& LimelightSim::WithGroundContact(
-    wpi::units::meter_t wheelbase, wpi::units::meter_t trackWidth) && {
-  WithGroundContact(wheelbase, trackWidth);
-  return std::move(*this);
 }
 
 inline void LimelightSim::Update(const wpi::math::Pose2d& robotPose) {

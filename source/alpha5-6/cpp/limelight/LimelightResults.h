@@ -4,6 +4,7 @@
 
 #pragma once
 
+#include <array>
 #include <cstdint>
 #include <limits>
 #include <string>
@@ -25,13 +26,17 @@
 #include "limelight/RewindData.h"
 #include "limelight/RobotOrientationData.h"
 #include "limelight/SharedMapState.h"
-#include "limelight/Timebase.h"
 #include "wpi/math/geometry/Pose3d.hpp"
 #include "wpi/nt/ntcore_cpp.hpp"
 #include "wpi/units/angle.hpp"
 #include "wpi/units/length.hpp"
 #include "wpi/units/time.hpp"
+
 namespace limelight {
+
+/** NetworkTables timestamp ticks per second (microseconds). Divide a
+ *  NetworkTables timestamp by this value to get seconds. */
+inline constexpr double NT_TICKS_PER_SECOND = 1.0e6;
 
 class Limelight;
 
@@ -68,29 +73,25 @@ class LimelightResults {
   /** Camera-reported MegaTag1 standard deviations [x, y, z, roll, pitch,
    *  yaw]. The camera averages these over a long window. Use for telemetry
    *  only. Do not use for fusion */
-  std::vector<double> stdDevsMT1 = std::vector<double>(kPoseArrayLength, 0.0);
+  std::array<double, kPoseArrayLength> stdDevsMT1{};
   /** Camera-reported MegaTag2 standard deviations [x, y, z, roll, pitch,
    *  yaw]. The camera averages these over a long window. Use for telemetry
    *  only. Do not use for fusion */
-  std::vector<double> stdDevsMT2 = std::vector<double>(kPoseArrayLength, 0.0);
+  std::array<double, kPoseArrayLength> stdDevsMT2{};
 
   /** MegaTag1 robot pose in field space [x, y, z, roll, pitch, yaw] (meters,
    *  degrees) */
-  std::vector<double> robotPoseMT1 = std::vector<double>(kPoseArrayLength, 0.0);
+  std::array<double, kPoseArrayLength> robotPoseMT1{};
   /** MegaTag1 robot pose, WPILib red-alliance coordinate system */
-  std::vector<double> robotPoseMT1WpiRed =
-      std::vector<double>(kPoseArrayLength, 0.0);
+  std::array<double, kPoseArrayLength> robotPoseMT1WpiRed{};
   /** MegaTag1 robot pose, WPILib blue-alliance coordinate system */
-  std::vector<double> robotPoseMT1WpiBlue =
-      std::vector<double>(kPoseArrayLength, 0.0);
+  std::array<double, kPoseArrayLength> robotPoseMT1WpiBlue{};
   /** MegaTag2 robot pose in field space */
-  std::vector<double> robotPoseMT2 = std::vector<double>(kPoseArrayLength, 0.0);
+  std::array<double, kPoseArrayLength> robotPoseMT2{};
   /** MegaTag2 robot pose, WPILib red-alliance coordinate system */
-  std::vector<double> robotPoseMT2WpiRed =
-      std::vector<double>(kPoseArrayLength, 0.0);
+  std::array<double, kPoseArrayLength> robotPoseMT2WpiRed{};
   /** MegaTag2 robot pose, WPILib blue-alliance coordinate system */
-  std::vector<double> robotPoseMT2WpiBlue =
-      std::vector<double>(kPoseArrayLength, 0.0);
+  std::array<double, kPoseArrayLength> robotPoseMT2WpiBlue{};
 
   /** Number of AprilTags that contribute to the robot pose estimates */
   int reportedTagCount = 0;
@@ -103,8 +104,7 @@ class LimelightResults {
 
   /** Final camera pose in robot space [x, y, z, roll, pitch, yaw] (meters,
    *  degrees) */
-  std::vector<double> cameraPoseRobotSpace =
-      std::vector<double>(kPoseArrayLength, 0.0);
+  std::array<double, kPoseArrayLength> cameraPoseRobotSpace{};
   /** Data set by a python snapscript via llpython */
   std::vector<double> pythonOutput;
 
@@ -189,7 +189,7 @@ class LimelightResults {
    *          first. -1 if this frame has no fiducials, or if a priority tag
    *          ID is set and that tag is not in view (the camera then zeroes
    *          tx, ty, and ta) */
-  int GetPrimaryTagID() const {
+  int GetPrimaryTagId() const {
     // The camera clears the primary target when the priority tag is absent.
     // The fiducial list still holds the other tags, so the cleared target is
     // the only sign.
@@ -210,62 +210,41 @@ class LimelightResults {
 
   /** @return MegaTag1 robot pose in field space. The origin is the field center
    */
-  wpi::math::Pose3d GetRobotPose_MT1() const { return ToPose3D(robotPoseMT1); }
+  wpi::math::Pose3d GetRobotPoseMT1() const { return ToPose3d(robotPoseMT1); }
 
   /** @return MegaTag2 robot pose in field space. The origin is the field center
    */
-  wpi::math::Pose3d GetRobotPose_MT2() const { return ToPose3D(robotPoseMT2); }
+  wpi::math::Pose3d GetRobotPoseMT2() const { return ToPose3d(robotPoseMT2); }
 
   /** @return The full 3D robot pose for the given estimate type. The type
    *          selects the origin and the algorithm */
-  wpi::math::Pose3d GetRobotPose(PoseEstimateType type) const;
+  wpi::math::Pose3d GetRobotPose(PoseEstimateType type) const {
+    switch (type) {
+      case PoseEstimateType::MT1_WPIBLUE:
+        return ToPose3d(robotPoseMT1WpiBlue);
+      case PoseEstimateType::MT1_WPIRED:
+        return ToPose3d(robotPoseMT1WpiRed);
+      case PoseEstimateType::MT1_CENTERED:
+        return ToPose3d(robotPoseMT1);
+      case PoseEstimateType::MT2_WPIBLUE:
+        return ToPose3d(robotPoseMT2WpiBlue);
+      case PoseEstimateType::MT2_WPIRED:
+        return ToPose3d(robotPoseMT2WpiRed);
+      case PoseEstimateType::MT2_CENTERED:
+        return ToPose3d(robotPoseMT2);
+      default:
+        return wpi::math::Pose3d{};
+    }
+  }
 
   /** @return Camera pose in robot space (meters, degrees) */
-
-  wpi::math::Pose3d GetCameraPose_RobotSpace() const {
-    return ToPose3D(cameraPoseRobotSpace);
+  wpi::math::Pose3d GetCameraPoseRobotSpace() const {
+    return ToPose3d(cameraPoseRobotSpace);
   }
 
  private:
   friend class limelight::Limelight;
   bool fromLiveSubscriber = false;
 };
-
-namespace detail {
-
-inline const std::vector<double>& PoseArray(const LimelightResults& results,
-                                            PoseEstimateType type) {
-  switch (type) {
-    case PoseEstimateType::MT1_WPIBLUE:
-      return results.robotPoseMT1WpiBlue;
-    case PoseEstimateType::MT1_WPIRED:
-      return results.robotPoseMT1WpiRed;
-    case PoseEstimateType::MT2_WPIBLUE:
-      return results.robotPoseMT2WpiBlue;
-    case PoseEstimateType::MT2_WPIRED:
-    default:
-      return results.robotPoseMT2WpiRed;
-  }
-}
-
-inline const std::vector<double>& ReportedStdDevs(
-    const LimelightResults& results, PoseEstimateType type) {
-  switch (type) {
-    case PoseEstimateType::MT1_WPIBLUE:
-    case PoseEstimateType::MT1_WPIRED:
-      return results.stdDevsMT1;
-    case PoseEstimateType::MT2_WPIBLUE:
-    case PoseEstimateType::MT2_WPIRED:
-    default:
-      return results.stdDevsMT2;
-  }
-}
-
-}  // namespace detail
-
-inline wpi::math::Pose3d LimelightResults::GetRobotPose(
-    PoseEstimateType type) const {
-  return ToPose3D(detail::PoseArray(*this, type));
-}
 
 }  // namespace limelight

@@ -25,12 +25,6 @@ final class SimFieldMap {
   final double fieldLengthMeters;
   final double fieldWidthMeters;
 
-  /**
-   * Optional field drawing as a data URL or raw base64 PNG. Empty when the map has none. The
-   * simulation does not use it at present.
-   */
-  String fieldImageBase64 = "";
-
   /** Field structures from the optional glbBase64 mesh. Empty when the map has none. */
   SimFieldGeometry geometry = new SimFieldGeometry();
 
@@ -49,7 +43,6 @@ final class SimFieldMap {
     Map<String, Object> m = (Map<String, Object>) map;
     SimFieldMap out =
         new SimFieldMap(Json.number(m, "fieldlength", 16.541), Json.number(m, "fieldwidth", 8.069));
-    out.fieldImageBase64 = Json.string(m, "pngBase64", "");
     out.geometry = SimFieldGeometry.parse(m);
     Object fiducials = m.get("fiducials");
     if (!(fiducials instanceof List<?> list)) {

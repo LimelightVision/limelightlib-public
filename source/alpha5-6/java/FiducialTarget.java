@@ -8,6 +8,9 @@ import org.wpilib.math.geometry.Pose3d;
 
 /** An AprilTag/fiducial target. */
 public class FiducialTarget extends LimelightTarget {
+  /** Creates an empty FiducialTarget. */
+  public FiducialTarget() {}
+
   /** Fiducial/AprilTag ID. */
   public int fiducialId;
 
@@ -83,8 +86,8 @@ public class FiducialTarget extends LimelightTarget {
    *
    * @return Camera pose in target space as a Pose3d
    */
-  public Pose3d getCameraPose_TargetSpace() {
-    return Limelight.toPose3D(cameraPoseTargetSpace);
+  public Pose3d getCameraPoseTargetSpace() {
+    return Limelight.toPose3d(cameraPoseTargetSpace);
   }
 
   /**
@@ -92,8 +95,8 @@ public class FiducialTarget extends LimelightTarget {
    *
    * @return Target pose in camera space as a Pose3d
    */
-  public Pose3d getTargetPose_CameraSpace() {
-    return Limelight.toPose3D(targetPoseCameraSpace);
+  public Pose3d getTargetPoseCameraSpace() {
+    return Limelight.toPose3d(targetPoseCameraSpace);
   }
 
   /**
@@ -101,8 +104,8 @@ public class FiducialTarget extends LimelightTarget {
    *
    * @return Target pose in robot space as a Pose3d
    */
-  public Pose3d getTargetPose_RobotSpace() {
-    return Limelight.toPose3D(targetPoseRobotSpace);
+  public Pose3d getTargetPoseRobotSpace() {
+    return Limelight.toPose3d(targetPoseRobotSpace);
   }
 
   /**
@@ -110,8 +113,8 @@ public class FiducialTarget extends LimelightTarget {
    *
    * @return Robot pose in target space as a Pose3d
    */
-  public Pose3d getRobotPose_TargetSpace() {
-    return Limelight.toPose3D(robotPoseTargetSpace);
+  public Pose3d getRobotPoseTargetSpace() {
+    return Limelight.toPose3d(robotPoseTargetSpace);
   }
 
   /**
@@ -119,8 +122,8 @@ public class FiducialTarget extends LimelightTarget {
    *
    * @return MegaTag1 robot pose in field space from this tag only, as a Pose3d
    */
-  public Pose3d getRobotPose_FieldSpace() {
-    return Limelight.toPose3D(robotPoseFieldSpace);
+  public Pose3d getRobotPoseFieldSpace() {
+    return Limelight.toPose3d(robotPoseFieldSpace);
   }
 
   /**
@@ -128,8 +131,8 @@ public class FiducialTarget extends LimelightTarget {
    *
    * @return MegaTag2 robot pose in field space from this tag only, as a Pose3d
    */
-  public Pose3d getRobotPose_FieldSpace_MT2() {
-    return Limelight.toPose3D(robotPoseFieldSpaceMT2);
+  public Pose3d getRobotPoseFieldSpaceMT2() {
+    return Limelight.toPose3d(robotPoseFieldSpaceMT2);
   }
 
   private static double distance3d(double[] pose) {

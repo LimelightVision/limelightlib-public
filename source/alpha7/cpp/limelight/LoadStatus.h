@@ -13,7 +13,7 @@ enum class LoadStatus {
   OK,
   /** No contents or no file name were given (empty) */
   NO_CONTENTS,
-  /** The deploy-folder file could not be read */
+  /** The deploy-directory file could not be read */
   READ_FAILED,
   /** The contents exceed the size cap */
   TOO_LARGE

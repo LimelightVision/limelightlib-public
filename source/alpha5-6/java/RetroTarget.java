@@ -8,6 +8,9 @@ import org.wpilib.math.geometry.Pose3d;
 
 /** A color/retroreflective target. */
 public class RetroTarget extends LimelightTarget {
+  /** Creates an empty RetroTarget. */
+  public RetroTarget() {}
+
   /** Camera pose in target space [x, y, z, roll, pitch, yaw] (meters, degrees). */
   public double[] cameraPoseTargetSpace = new double[Limelight.POSE_ARRAY_LENGTH];
 
@@ -28,8 +31,8 @@ public class RetroTarget extends LimelightTarget {
    *
    * @return Camera pose in target space as a Pose3d
    */
-  public Pose3d getCameraPose_TargetSpace() {
-    return Limelight.toPose3D(cameraPoseTargetSpace);
+  public Pose3d getCameraPoseTargetSpace() {
+    return Limelight.toPose3d(cameraPoseTargetSpace);
   }
 
   /**
@@ -37,8 +40,8 @@ public class RetroTarget extends LimelightTarget {
    *
    * @return Target pose in camera space as a Pose3d
    */
-  public Pose3d getTargetPose_CameraSpace() {
-    return Limelight.toPose3D(targetPoseCameraSpace);
+  public Pose3d getTargetPoseCameraSpace() {
+    return Limelight.toPose3d(targetPoseCameraSpace);
   }
 
   /**
@@ -46,8 +49,8 @@ public class RetroTarget extends LimelightTarget {
    *
    * @return Target pose in robot space as a Pose3d
    */
-  public Pose3d getTargetPose_RobotSpace() {
-    return Limelight.toPose3D(targetPoseRobotSpace);
+  public Pose3d getTargetPoseRobotSpace() {
+    return Limelight.toPose3d(targetPoseRobotSpace);
   }
 
   /**
@@ -55,8 +58,8 @@ public class RetroTarget extends LimelightTarget {
    *
    * @return Robot pose in target space as a Pose3d
    */
-  public Pose3d getRobotPose_TargetSpace() {
-    return Limelight.toPose3D(robotPoseTargetSpace);
+  public Pose3d getRobotPoseTargetSpace() {
+    return Limelight.toPose3d(robotPoseTargetSpace);
   }
 
   /**
@@ -64,7 +67,7 @@ public class RetroTarget extends LimelightTarget {
    *
    * @return Robot pose in field space as a Pose3d
    */
-  public Pose3d getRobotPose_FieldSpace() {
-    return Limelight.toPose3D(robotPoseFieldSpace);
+  public Pose3d getRobotPoseFieldSpace() {
+    return Limelight.toPose3d(robotPoseFieldSpace);
   }
 }

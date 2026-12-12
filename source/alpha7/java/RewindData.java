@@ -6,10 +6,22 @@ package com.limelightvision;
 
 /** Rewind buffer state. */
 public class RewindData {
+  /** Creates an empty RewindData. */
+  public RewindData() {}
+
+  /** True if rewind recording is enabled. */
   public boolean enabled;
+
+  /** Duration currently stored in the rewind buffer in seconds. */
   public double storedSeconds;
+
+  /** Number of frames stored in the rewind buffer. */
   public long frameCount;
+
+  /** Fraction of rewind buffer capacity used (0-1). */
   public double bufferUsage;
+
+  /** True while a rewind capture is being written to disk. */
   public boolean flushing;
 
   /** Main-thread latency penalty in microseconds. */

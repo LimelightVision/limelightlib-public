@@ -12,6 +12,9 @@
 #include <cstdint>
 #include <limits>
 #include <memory>
+#include <mutex>
+#include <optional>
+#include <ranges>
 #include <span>
 #include <stdexcept>
 #include <string>
@@ -25,8 +28,18 @@
 #include "limelight/detail/Math.h"
 #include "limelight/detail/MsgPackReader.h"
 #include "limelight/detail/PoseCountsTelemetry.h"
+#include "limelight/detail/PoseEstimateTypeUtil.h"
 #include "limelight/detail/PoseTelemetry.h"
+#include "wpi/datalog/DataLog.hpp"
+#include "wpi/nt/BooleanTopic.hpp"
+#include "wpi/nt/DoubleArrayTopic.hpp"
+#include "wpi/nt/DoubleTopic.hpp"
+#include "wpi/nt/IntegerTopic.hpp"
+#include "wpi/nt/NetworkTable.hpp"
 #include "wpi/nt/NetworkTableInstance.hpp"
+#include "wpi/nt/StringTopic.hpp"
+#include "wpi/nt/ntcore_cpp.hpp"
+#include "wpi/system/DataLogManager.hpp"
 #include "wpi/system/Errors.hpp"
 
 namespace limelight {
@@ -35,35 +48,421 @@ static_assert(Limelight::MAX_PIPELINE_CONFIGURATION_OVERRIDE_BYTES ==
               detail::kMaxPipelineConfigurationOverrideBytes);
 static_assert(Limelight::MAX_SHARED_MAP_BYTES == detail::kMaxSharedMapBytes);
 
+namespace detail {
+
+inline const std::array<double, kPoseArrayLength>& PoseArray(
+    const LimelightResults& results, PoseEstimateType type) {
+  switch (type) {
+    case PoseEstimateType::MT1_WPIBLUE:
+      return results.robotPoseMT1WpiBlue;
+    case PoseEstimateType::MT1_WPIRED:
+      return results.robotPoseMT1WpiRed;
+    case PoseEstimateType::MT1_CENTERED:
+      return results.robotPoseMT1;
+    case PoseEstimateType::MT2_WPIBLUE:
+      return results.robotPoseMT2WpiBlue;
+    case PoseEstimateType::MT2_WPIRED:
+      return results.robotPoseMT2WpiRed;
+    case PoseEstimateType::MT2_CENTERED:
+    default:
+      return results.robotPoseMT2;
+  }
+}
+
+inline const std::array<double, kPoseArrayLength>& ReportedStdDevs(
+    const LimelightResults& results, PoseEstimateType type) {
+  switch (type) {
+    case PoseEstimateType::MT1_WPIBLUE:
+    case PoseEstimateType::MT1_WPIRED:
+    case PoseEstimateType::MT1_CENTERED:
+      return results.stdDevsMT1;
+    case PoseEstimateType::MT2_WPIBLUE:
+    case PoseEstimateType::MT2_WPIRED:
+    case PoseEstimateType::MT2_CENTERED:
+    default:
+      return results.stdDevsMT2;
+  }
+}
+
+// Uses raw NT_Publisher handles so static caches have trivial destructors and
+// cannot race ntcore teardown; map_set stays lazy because VisionServer checks
+// topic existence to clear stale maps on reconnect.
+inline NT_Publisher SharedPublisher(NT_Publisher& cached,
+                                    std::string_view topicName, NT_Type type,
+                                    std::string_view typeStr) {
+  NT_Topic topic = wpi::nt::NetworkTableInstance::GetDefault()
+                       .GetTable("limelightshared")
+                       ->GetTopic(topicName)
+                       .GetHandle();
+  if (cached == 0 || wpi::nt::GetTopicFromHandle(cached) != topic) {
+    cached = wpi::nt::Publish(topic, type, typeStr);
+  }
+  return cached;
+}
+
+inline NT_Publisher SharedMapPublisher() {
+  static std::mutex mutex;
+  static NT_Publisher pub = 0;
+  std::scoped_lock lock{mutex};
+  return SharedPublisher(pub, "map_set", NT_STRING, "string");
+}
+
+inline NT_Publisher SharedOrientationPublisher() {
+  static std::mutex mutex;
+  static NT_Publisher pub = 0;
+  std::scoped_lock lock{mutex};
+  return SharedPublisher(pub, "robot_orientation_set", NT_DOUBLE_ARRAY,
+                         "double[]");
+}
+
+inline int CountFieldedFiducials(const std::vector<FiducialTarget>& fiducials) {
+  int count = 0;
+  for (const FiducialTarget& fiducial : fiducials) {
+    if (fiducial.fielded) {
+      count++;
+    }
+  }
+  return count;
+}
+
+inline bool IsUsableStdDev(double value) {
+  return std::isfinite(value) && value > 0;
+}
+
+inline bool HasNonfiniteData(const PoseEstimate& estimate) {
+  if (!(std::isfinite(estimate.pose.X().value()) &&
+        std::isfinite(estimate.pose.Y().value()) &&
+        std::isfinite(estimate.pose.Rotation().Radians().value()) &&
+        std::isfinite(estimate.timestamp.value()) &&
+        std::isfinite(estimate.latency.value()) &&
+        std::isfinite(estimate.avgTagDistance.value()) &&
+        std::isfinite(estimate.avgTagAreaPercent) &&
+        IsUsableStdDev(estimate.stdDevs[0]) &&
+        IsUsableStdDev(estimate.stdDevs[1]) &&
+        IsUsableStdDev(estimate.stdDevs[2]))) {
+    return true;
+  }
+  for (const FiducialTarget& fiducial : estimate.rawFiducials) {
+    if (fiducial.fielded && !std::isfinite(fiducial.ambiguity)) {
+      return true;
+    }
+  }
+  return false;
+}
+
+inline std::string_view StatusName(Status status) {
+  switch (status) {
+    case Status::OK:
+      return "OK";
+    case Status::NO_DATA:
+      return "NO_DATA";
+    case Status::STALE:
+      return "STALE";
+    case Status::DECODE_ERROR:
+    default:
+      return "DECODE_ERROR";
+  }
+}
+
+inline std::shared_ptr<wpi::nt::NetworkTable> SharedFieldTable() {
+  return wpi::nt::NetworkTableInstance::GetDefault().GetTable(
+      std::string{Limelight::TELEMETRY_TABLE} + "/Field");
+}
+
+}  // namespace detail
+
+struct Limelight::Impl {
+  explicit Impl(std::string_view cameraName)
+      : name(cameraName.empty() ? "limelight" : cameraName) {
+    latestResults.fromLiveSubscriber = true;
+    std::shared_ptr<wpi::nt::NetworkTable> table =
+        wpi::nt::NetworkTableInstance::GetDefault().GetTable(name);
+    telemetryTable = wpi::nt::NetworkTableInstance::GetDefault().GetTable(
+        std::string{TELEMETRY_TABLE} + "/" + name);
+    wpi::nt::PubSubOptions options;
+    options.periodic = 0.005;
+    options.sendAll = true;
+    options.pollStorage = 20;
+    resultsSubscriber =
+        table->GetRawTopic("results_msgpack").Subscribe("msgpack", {}, options);
+    protocolVersionSubscriber = table->GetIntegerTopic("protover").Subscribe(0);
+    pipelinePublisher = table->GetDoubleTopic("pipeline").Publish();
+    codePipelinePublisher = table->GetStringTopic("codepipeline_set").Publish();
+    codePipelineEnablePublisher =
+        table->GetIntegerTopic("codepipeline_enable_set").Publish();
+    priorityIdPublisher = table->GetDoubleTopic("priorityid").Publish();
+    ledModePublisher = table->GetDoubleTopic("ledMode").Publish();
+    cropPublisher = table->GetDoubleArrayTopic("crop").Publish();
+    keystonePublisher = table->GetDoubleArrayTopic("keystone_set").Publish();
+    fiducialOffsetPublisher =
+        table->GetDoubleArrayTopic("fiducial_offset_set").Publish();
+    robotOrientationPublisher =
+        table->GetDoubleArrayTopic("robot_orientation_set").Publish();
+    ignoreSharedOrientationPublisher =
+        table->GetIntegerTopic("robot_orientation_ignoreshared_set").Publish();
+    imuModePublisher = table->GetDoubleTopic("imumode_set").Publish();
+    imuAssistAlphaPublisher =
+        table->GetDoubleTopic("imuassistalpha_set").Publish();
+    throttlePublisher = table->GetDoubleTopic("throttle_set").Publish();
+    fiducialIdFiltersPublisher =
+        table->GetDoubleArrayTopic("fiducial_id_filters_set").Publish();
+    fiducialDownscalePublisher =
+        table->GetDoubleTopic("fiducial_downscale_set").Publish();
+    cameraPosePublisher =
+        table->GetDoubleArrayTopic("camerapose_robotspace_set").Publish();
+    llrobotPublisher = table->GetDoubleArrayTopic("llrobot").Publish();
+    rewindEnablePublisher =
+        table->GetDoubleTopic("rewind_enable_set").Publish();
+    snapshotEntry = table->GetDoubleTopic("snapshot").GetEntry(0);
+    resetCounterEntry = table->GetDoubleTopic("reset_counter_set").GetEntry(0);
+    captureRewindEntry =
+        table->GetDoubleArrayTopic("capture_rewind").GetEntry({});
+  }
+
+  static LimelightResults DecodeFrame(std::span<const uint8_t> envelope,
+                                      int64_t receiveTimestampMicros) {
+    LimelightResults results = Decode(envelope, receiveTimestampMicros);
+    results.fromLiveSubscriber = true;
+    return results;
+  }
+
+  void WarnIfProtocolNewer() {
+    int64_t version = protocolVersionSubscriber.Get();
+    if (version > SUPPORTED_PROTOCOL_VERSION && !protocolWarningPrinted) {
+      protocolWarningPrinted = true;
+      WPILIB_ReportWarning(
+          "Limelight - {}: camera protocol version {} is newer than this "
+          "library supports ({}). Update the Limelight library. Results may be "
+          "missing or wrong.",
+          name, version, SUPPORTED_PROTOCOL_VERSION);
+    }
+  }
+
+  // Status of the already-decoded latest results. Kept separate from
+  // GetStatus() so health telemetry can run inside GetLatestResults() without
+  // recursing into it.
+  Status ComputeStatus() const {
+    if (latestResults.receiveTimestamp.value() == 0) {
+      return Status::NO_DATA;
+    }
+    if (latestResults.GetAge().value() > staleFrameSeconds) {
+      return Status::STALE;
+    }
+    if (!latestResults.error.empty()) {
+      return Status::DECODE_ERROR;
+    }
+    return Status::OK;
+  }
+
+  const PoseEstimateConfig& ConfigFor(PoseEstimateType type) const {
+    return detail::UsesMT2(type) ? megaTag2Config : megaTag1Config;
+  }
+
+  bool PublishCameraPose(wpi::units::meter_t forward, wpi::units::meter_t left,
+                         wpi::units::meter_t up, wpi::units::degree_t roll,
+                         wpi::units::degree_t pitch, wpi::units::degree_t yaw) {
+    std::array<double, 6> pose{forward.value(), left.value(),  up.value(),
+                               roll.value(),    pitch.value(), yaw.value()};
+    if (!std::ranges::all_of(pose, [](double v) { return std::isfinite(v); })) {
+      return false;
+    }
+    cameraPosePublisher.Set(pose);
+    return true;
+  }
+
+  void SetRobotOrientationInternal(wpi::units::degree_t yaw,
+                                   wpi::units::degrees_per_second_t yawRate,
+                                   wpi::units::degree_t pitch,
+                                   wpi::units::degrees_per_second_t pitchRate,
+                                   wpi::units::degree_t roll,
+                                   wpi::units::degrees_per_second_t rollRate,
+                                   bool flush) {
+    std::array<double, 6> orientation{yaw.value(),   yawRate.value(),
+                                      pitch.value(), pitchRate.value(),
+                                      roll.value(),  rollRate.value()};
+    if (!std::ranges::all_of(orientation,
+                             [](double v) { return std::isfinite(v); })) {
+      return;
+    }
+    ignoreSharedOrientationPublisher.Set(1);
+    robotOrientationPublisher.Set(orientation);
+    if (flush) {
+      FlushNT();
+    }
+  }
+
+  void UnpublishTelemetry() {
+    for (std::unique_ptr<detail::PoseTelemetry>& telemetry : poseTelemetry) {
+      telemetry.reset();
+    }
+    poseCountsTelemetry.reset();
+    fieldTypeTelemetry.reset();
+    connectedTelemetry.reset();
+    customCalibrationTelemetry.reset();
+    statusTelemetry.reset();
+    connectedLogTelemetry.reset();
+    customCalibrationLogTelemetry.reset();
+    statusLogTelemetry.reset();
+  }
+
+  wpi::log::DataLog& ResolveDataLog() {
+    return telemetryLog ? *telemetryLog : wpi::DataLogManager::GetLog();
+  }
+
+  void PublishPoseTelemetry(const PoseEstimate& estimate,
+                            const LimelightResults& results) {
+    if (telemetryMode == TelemetryMode::OFF) {
+      return;
+    }
+    if (results.fromLiveSubscriber &&
+        (results.receiveTimestamp.value() == 0 ||
+         results.GetAge().value() > staleFrameSeconds ||
+         !results.error.empty())) {
+      PublishHealthTelemetry();
+      return;
+    }
+    size_t i = static_cast<size_t>(estimate.type);
+    if (i >= kPoseEstimateTypeCount) {
+      return;
+    }
+    if (!poseTelemetry[i]) {
+      if (telemetryMode == TelemetryMode::LOG_AND_BROADCAST) {
+        std::shared_ptr<wpi::nt::NetworkTable> fieldTable =
+            detail::SharedFieldTable();
+        if (!fieldTypeTelemetry) {
+          fieldTypeTelemetry = fieldTable->GetStringTopic(".type").Publish();
+          fieldTypeTelemetry->Set("Field2d");
+        }
+        poseTelemetry[i] = std::make_unique<detail::PoseTelemetry>(
+            *telemetryTable, *fieldTable, name, estimate.type);
+      } else {
+        poseTelemetry[i] = std::make_unique<detail::PoseTelemetry>(
+            ResolveDataLog(), TELEMETRY_TABLE, name, estimate.type);
+      }
+    }
+    poseTelemetry[i]->Publish(estimate, results.cameraPoseRobotSpace);
+  }
+
+  void CountPoseEstimate(const PoseEstimate& estimate) {
+    if (telemetryMode == TelemetryMode::OFF) {
+      return;
+    }
+    if (!poseCountsTelemetry) {
+      if (telemetryMode == TelemetryMode::LOG_AND_BROADCAST) {
+        poseCountsTelemetry =
+            std::make_unique<detail::PoseCountsTelemetry>(*telemetryTable);
+      } else {
+        poseCountsTelemetry = std::make_unique<detail::PoseCountsTelemetry>(
+            ResolveDataLog(), TELEMETRY_TABLE, name);
+      }
+    }
+    poseCountsTelemetry->Count(estimate);
+  }
+
+  void PublishHealthTelemetry() {
+    if (telemetryMode == TelemetryMode::OFF) {
+      return;
+    }
+    Status status = ComputeStatus();
+    bool connected = status == Status::OK || status == Status::DECODE_ERROR;
+    if (telemetryMode == TelemetryMode::LOG_AND_BROADCAST) {
+      if (!connectedTelemetry) {
+        connectedTelemetry =
+            telemetryTable->GetBooleanTopic("connected").Publish();
+        customCalibrationTelemetry =
+            telemetryTable->GetBooleanTopic("customCalibration").Publish();
+        statusTelemetry = telemetryTable->GetStringTopic("status").Publish();
+      }
+      connectedTelemetry->Set(connected);
+      customCalibrationTelemetry->Set(
+          latestResults.intrinsics.customCalibration);
+      statusTelemetry->Set(detail::StatusName(status));
+    } else {
+      if (!connectedLogTelemetry) {
+        wpi::log::DataLog& log = ResolveDataLog();
+        std::string prefix =
+            "/" + std::string{TELEMETRY_TABLE} + "/" + name + "/";
+        connectedLogTelemetry.emplace(log, prefix + "connected");
+        customCalibrationLogTelemetry.emplace(log,
+                                              prefix + "customCalibration");
+        statusLogTelemetry.emplace(log, prefix + "status");
+      }
+      connectedLogTelemetry->Update(connected);
+      customCalibrationLogTelemetry->Update(
+          latestResults.intrinsics.customCalibration);
+      statusLogTelemetry->Update(detail::StatusName(status));
+    }
+    if (status != Status::OK) {
+      for (std::unique_ptr<detail::PoseTelemetry>& telemetry : poseTelemetry) {
+        if (telemetry) {
+          telemetry->Clear();
+        }
+      }
+    }
+  }
+
+  std::string name;
+  std::shared_ptr<wpi::nt::NetworkTable> telemetryTable;
+  wpi::nt::RawSubscriber resultsSubscriber;
+  wpi::nt::IntegerSubscriber protocolVersionSubscriber;
+
+  wpi::nt::DoublePublisher pipelinePublisher;
+  wpi::nt::StringPublisher codePipelinePublisher;
+  wpi::nt::IntegerPublisher codePipelineEnablePublisher;
+  wpi::nt::DoublePublisher priorityIdPublisher;
+  wpi::nt::DoublePublisher ledModePublisher;
+  wpi::nt::DoubleArrayPublisher cropPublisher;
+  wpi::nt::DoubleArrayPublisher keystonePublisher;
+  wpi::nt::DoubleArrayPublisher fiducialOffsetPublisher;
+  wpi::nt::DoubleArrayPublisher robotOrientationPublisher;
+  wpi::nt::IntegerPublisher ignoreSharedOrientationPublisher;
+  wpi::nt::DoublePublisher imuModePublisher;
+  wpi::nt::DoublePublisher imuAssistAlphaPublisher;
+  wpi::nt::DoublePublisher throttlePublisher;
+  wpi::nt::DoubleArrayPublisher fiducialIdFiltersPublisher;
+  wpi::nt::DoublePublisher fiducialDownscalePublisher;
+  wpi::nt::DoubleArrayPublisher cameraPosePublisher;
+  wpi::nt::DoubleArrayPublisher llrobotPublisher;
+  wpi::nt::DoublePublisher rewindEnablePublisher;
+  wpi::nt::DoubleEntry snapshotEntry;
+  wpi::nt::DoubleEntry resetCounterEntry;
+  wpi::nt::DoubleArrayEntry captureRewindEntry;
+
+  LimelightResults latestResults;
+  int64_t lastDecodedTimestamp = -1;
+
+  double staleFrameSeconds = STALE_FRAME_SECONDS.value();
+  bool protocolWarningPrinted = false;
+
+  PoseEstimateConfig megaTag1Config = PoseEstimateConfig::DefaultMT1();
+  PoseEstimateConfig megaTag2Config = PoseEstimateConfig::DefaultMT2();
+  TelemetryMode telemetryMode = TelemetryMode::LOG_AND_BROADCAST;
+  wpi::log::DataLog* telemetryLog = nullptr;
+  std::array<std::unique_ptr<detail::PoseTelemetry>, kPoseEstimateTypeCount>
+      poseTelemetry;
+  std::unique_ptr<detail::PoseCountsTelemetry> poseCountsTelemetry;
+  std::optional<wpi::nt::StringPublisher> fieldTypeTelemetry;
+  std::optional<wpi::nt::BooleanPublisher> connectedTelemetry;
+  std::optional<wpi::nt::BooleanPublisher> customCalibrationTelemetry;
+  std::optional<wpi::nt::StringPublisher> statusTelemetry;
+  std::optional<wpi::log::BooleanLogEntry> connectedLogTelemetry;
+  std::optional<wpi::log::BooleanLogEntry> customCalibrationLogTelemetry;
+  std::optional<wpi::log::StringLogEntry> statusLogTelemetry;
+};
+
 inline Limelight::Limelight() : Limelight("limelight") {}
 
-inline Limelight::Limelight(std::string_view name) {
-  if (name.empty()) {
-    name = "limelight";
-  }
-  m_name = std::string{name};
-  m_latestResults.fromLiveSubscriber = true;
-  m_table = wpi::nt::NetworkTableInstance::GetDefault().GetTable(m_name);
-  m_telemetryTable = wpi::nt::NetworkTableInstance::GetDefault().GetTable(
-      std::string{TELEMETRY_TABLE} + "/" + m_name);
-  wpi::nt::PubSubOptions options;
-  options.periodic = 0.005;
-  options.sendAll = true;
-  options.pollStorage = 20;
-  m_resultsSubscriber =
-      m_table->GetRawTopic("results_msgpack").Subscribe("msgpack", {}, options);
-  m_protocolVersionSubscriber =
-      m_table->GetIntegerTopic("protover").Subscribe(0);
-}
+inline Limelight::Limelight(std::string_view name)
+    : m_impl(std::make_unique<Impl>(name)) {}
 
 inline Limelight::Limelight(std::string_view name,
                             const wpi::math::Pose3d& cameraPoseRobotSpace)
     : Limelight(name) {
-  if (PublishCameraPose(cameraPoseRobotSpace.X(), cameraPoseRobotSpace.Y(),
-                        cameraPoseRobotSpace.Z(),
-                        cameraPoseRobotSpace.Rotation().X(),
-                        cameraPoseRobotSpace.Rotation().Y(),
-                        cameraPoseRobotSpace.Rotation().Z())) {
+  if (m_impl->PublishCameraPose(
+          cameraPoseRobotSpace.X(), cameraPoseRobotSpace.Y(),
+          cameraPoseRobotSpace.Z(), cameraPoseRobotSpace.Rotation().X(),
+          cameraPoseRobotSpace.Rotation().Y(),
+          cameraPoseRobotSpace.Rotation().Z())) {
     FlushNT();
   }
 }
@@ -74,7 +473,7 @@ inline Limelight::Limelight(std::string_view name, wpi::units::meter_t forward,
                             wpi::units::degree_t pitch,
                             wpi::units::degree_t yaw)
     : Limelight(name) {
-  if (PublishCameraPose(forward, left, up, roll, pitch, yaw)) {
+  if (m_impl->PublishCameraPose(forward, left, up, roll, pitch, yaw)) {
     FlushNT();
   }
 }
@@ -84,69 +483,59 @@ inline Limelight& Limelight::operator=(Limelight&&) noexcept = default;
 inline Limelight::~Limelight() = default;
 
 inline Limelight& Limelight::WithStaleFrameThreshold(
-    wpi::units::second_t seconds) & {
-  m_staleFrameSeconds =
-      detail::ClampArg(seconds.value(), 0.01,
-                       std::numeric_limits<double>::max(), STALE_FRAME_SECONDS);
+    wpi::units::second_t seconds) {
+  m_impl->staleFrameSeconds = detail::ClampArg(
+      seconds.value(), 0.01, std::numeric_limits<double>::max(),
+      STALE_FRAME_SECONDS.value());
   return *this;
 }
 
-inline Limelight&& Limelight::WithStaleFrameThreshold(
-    wpi::units::second_t seconds) && {
-  WithStaleFrameThreshold(seconds);
-  return std::move(*this);
-}
-
-inline Limelight& Limelight::WithPoseEstimateConfig_MT1(
-    const PoseEstimateConfig& config) & {
-  m_megaTag1Config = config;
+inline Limelight& Limelight::WithPoseEstimateConfigMT1(
+    const PoseEstimateConfig& config) {
+  m_impl->megaTag1Config = config;
   return *this;
 }
 
-inline Limelight&& Limelight::WithPoseEstimateConfig_MT1(
-    const PoseEstimateConfig& config) && {
-  WithPoseEstimateConfig_MT1(config);
-  return std::move(*this);
-}
-
-inline Limelight& Limelight::WithPoseEstimateConfig_MT2(
-    const PoseEstimateConfig& config) & {
-  m_megaTag2Config = config;
+inline Limelight& Limelight::WithPoseEstimateConfigMT2(
+    const PoseEstimateConfig& config) {
+  m_impl->megaTag2Config = config;
   return *this;
 }
 
-inline Limelight&& Limelight::WithPoseEstimateConfig_MT2(
-    const PoseEstimateConfig& config) && {
-  WithPoseEstimateConfig_MT2(config);
-  return std::move(*this);
-}
-
-inline Limelight& Limelight::WithTelemetry(bool enabled) & {
-  if (m_telemetryEnabled && !enabled) {
-    UnpublishTelemetry();
+inline Limelight& Limelight::WithTelemetry(TelemetryMode mode) {
+  if (mode != m_impl->telemetryMode ||
+      (mode == TelemetryMode::LOG_ONLY && m_impl->telemetryLog != nullptr)) {
+    m_impl->UnpublishTelemetry();
   }
-  m_telemetryEnabled = enabled;
+  m_impl->telemetryMode = mode;
+  m_impl->telemetryLog = nullptr;
   return *this;
 }
 
-inline Limelight&& Limelight::WithTelemetry(bool enabled) && {
-  WithTelemetry(enabled);
-  return std::move(*this);
+inline Limelight& Limelight::WithTelemetry(wpi::log::DataLog& log) {
+  m_impl->UnpublishTelemetry();
+  m_impl->telemetryMode = TelemetryMode::LOG_ONLY;
+  m_impl->telemetryLog = &log;
+  return *this;
 }
 
-inline int Limelight::GetProtocolVersion() {
-  return static_cast<int>(m_protocolVersionSubscriber.Get());
+inline const std::string& Limelight::GetName() const {
+  return m_impl->name;
 }
 
-inline const LimelightResults& Limelight::GetLatestResults() {
-  WarnIfProtocolNewer();
-  wpi::nt::TimestampedRaw raw = m_resultsSubscriber.GetAtomic();
-  if (raw.time != m_lastDecodedTimestamp && !raw.value.empty()) {
-    m_latestResults = DecodeFrame(raw.value, raw.time);
-    m_lastDecodedTimestamp = raw.time;
+inline int Limelight::GetProtocolVersion() const {
+  return static_cast<int>(m_impl->protocolVersionSubscriber.Get());
+}
+
+inline const LimelightResults& Limelight::GetLatestResults() const {
+  m_impl->WarnIfProtocolNewer();
+  wpi::nt::TimestampedRaw raw = m_impl->resultsSubscriber.GetAtomic();
+  if (raw.time != m_impl->lastDecodedTimestamp && !raw.value.empty()) {
+    m_impl->latestResults = Impl::DecodeFrame(raw.value, raw.time);
+    m_impl->lastDecodedTimestamp = raw.time;
   }
-  PublishHealthTelemetry();
-  return m_latestResults;
+  m_impl->PublishHealthTelemetry();
+  return m_impl->latestResults;
 }
 
 inline LimelightResults Limelight::Decode(std::span<const uint8_t> envelope) {
@@ -174,118 +563,122 @@ inline LimelightResults Limelight::Decode(std::span<const uint8_t> envelope,
   return results;
 }
 
-inline Status Limelight::GetStatus() {
+inline Status Limelight::GetStatus() const {
   GetLatestResults();
-  return ComputeStatus();
+  return m_impl->ComputeStatus();
 }
 
-inline bool Limelight::IsConnected() {
+inline bool Limelight::IsConnected() const {
   Status status = GetStatus();
   return status == Status::OK || status == Status::DECODE_ERROR;
 }
 
-inline bool Limelight::HasTarget() {
+inline bool Limelight::HasTarget() const {
   const LimelightResults& results = GetLatestResults();
-  return ComputeStatus() == Status::OK && results.valid;
+  return m_impl->ComputeStatus() == Status::OK && results.valid;
 }
 
-inline wpi::units::degree_t Limelight::GetTX() {
+inline wpi::units::degree_t Limelight::GetTX() const {
   return GetLatestResults().tx;
 }
 
-inline wpi::units::degree_t Limelight::GetTY() {
+inline wpi::units::degree_t Limelight::GetTY() const {
   return GetLatestResults().ty;
 }
 
-inline wpi::units::degree_t Limelight::GetTXNoCrosshair() {
+inline wpi::units::degree_t Limelight::GetTXNoCrosshair() const {
   return GetLatestResults().txNoCrosshair;
 }
 
-inline wpi::units::degree_t Limelight::GetTYNoCrosshair() {
+inline wpi::units::degree_t Limelight::GetTYNoCrosshair() const {
   return GetLatestResults().tyNoCrosshair;
 }
 
-inline double Limelight::GetTargetAreaPercent() {
+inline double Limelight::GetTargetAreaPercent() const {
   return GetLatestResults().targetAreaPercent;
 }
 
-inline wpi::units::meter_t Limelight::GetTargetDistance() {
+inline wpi::units::meter_t Limelight::GetTargetDistance() const {
   return GetLatestResults().targetDistance;
 }
 
-inline int Limelight::GetPrimaryTagID() {
-  return GetLatestResults().GetPrimaryTagID();
+inline int Limelight::GetPrimaryTagId() const {
+  return GetLatestResults().GetPrimaryTagId();
 }
 
-inline int Limelight::GetTargetCount() {
+inline int Limelight::GetTargetCount() const {
   return GetLatestResults().GetTargetCount();
 }
 
-inline int Limelight::GetCurrentPipelineIndex() {
+inline int Limelight::GetCurrentPipelineIndex() const {
   double index = GetLatestResults().pipelineIndex;
-  if (!std::isfinite(index) || index < std::numeric_limits<int>::min() ||
+  if (!std::isfinite(index)) {
+    return 0;
+  }
+  if (index < std::numeric_limits<int>::min() ||
       index > std::numeric_limits<int>::max()) {
     return -1;
   }
   return static_cast<int>(index);
 }
 
-inline const std::string& Limelight::GetCurrentPipelineType() {
+inline const std::string& Limelight::GetCurrentPipelineType() const {
   return GetLatestResults().pipelineType;
 }
 
-inline wpi::units::millisecond_t Limelight::GetTargetingLatency() {
+inline wpi::units::millisecond_t Limelight::GetTargetingLatency() const {
   return GetLatestResults().targetingLatency;
 }
 
-inline wpi::units::millisecond_t Limelight::GetCaptureLatency() {
+inline wpi::units::millisecond_t Limelight::GetCaptureLatency() const {
   return GetLatestResults().captureLatency;
 }
 
-inline const IMUData& Limelight::GetIMUData() {
+inline const IMUData& Limelight::GetIMUData() const {
   return GetLatestResults().imu;
 }
 
-inline double Limelight::GetFPS() {
+inline double Limelight::GetFPS() const {
   return GetLatestResults().hardware.fps;
 }
 
-inline const HardwareData& Limelight::GetHardwareData() {
+inline const HardwareData& Limelight::GetHardwareData() const {
   return GetLatestResults().hardware;
 }
 
-inline const CameraIntrinsics& Limelight::GetCameraIntrinsics() {
+inline const CameraIntrinsics& Limelight::GetCameraIntrinsics() const {
   return GetLatestResults().intrinsics;
 }
 
-inline bool Limelight::IsUsingCustomCalibration() {
+inline bool Limelight::IsUsingCustomCalibration() const {
   return GetLatestResults().intrinsics.customCalibration;
 }
 
-inline const std::vector<double>& Limelight::GetPythonScriptData() {
+inline const std::vector<double>& Limelight::GetPythonScriptData() const {
   return GetLatestResults().pythonOutput;
 }
 
-inline PoseEstimate Limelight::GetPoseEstimate(PoseEstimateType type) {
-  return GetPoseEstimate(GetLatestResults(), type);
+inline PoseEstimate Limelight::GetPoseEstimate(PoseEstimateType type) const {
+  return GetPoseEstimate(type, GetLatestResults());
 }
 
 inline std::vector<LimelightResults> Limelight::ReadResultsQueue() {
-  WarnIfProtocolNewer();
-  std::vector<wpi::nt::TimestampedRaw> frames = m_resultsSubscriber.ReadQueue();
+  m_impl->WarnIfProtocolNewer();
+  std::vector<wpi::nt::TimestampedRaw> frames =
+      m_impl->resultsSubscriber.ReadQueue();
   std::vector<LimelightResults> out;
   out.reserve(frames.size());
   for (const wpi::nt::TimestampedRaw& frame : frames) {
     if (frame.value.empty()) {
       continue;
     }
-    out.push_back(DecodeFrame(frame.value, frame.time));
-    m_lastDecodedTimestamp = frame.time;
+    out.push_back(Impl::DecodeFrame(frame.value, frame.time));
+    m_impl->lastDecodedTimestamp = frame.time;
   }
   if (!out.empty()) {
-    m_latestResults = out.back();
+    m_impl->latestResults = out.back();
   }
-  PublishHealthTelemetry();
+  m_impl->PublishHealthTelemetry();
   return out;
 }
 
@@ -295,8 +688,8 @@ inline std::vector<PoseEstimate> Limelight::ReadPoseEstimateQueue(
   std::vector<PoseEstimate> out;
   out.reserve(frames.size());
   for (const LimelightResults& frame : frames) {
-    out.push_back(GetPoseEstimate(frame, type));
-    CountPoseEstimate(out.back());
+    out.push_back(GetPoseEstimate(type, frame));
+    m_impl->CountPoseEstimate(out.back());
   }
   return out;
 }
@@ -309,26 +702,26 @@ inline std::vector<PoseEstimate> Limelight::ReadAcceptedPoseEstimates(
   return out;
 }
 
-inline wpi::nt::TimestampedRaw Limelight::GetLatestRawFrame() {
-  WarnIfProtocolNewer();
-  return m_resultsSubscriber.GetAtomic();
+inline wpi::nt::TimestampedRaw Limelight::GetLatestRawFrame() const {
+  m_impl->WarnIfProtocolNewer();
+  return m_impl->resultsSubscriber.GetAtomic();
 }
 
 inline std::vector<wpi::nt::TimestampedRaw> Limelight::ReadRawFrameQueue() {
-  WarnIfProtocolNewer();
-  return m_resultsSubscriber.ReadQueue();
+  m_impl->WarnIfProtocolNewer();
+  return m_impl->resultsSubscriber.ReadQueue();
 }
 
-inline wpi::math::Pose3d Limelight::GetRobotPose(PoseEstimateType type) {
+inline wpi::math::Pose3d Limelight::GetRobotPose(PoseEstimateType type) const {
   return GetLatestResults().GetRobotPose(type);
 }
 
-inline wpi::math::Pose3d Limelight::GetCameraPose_RobotSpace() {
-  return ToPose3D(GetLatestResults().cameraPoseRobotSpace);
+inline wpi::math::Pose3d Limelight::GetCameraPoseRobotSpace() const {
+  return ToPose3d(GetLatestResults().cameraPoseRobotSpace);
 }
 
-inline PoseEstimate Limelight::GetPoseEstimate(const LimelightResults& results,
-                                               PoseEstimateType type) {
+inline PoseEstimate Limelight::GetPoseEstimate(
+    PoseEstimateType type, const LimelightResults& results) const {
   PoseEstimate estimate;
   estimate.type = type;
   if (static_cast<size_t>(type) >= kPoseEstimateTypeCount) {
@@ -337,13 +730,15 @@ inline PoseEstimate Limelight::GetPoseEstimate(const LimelightResults& results,
     estimate.rejectionFlags = PoseEstimateConfig::REJECT_MISSING_POSE;
     return estimate;
   }
-  const std::vector<double>& poseArray = detail::PoseArray(results, type);
+  const std::array<double, kPoseArrayLength>& poseArray =
+      detail::PoseArray(results, type);
 
   estimate.frameIndex = results.frameIndex;
   estimate.latency = results.captureLatency + results.targetingLatency;
   estimate.timestamp = results.receiveTimestamp - estimate.latency;
   estimate.reportedTagCount = results.reportedTagCount;
-  estimate.fieldedTagCount = CountFieldedFiducials(results.fiducialTargets);
+  estimate.fieldedTagCount =
+      detail::CountFieldedFiducials(results.fiducialTargets);
   estimate.tagSpan = results.tagSpan;
   estimate.avgTagDistance = results.avgTagDistance;
   estimate.avgTagAreaPercent = results.avgTagAreaPercent;
@@ -358,38 +753,39 @@ inline PoseEstimate Limelight::GetPoseEstimate(const LimelightResults& results,
       results.targetingLatency.value() < 0) {
     estimate.rejectionFlags |= PoseEstimateConfig::REJECT_NO_TIMESTAMP;
   }
+  if (results.fromLiveSubscriber && results.receiveTimestamp.value() > 0 &&
+      results.GetAge().value() > m_impl->staleFrameSeconds) {
+    estimate.rejectionFlags |= PoseEstimateConfig::REJECT_STALE;
+  }
   if (estimate.fieldedTagCount == 0 && !estimate.rawFiducials.empty()) {
     estimate.rejectionFlags |= PoseEstimateConfig::REJECT_NO_FIELDED_TAGS;
   }
 
-  // A missing pose array or the all-zero sentinel means no estimate.
-  if (poseArray.size() < 6 ||
-      (poseArray[0] == 0 && poseArray[1] == 0 && poseArray[2] == 0 &&
-       poseArray[3] == 0 && poseArray[4] == 0 && poseArray[5] == 0)) {
+  // The all-zero sentinel means no estimate.
+  if (poseArray[0] == 0 && poseArray[1] == 0 && poseArray[2] == 0 &&
+      poseArray[3] == 0 && poseArray[4] == 0 && poseArray[5] == 0) {
     estimate.rejectionFlags |= PoseEstimateConfig::REJECT_MISSING_POSE;
-    PublishPoseTelemetry(estimate, results.cameraPoseRobotSpace,
-                         results.fromLiveSubscriber);
+    m_impl->PublishPoseTelemetry(estimate, results);
     return estimate;
   }
 
-  estimate.pose = ToPose2D(poseArray);
-  const PoseEstimateConfig& config = ConfigFor(type);
+  estimate.pose = ToPose2d(poseArray);
+  const PoseEstimateConfig& config = m_impl->ConfigFor(type);
   config.ApplyTo(estimate);
 
-  if (HasNonfiniteData(estimate)) {
+  if (detail::HasNonfiniteData(estimate)) {
     estimate.rejectionFlags |= PoseEstimateConfig::REJECT_NONFINITE;
   }
   if (estimate.fieldedTagCount > 0 && estimate.avgTagDistance.value() <= 0) {
     estimate.rejectionFlags |= PoseEstimateConfig::REJECT_BAD_METADATA;
   }
-  PublishPoseTelemetry(estimate, results.cameraPoseRobotSpace,
-                       results.fromLiveSubscriber);
+  m_impl->PublishPoseTelemetry(estimate, results);
   return estimate;
 }
 
 inline void Limelight::SetPipelineIndex(int pipelineIndex) {
-  m_table->GetEntry("pipeline")
-      .SetDouble(static_cast<int>(detail::ClampArg(pipelineIndex, 0, 9)));
+  m_impl->pipelinePublisher.Set(
+      static_cast<int>(detail::ClampArg(pipelineIndex, 0, 9)));
 }
 
 inline void Limelight::SetPipelineConfigurationOverride(
@@ -398,34 +794,35 @@ inline void Limelight::SetPipelineConfigurationOverride(
     detail::WarnLoader("ignoring invalid pipeline configuration override");
     return;
   }
-  m_table->GetEntry("codepipeline_set").SetString(config.m_contents);
+  m_impl->codePipelinePublisher.Set(config.m_contents);
   SetUsePipelineConfigurationOverride(enable);
   FlushNT();
 }
 
 inline void Limelight::ClearPipelineConfigurationOverride() {
-  m_table->GetEntry("codepipeline_set").SetString("");
+  m_impl->codePipelinePublisher.Set("");
+  SetUsePipelineConfigurationOverride(false);
   FlushNT();
 }
 
 inline void Limelight::SetUsePipelineConfigurationOverride(bool use) {
-  m_table->GetEntry("codepipeline_enable_set").SetInteger(use ? 1 : 0);
+  m_impl->codePipelineEnablePublisher.Set(use ? 1 : 0);
 }
 
-inline bool Limelight::IsPipelineConfigurationOverrideEnabled() {
+inline bool Limelight::IsPipelineConfigurationOverrideEnabled() const {
   return GetLatestResults().pipelineConfigurationOverrideActive;
 }
 
 inline PipelineConfigurationOverrideState
-Limelight::GetPipelineConfigurationOverrideState() {
+Limelight::GetPipelineConfigurationOverrideState() const {
   return GetLatestResults().pipelineConfigurationOverrideState;
 }
 
-inline bool Limelight::IsSharedMapActive() {
+inline bool Limelight::IsSharedMapActive() const {
   return GetLatestResults().sharedMapActive;
 }
 
-inline SharedMapState Limelight::GetSharedMapState() {
+inline SharedMapState Limelight::GetSharedMapState() const {
   return GetLatestResults().sharedMapState;
 }
 
@@ -434,33 +831,26 @@ inline void Limelight::SetSharedMap(const FieldMap& fieldMap) {
     detail::WarnLoader("ignoring invalid shared field map");
     return;
   }
-  wpi::nt::NetworkTableInstance::GetDefault()
-      .GetTable("limelightshared")
-      ->GetEntry("map_set")
-      .SetString(fieldMap.m_contents);
+  wpi::nt::SetString(detail::SharedMapPublisher(), fieldMap.m_contents);
   FlushNT();
 }
 
 inline void Limelight::ClearSharedMap() {
-  wpi::nt::NetworkTableInstance::GetDefault()
-      .GetTable("limelightshared")
-      ->GetEntry("map_set")
-      .SetString("");
+  wpi::nt::SetString(detail::SharedMapPublisher(), "");
   FlushNT();
 }
 
-inline void Limelight::SetPriorityTagIDOverride(int id) {
-  m_table->GetEntry("priorityid")
-      .SetDouble(static_cast<int>(
-          detail::ClampArg(id, -1, std::numeric_limits<int>::max())));
+inline void Limelight::SetPriorityTagIdOverride(int id) {
+  m_impl->priorityIdPublisher.Set(static_cast<int>(
+      detail::ClampArg(id, -1, std::numeric_limits<int>::max())));
 }
 
-inline void Limelight::ClearPriorityTagIDOverride() {
-  m_table->GetEntry("priorityid").SetDouble(-1);
+inline void Limelight::ClearPriorityTagIdOverride() {
+  m_impl->priorityIdPublisher.Set(-1);
 }
 
 inline void Limelight::SetLEDMode(LEDMode mode) {
-  m_table->GetEntry("ledMode").SetDouble(static_cast<int>(mode));
+  m_impl->ledModePublisher.Set(static_cast<int>(mode));
 }
 
 inline void Limelight::SetCropWindowOverride(double cropXMin, double cropXMax,
@@ -478,23 +868,23 @@ inline void Limelight::SetCropWindowOverride(double cropXMin, double cropXMax,
   double yMax =
       yInvalid ? 1.0 : detail::ClampArg(std::max(cropYMin, cropYMax), -1, 1, 1);
   std::array<double, 4> crop{xMin, xMax, yMin, yMax};
-  m_table->GetEntry("crop").SetDoubleArray(crop);
+  m_impl->cropPublisher.Set(crop);
 }
 
 inline void Limelight::ClearCropWindowOverride() {
   std::array<double, 4> full{-1, 1, -1, 1};
-  m_table->GetEntry("crop").SetDoubleArray(full);
+  m_impl->cropPublisher.Set(full);
 }
 
 inline void Limelight::SetKeystoneOverride(double horizontal, double vertical) {
   std::array<double, 2> keystone{detail::ClampArg(horizontal, -0.95, 0.95, 0),
                                  detail::ClampArg(vertical, -0.95, 0.95, 0)};
-  m_table->GetEntry("keystone_set").SetDoubleArray(keystone);
+  m_impl->keystonePublisher.Set(keystone);
 }
 
 inline void Limelight::ClearKeystoneOverride() {
   std::array<double, 2> zeros{0, 0};
-  m_table->GetEntry("keystone_set").SetDoubleArray(zeros);
+  m_impl->keystonePublisher.Set(zeros);
 }
 
 inline void Limelight::SetFiducial3DOffsetOverride(wpi::units::meter_t forward,
@@ -504,7 +894,7 @@ inline void Limelight::SetFiducial3DOffsetOverride(wpi::units::meter_t forward,
   if (!std::ranges::all_of(offset, [](double v) { return std::isfinite(v); })) {
     return;
   }
-  m_table->GetEntry("fiducial_offset_set").SetDoubleArray(offset);
+  m_impl->fiducialOffsetPublisher.Set(offset);
 }
 
 inline void Limelight::SetFiducial3DOffsetOverride(
@@ -514,12 +904,12 @@ inline void Limelight::SetFiducial3DOffsetOverride(
 
 inline void Limelight::ClearFiducial3DOffsetOverride() {
   std::array<double, 3> zeros{0, 0, 0};
-  m_table->GetEntry("fiducial_offset_set").SetDoubleArray(zeros);
+  m_impl->fiducialOffsetPublisher.Set(zeros);
 }
 
 inline void Limelight::SetRobotOrientation(wpi::units::degree_t yaw,
                                            bool flush) {
-  SetRobotOrientationInternal(
+  m_impl->SetRobotOrientationInternal(
       yaw, wpi::units::degrees_per_second_t{0}, wpi::units::degree_t{0},
       wpi::units::degrees_per_second_t{0}, wpi::units::degree_t{0},
       wpi::units::degrees_per_second_t{0}, flush);
@@ -530,13 +920,12 @@ inline void Limelight::SetRobotOrientation(
     wpi::units::degree_t pitch, wpi::units::degrees_per_second_t pitchRate,
     wpi::units::degree_t roll, wpi::units::degrees_per_second_t rollRate,
     bool flush) {
-  SetRobotOrientationInternal(yaw, yawRate, pitch, pitchRate, roll, rollRate,
-                              flush);
+  m_impl->SetRobotOrientationInternal(yaw, yawRate, pitch, pitchRate, roll,
+                                      rollRate, flush);
 }
 
 inline void Limelight::SetUseSharedOrientation(bool useShared) {
-  m_table->GetEntry("robot_orientation_ignoreshared_set")
-      .SetInteger(useShared ? 0 : 1);
+  m_impl->ignoreSharedOrientationPublisher.Set(useShared ? 0 : 1);
 }
 
 inline void Limelight::SetSharedRobotOrientation(wpi::units::degree_t yaw) {
@@ -544,6 +933,11 @@ inline void Limelight::SetSharedRobotOrientation(wpi::units::degree_t yaw) {
       yaw, wpi::units::degrees_per_second_t{0}, wpi::units::degree_t{0},
       wpi::units::degrees_per_second_t{0}, wpi::units::degree_t{0},
       wpi::units::degrees_per_second_t{0});
+}
+
+inline void Limelight::SetSharedRobotOrientation(
+    const wpi::math::Rotation2d& yaw) {
+  SetSharedRobotOrientation(yaw.Degrees());
 }
 
 inline void Limelight::SetSharedRobotOrientation(
@@ -557,11 +951,7 @@ inline void Limelight::SetSharedRobotOrientation(
                            [](double v) { return std::isfinite(v); })) {
     return;
   }
-
-  wpi::nt::NetworkTableInstance::GetDefault()
-      .GetTable("limelightshared")
-      ->GetEntry("robot_orientation_set")
-      .SetDoubleArray(orientation);
+  wpi::nt::SetDoubleArray(detail::SharedOrientationPublisher(), orientation);
   FlushNT();
 }
 
@@ -569,19 +959,19 @@ inline void Limelight::SetIMUMode(IMUMode mode) {
   if (mode == IMUMode::UNKNOWN) {
     return;
   }
-  m_table->GetEntry("imumode_set").SetDouble(static_cast<int>(mode));
+  m_impl->imuModePublisher.Set(static_cast<int>(mode));
 }
 
 inline void Limelight::SetIMUAssistAlpha(double alpha) {
-  m_table->GetEntry("imuassistalpha_set")
-      .SetDouble(detail::ClampArg(alpha, 0.0001, 1, 0.001));
+  m_impl->imuAssistAlphaPublisher.Set(
+      detail::ClampArg(alpha, 0.0001, 1, 0.001));
 }
 
 inline void Limelight::SetThrottle(int throttle) {
-  m_table->GetEntry("throttle_set").SetDouble(std::max(0, throttle));
+  m_impl->throttlePublisher.Set(std::max(0, throttle));
 }
 
-inline void Limelight::SetFiducialIDFiltersOverride(
+inline void Limelight::SetFiducialIdFiltersOverride(
     std::span<const int> validIDs) {
   std::vector<double> validIDsDouble;
   validIDsDouble.reserve(validIDs.size());
@@ -590,289 +980,77 @@ inline void Limelight::SetFiducialIDFiltersOverride(
       validIDsDouble.push_back(id);
     }
   }
-  m_table->GetEntry("fiducial_id_filters_set").SetDoubleArray(validIDsDouble);
+  m_impl->fiducialIdFiltersPublisher.Set(validIDsDouble);
 }
 
-inline void Limelight::ClearFiducialIDFiltersOverride() {
-  m_table->GetEntry("fiducial_id_filters_set").SetDoubleArray({});
+inline void Limelight::ClearFiducialIdFiltersOverride() {
+  m_impl->fiducialIdFiltersPublisher.Set({});
 }
 
 inline void Limelight::SetFiducialDownscalingOverride(
     DownscaleOverride downscale) {
-  m_table->GetEntry("fiducial_downscale_set")
-      .SetDouble(static_cast<int>(downscale));
+  m_impl->fiducialDownscalePublisher.Set(static_cast<int>(downscale));
 }
 
 inline void Limelight::ClearFiducialDownscalingOverride() {
   SetFiducialDownscalingOverride(DownscaleOverride::PIPELINE_CONTROL);
 }
 
-inline void Limelight::SetCameraPose_RobotSpaceOverride(
+inline void Limelight::SetCameraPoseRobotSpaceOverride(
     wpi::units::meter_t forward, wpi::units::meter_t left,
     wpi::units::meter_t up, wpi::units::degree_t roll,
     wpi::units::degree_t pitch, wpi::units::degree_t yaw, bool flush) {
-  if (PublishCameraPose(forward, left, up, roll, pitch, yaw) && flush) {
+  if (m_impl->PublishCameraPose(forward, left, up, roll, pitch, yaw) && flush) {
     FlushNT();
   }
 }
 
-inline void Limelight::SetCameraPose_RobotSpaceOverride(
+inline void Limelight::SetCameraPoseRobotSpaceOverride(
     const wpi::math::Pose3d& cameraPoseRobotSpace, bool flush) {
-  SetCameraPose_RobotSpaceOverride(
+  SetCameraPoseRobotSpaceOverride(
       cameraPoseRobotSpace.X(), cameraPoseRobotSpace.Y(),
       cameraPoseRobotSpace.Z(), cameraPoseRobotSpace.Rotation().X(),
       cameraPoseRobotSpace.Rotation().Y(), cameraPoseRobotSpace.Rotation().Z(),
       flush);
 }
 
-inline void Limelight::ClearCameraPose_RobotSpaceOverride() {
+inline void Limelight::ClearCameraPoseRobotSpaceOverride() {
   std::array<double, 6> zeros{0, 0, 0, 0, 0, 0};
-  m_table->GetEntry("camerapose_robotspace_set").SetDoubleArray(zeros);
+  m_impl->cameraPosePublisher.Set(zeros);
   FlushNT();
 }
 
 inline void Limelight::SetPythonScriptData(
     std::span<const double> outgoingPythonData) {
-  m_table->GetEntry("llrobot").SetDoubleArray(outgoingPythonData);
+  m_impl->llrobotPublisher.Set(outgoingPythonData);
 }
 
 inline void Limelight::TriggerSnapshot() {
-  double current = m_table->GetEntry("snapshot").GetDouble(0);
-  if (!std::isfinite(current)) {
-    current = 0;
-  }
-  m_table->GetEntry("snapshot").SetDouble(current + 1);
+  double current = m_impl->snapshotEntry.Get();
+  m_impl->snapshotEntry.Set(std::isfinite(current) ? current + 1 : 1);
 }
 
 inline void Limelight::ResetCounter() {
-  double current = m_table->GetEntry("reset_counter_set").GetDouble(0);
-  if (!std::isfinite(current)) {
-    current = 0;
-  }
-  m_table->GetEntry("reset_counter_set").SetDouble(current + 1);
+  double current = m_impl->resetCounterEntry.Get();
+  m_impl->resetCounterEntry.Set(std::isfinite(current) ? current + 1 : 1);
 }
 
 inline void Limelight::SetRewindEnabled(bool enabled) {
-  m_table->GetEntry("rewind_enable_set").SetDouble(enabled ? 1 : 0);
+  m_impl->rewindEnablePublisher.Set(enabled ? 1 : 0);
 }
 
 inline void Limelight::TriggerRewindCapture(wpi::units::second_t duration) {
-  std::vector<double> currentArray =
-      m_table->GetEntry("capture_rewind").GetDoubleArray({});
+  std::vector<double> currentArray = m_impl->captureRewindEntry.Get();
   double counter = (!currentArray.empty() && std::isfinite(currentArray[0]))
                        ? currentArray[0]
                        : 0;
   std::array<double, 2> capture{counter + 1,
                                 detail::ClampArg(duration.value(), 1, 165)};
-  m_table->GetEntry("capture_rewind").SetDoubleArray(capture);
+  m_impl->captureRewindEntry.Set(capture);
 }
 
 inline void Limelight::FlushNT() {
   wpi::nt::NetworkTableInstance::GetDefault().Flush();
-}
-
-inline LimelightResults Limelight::DecodeFrame(
-    std::span<const uint8_t> envelope, int64_t receiveTimestampMicros) {
-  LimelightResults results = Decode(envelope, receiveTimestampMicros);
-  results.fromLiveSubscriber = true;
-  return results;
-}
-
-inline void Limelight::WarnIfProtocolNewer() {
-  int64_t version = m_protocolVersionSubscriber.Get();
-  if (version > SUPPORTED_PROTOCOL_VERSION && !m_protocolWarningPrinted) {
-    m_protocolWarningPrinted = true;
-    WPILIB_ReportWarning(
-        "Limelight - {}: camera protocol version {} is newer than this "
-        "library supports ({}). Update Limelight.h. Results may be missing "
-        "or wrong.",
-        m_name, version, SUPPORTED_PROTOCOL_VERSION);
-  }
-}
-
-// Status of the already-decoded latest results. Kept separate from
-// GetStatus() so health telemetry can run inside GetLatestResults() without
-// recursing into it.
-inline Status Limelight::ComputeStatus() const {
-  if (m_latestResults.receiveTimestamp.value() == 0) {
-    return Status::NO_DATA;
-  }
-  if (m_latestResults.GetAge().value() > m_staleFrameSeconds) {
-    return Status::STALE;
-  }
-  if (!m_latestResults.error.empty()) {
-    return Status::DECODE_ERROR;
-  }
-  return Status::OK;
-}
-
-inline const PoseEstimateConfig& Limelight::ConfigFor(
-    PoseEstimateType type) const {
-  return detail::UsesMT2(type) ? m_megaTag2Config : m_megaTag1Config;
-}
-
-inline int Limelight::CountFieldedFiducials(
-    const std::vector<FiducialTarget>& fiducials) {
-  int count = 0;
-  for (const FiducialTarget& fiducial : fiducials) {
-    if (fiducial.fielded) {
-      count++;
-    }
-  }
-  return count;
-}
-
-inline bool Limelight::HasNonfiniteData(const PoseEstimate& estimate) {
-  if (!(std::isfinite(estimate.pose.X().value()) &&
-        std::isfinite(estimate.pose.Y().value()) &&
-        std::isfinite(estimate.pose.Rotation().Radians().value()) &&
-        std::isfinite(estimate.timestamp.value()) &&
-        std::isfinite(estimate.latency.value()) &&
-        std::isfinite(estimate.avgTagDistance.value()) &&
-        std::isfinite(estimate.avgTagAreaPercent) &&
-        IsUsableStdDev(estimate.stdDevs[0]) &&
-        IsUsableStdDev(estimate.stdDevs[1]) &&
-        IsUsableStdDev(estimate.stdDevs[2]))) {
-    return true;
-  }
-  for (const FiducialTarget& fiducial : estimate.rawFiducials) {
-    if (fiducial.fielded && !std::isfinite(fiducial.ambiguity)) {
-      return true;
-    }
-  }
-  return false;
-}
-
-inline bool Limelight::IsUsableStdDev(double value) {
-  return std::isfinite(value) && value > 0;
-}
-
-inline bool Limelight::PublishCameraPose(wpi::units::meter_t forward,
-                                         wpi::units::meter_t left,
-                                         wpi::units::meter_t up,
-                                         wpi::units::degree_t roll,
-                                         wpi::units::degree_t pitch,
-                                         wpi::units::degree_t yaw) {
-  std::array<double, 6> pose{forward.value(), left.value(),  up.value(),
-                             roll.value(),    pitch.value(), yaw.value()};
-  if (!std::ranges::all_of(pose, [](double v) { return std::isfinite(v); })) {
-    return false;
-  }
-  m_table->GetEntry("camerapose_robotspace_set").SetDoubleArray(pose);
-  return true;
-}
-
-inline void Limelight::SetRobotOrientationInternal(
-    wpi::units::degree_t yaw, wpi::units::degrees_per_second_t yawRate,
-    wpi::units::degree_t pitch, wpi::units::degrees_per_second_t pitchRate,
-    wpi::units::degree_t roll, wpi::units::degrees_per_second_t rollRate,
-    bool flush) {
-  std::array<double, 6> orientation{yaw.value(),   yawRate.value(),
-                                    pitch.value(), pitchRate.value(),
-                                    roll.value(),  rollRate.value()};
-  if (!std::ranges::all_of(orientation,
-                           [](double v) { return std::isfinite(v); })) {
-    return;
-  }
-  SetUseSharedOrientation(false);
-
-  m_table->GetEntry("robot_orientation_set").SetDoubleArray(orientation);
-  if (flush) {
-    FlushNT();
-  }
-}
-
-inline void Limelight::UnpublishTelemetry() {
-  for (std::unique_ptr<detail::PoseTelemetry>& telemetry : m_poseTelemetry) {
-    telemetry.reset();
-  }
-  m_poseCountsTelemetry.reset();
-  m_fieldTypeTelemetry.reset();
-  m_connectedTelemetry.reset();
-  m_customCalibrationTelemetry.reset();
-  m_statusTelemetry.reset();
-}
-
-inline void Limelight::PublishPoseTelemetry(
-    const PoseEstimate& estimate, std::span<const double> cameraPoseRobotSpace,
-    bool liveFrame) {
-  if (!m_telemetryEnabled) {
-    return;
-  }
-  if (liveFrame && ComputeStatus() != Status::OK) {
-    PublishHealthTelemetry();
-    return;
-  }
-  size_t i = static_cast<size_t>(estimate.type);
-  if (i >= kPoseEstimateTypeCount) {
-    return;
-  }
-  if (!m_poseTelemetry[i]) {
-    std::shared_ptr<wpi::nt::NetworkTable> fieldTable = SharedFieldTable();
-    if (!m_fieldTypeTelemetry) {
-      m_fieldTypeTelemetry = fieldTable->GetStringTopic(".type").Publish();
-      m_fieldTypeTelemetry->Set("Field2d");
-    }
-    m_poseTelemetry[i] = std::make_unique<detail::PoseTelemetry>(
-        *m_telemetryTable, *fieldTable, m_name, estimate.type);
-  }
-  m_poseTelemetry[i]->Publish(estimate, cameraPoseRobotSpace);
-}
-
-inline void Limelight::CountPoseEstimate(const PoseEstimate& estimate) {
-  if (!m_telemetryEnabled) {
-    return;
-  }
-  if (!m_poseCountsTelemetry) {
-    m_poseCountsTelemetry =
-        std::make_unique<detail::PoseCountsTelemetry>(*m_telemetryTable);
-  }
-  m_poseCountsTelemetry->Count(estimate);
-}
-
-inline void Limelight::PublishHealthTelemetry() {
-  if (!m_telemetryEnabled) {
-    return;
-  }
-  if (!m_connectedTelemetry) {
-    m_connectedTelemetry =
-        m_telemetryTable->GetBooleanTopic("connected").Publish();
-    m_customCalibrationTelemetry =
-        m_telemetryTable->GetBooleanTopic("customCalibration").Publish();
-    m_statusTelemetry = m_telemetryTable->GetStringTopic("status").Publish();
-  }
-  Status status = ComputeStatus();
-  bool connected = status == Status::OK || status == Status::DECODE_ERROR;
-  m_connectedTelemetry->Set(connected);
-  m_customCalibrationTelemetry->Set(
-      m_latestResults.intrinsics.customCalibration);
-  m_statusTelemetry->Set(StatusName(status));
-  if (status != Status::OK) {
-    for (std::unique_ptr<detail::PoseTelemetry>& telemetry : m_poseTelemetry) {
-      if (telemetry) {
-        telemetry->Clear();
-      }
-    }
-  }
-}
-
-inline std::string_view Limelight::StatusName(Status status) {
-  switch (status) {
-    case Status::OK:
-      return "OK";
-    case Status::NO_DATA:
-      return "NO_DATA";
-    case Status::STALE:
-      return "STALE";
-    case Status::DECODE_ERROR:
-    default:
-      return "DECODE_ERROR";
-  }
-}
-
-inline std::shared_ptr<wpi::nt::NetworkTable> Limelight::SharedFieldTable() {
-  return wpi::nt::NetworkTableInstance::GetDefault().GetTable(
-      std::string{TELEMETRY_TABLE} + "/Field");
 }
 
 }  // namespace limelight

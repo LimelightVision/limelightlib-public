@@ -10,172 +10,315 @@ import org.wpilib.networktables.NetworkTablesJNI;
 /** The complete decoded results for one frame. All fields come from one MessagePack payload. */
 public class LimelightResults {
   /** True if at least one target is valid in this frame. */
-  public boolean valid;
+  public final boolean valid;
 
   /** Legacy timestamp in milliseconds since vision-process boot. */
-  public double timestampMillis;
+  public final double timestampMillis;
 
   /** Microseconds since vision-process boot. */
-  public long timestampMicros;
+  public final long timestampMicros;
 
   /** System wall-clock time in microseconds since epoch. */
-  public long systemTimestampMicros;
+  public final long systemTimestampMicros;
 
-  /** NetworkTables server time in microseconds. 0 if the camera is not connected to a server */
-  public long ntTimestampMicros;
+  /** NetworkTables server time in microseconds. 0 if the camera is not connected to a server. */
+  public final long ntTimestampMicros;
 
   /** Frame counter starting at 0, or -1 before the first frame. */
-  public long frameIndex = -1;
+  public final long frameIndex;
 
   /** Targeting/pipeline latency in milliseconds. */
-  public double targetingLatencyMillis;
+  public final double targetingLatencyMillis;
 
   /** Capture latency in milliseconds. */
-  public double captureLatencyMillis;
+  public final double captureLatencyMillis;
 
   /** Active pipeline index. */
-  public double pipelineIndex = -1;
+  public final double pipelineIndex;
 
-  /** Active pipeline type (e.g. "pipe_fiducial") */
-  public String pipelineType = "";
+  /** Active pipeline type (e.g. "pipe_fiducial"). */
+  public final String pipelineType;
 
   /** Focus metric for focus-assist. */
-  public double focusMetric;
+  public final double focusMetric;
 
   /**
-   * Camera-reported MegaTag1 standard deviations [x, y, z, roll, pitch, yaw]. The camera averages
-   * these over a long window. Use for telemetry only. Do not use for fusion
+   * Camera-reported MegaTag1 standard deviations [x, y, z, roll, pitch, yaw]. Telemetry only; do
+   * not use for fusion.
    */
-  public double[] stdDevsMT1 = new double[Limelight.POSE_ARRAY_LENGTH];
+  public final double[] stdDevsMT1;
 
   /**
-   * Camera-reported MegaTag2 standard deviations [x, y, z, roll, pitch, yaw]. The camera averages
-   * these over a long window. Use for telemetry only. Do not use for fusion
+   * Camera-reported MegaTag2 standard deviations [x, y, z, roll, pitch, yaw]. Telemetry only; do
+   * not use for fusion.
    */
-  public double[] stdDevsMT2 = new double[Limelight.POSE_ARRAY_LENGTH];
+  public final double[] stdDevsMT2;
 
   /** MegaTag1 robot pose in field space [x, y, z, roll, pitch, yaw] (meters, degrees). */
-  public double[] robotPoseMT1 = new double[Limelight.POSE_ARRAY_LENGTH];
+  public final double[] robotPoseMT1;
 
   /** MegaTag1 robot pose, WPILib red-alliance coordinate system. */
-  public double[] robotPoseMT1WpiRed = new double[Limelight.POSE_ARRAY_LENGTH];
+  public final double[] robotPoseMT1WpiRed;
 
   /** MegaTag1 robot pose, WPILib blue-alliance coordinate system. */
-  public double[] robotPoseMT1WpiBlue = new double[Limelight.POSE_ARRAY_LENGTH];
+  public final double[] robotPoseMT1WpiBlue;
 
   /** MegaTag2 robot pose in field space. */
-  public double[] robotPoseMT2 = new double[Limelight.POSE_ARRAY_LENGTH];
+  public final double[] robotPoseMT2;
 
   /** MegaTag2 robot pose, WPILib red-alliance coordinate system. */
-  public double[] robotPoseMT2WpiRed = new double[Limelight.POSE_ARRAY_LENGTH];
+  public final double[] robotPoseMT2WpiRed;
 
   /** MegaTag2 robot pose, WPILib blue-alliance coordinate system. */
-  public double[] robotPoseMT2WpiBlue = new double[Limelight.POSE_ARRAY_LENGTH];
+  public final double[] robotPoseMT2WpiBlue;
 
   /** Number of AprilTags contributing to the botpose estimates. */
-  public int reportedTagCount;
+  public final int reportedTagCount;
 
   /** Max distance between contributing tags in meters. */
-  public double tagSpanMeters;
+  public final double tagSpanMeters;
 
   /** Average distance to contributing tags in meters. */
-  public double avgTagDistanceMeters;
+  public final double avgTagDistanceMeters;
 
   /** Average area of contributing tags (percentage of image). */
-  public double avgTagAreaPercent;
+  public final double avgTagAreaPercent;
 
   /** Final camera pose in robot space [x, y, z, roll, pitch, yaw] (meters, degrees). */
-  public double[] cameraPoseRobotSpace = new double[Limelight.POSE_ARRAY_LENGTH];
+  public final double[] cameraPoseRobotSpace;
 
   /** Data set by a python snapscript via llpython. */
-  public double[] pythonOutput = Limelight.EMPTY;
+  public final double[] pythonOutput;
 
   /** Horizontal offset from crosshair to primary target in degrees. */
-  public double txDegrees;
+  public final double txDegrees;
 
   /** Vertical offset from crosshair to primary target in degrees. */
-  public double tyDegrees;
+  public final double tyDegrees;
 
   /** Horizontal offset from principal pixel to primary target in degrees. */
-  public double txDegreesNoCrosshair;
+  public final double txDegreesNoCrosshair;
 
   /** Vertical offset from principal pixel to primary target in degrees. */
-  public double tyDegreesNoCrosshair;
+  public final double tyDegreesNoCrosshair;
 
   /** Primary target area (percentage of image, 0-100). */
-  public double targetAreaPercent;
+  public final double targetAreaPercent;
 
   /** 3D distance from camera to primary target in meters. */
-  public double targetDistanceMeters;
+  public final double targetDistanceMeters;
 
-  public RetroTarget[] retroTargets = new RetroTarget[0];
-  public FiducialTarget[] fiducialTargets = new FiducialTarget[0];
-  public DetectorTarget[] detectorTargets = new DetectorTarget[0];
-  public ClassifierTarget[] classifierTargets = new ClassifierTarget[0];
+  /** Retroreflective/color targets. */
+  public final RetroTarget[] retroTargets;
 
-  /** Classifier results below the confidence threshold. For visualization and debugging */
-  public ClassifierTarget[] classifierTargetsRejected = new ClassifierTarget[0];
+  /** Fiducial/AprilTag targets. */
+  public final FiducialTarget[] fiducialTargets;
 
-  public BarcodeTarget[] barcodeTargets = new BarcodeTarget[0];
-  public CounterTarget[] counterTargets = new CounterTarget[0];
-  public OCRTarget[] ocrTargets = new OCRTarget[0];
+  /** Neural detector targets. */
+  public final DetectorTarget[] detectorTargets;
 
-  public IMUData imu = new IMUData();
-  public HardwareData hardware = new HardwareData();
-  public RewindData rewind = new RewindData();
-  public RobotOrientationData robotOrientation = new RobotOrientationData();
-  public CameraIntrinsics intrinsics = new CameraIntrinsics();
+  /** Accepted neural classifier targets. */
+  public final ClassifierTarget[] classifierTargets;
+
+  /** Classifier results below the confidence threshold. For visualization and debugging. */
+  public final ClassifierTarget[] classifierTargetsRejected;
+
+  /** Barcode/QR targets. */
+  public final BarcodeTarget[] barcodeTargets;
+
+  /** Object counter targets. */
+  public final CounterTarget[] counterTargets;
+
+  /** OCR targets. */
+  public final OCRTarget[] ocrTargets;
+
+  /** Internal IMU state. */
+  public final IMUData imu;
+
+  /** Camera hardware stats. */
+  public final HardwareData hardware;
+
+  /** Rewind buffer state. */
+  public final RewindData rewind;
+
+  /** Robot orientation state used for MegaTag2. */
+  public final RobotOrientationData robotOrientation;
+
+  /** Active camera intrinsics. */
+  public final CameraIntrinsics intrinsics;
 
   /** Image source index. */
-  public int imageSource;
+  public final int imageSource;
 
   /** Hardware type identifier. */
-  public int hardwareType;
+  public final int hardwareType;
 
   /** UI refresh counter. */
-  public int uiRefresh;
+  public final int uiRefresh;
 
   /** True if the camera is ignoring NetworkTables input. */
-  public boolean ignoreNT;
+  public final boolean ignoreNT;
 
   /** True if the camera is connected to a NetworkTables server. */
-  public boolean ntConnected;
+  public final boolean ntConnected;
 
   /** True if the camera is running a robot-published pipeline configuration override. */
-  public boolean pipelineConfigurationOverrideActive;
+  public final boolean pipelineConfigurationOverrideActive;
 
   /** Pipeline configuration override state reported by the camera. */
-  public PipelineConfigurationOverrideState pipelineConfigurationOverrideState =
-      PipelineConfigurationOverrideState.OFF;
+  public final PipelineConfigurationOverrideState pipelineConfigurationOverrideState;
 
   /** True if the camera is localizing against the robot-published shared field map. */
-  public boolean sharedMapActive;
+  public final boolean sharedMapActive;
 
   /** Shared field map state reported by the camera. */
-  public SharedMapState sharedMapState = SharedMapState.OFF;
+  public final SharedMapState sharedMapState;
 
-  /**
-   * Time spent decoding this envelope in robot code, in milliseconds. It happens in this library,
-   * not in the camera, so it is not part of the camera's latency. Useful for logging.
-   */
-  public double parseLatencyMillis;
+  /** Time spent decoding this envelope in robot code, in milliseconds. */
+  public final double parseLatencyMillis;
 
-  /**
-   * Local NetworkTables time when this frame arrived, in seconds. 0 if this object did not come
-   * from the network
-   */
-  public double receiveTimestampSeconds;
+  /** Local NetworkTables time when this frame arrived, in seconds (0 if not from the network). */
+  public final double receiveTimestampSeconds;
 
   /** Non-empty if the envelope failed to decode. */
-  public String error = "";
+  public final String error;
 
-  boolean fromLiveSubscriber;
+  final boolean fromLiveSubscriber;
+
+  /** Creates an empty default results envelope. */
+  public LimelightResults() {
+    this(new Builder());
+  }
+
+  LimelightResults(Builder b) {
+    this.valid = b.valid;
+    this.timestampMillis = b.timestampMillis;
+    this.timestampMicros = b.timestampMicros;
+    this.systemTimestampMicros = b.systemTimestampMicros;
+    this.ntTimestampMicros = b.ntTimestampMicros;
+    this.frameIndex = b.frameIndex;
+    this.targetingLatencyMillis = b.targetingLatencyMillis;
+    this.captureLatencyMillis = b.captureLatencyMillis;
+    this.pipelineIndex = b.pipelineIndex;
+    this.pipelineType = b.pipelineType;
+    this.focusMetric = b.focusMetric;
+    this.stdDevsMT1 = b.stdDevsMT1;
+    this.stdDevsMT2 = b.stdDevsMT2;
+    this.robotPoseMT1 = b.robotPoseMT1;
+    this.robotPoseMT1WpiRed = b.robotPoseMT1WpiRed;
+    this.robotPoseMT1WpiBlue = b.robotPoseMT1WpiBlue;
+    this.robotPoseMT2 = b.robotPoseMT2;
+    this.robotPoseMT2WpiRed = b.robotPoseMT2WpiRed;
+    this.robotPoseMT2WpiBlue = b.robotPoseMT2WpiBlue;
+    this.reportedTagCount = b.reportedTagCount;
+    this.tagSpanMeters = b.tagSpanMeters;
+    this.avgTagDistanceMeters = b.avgTagDistanceMeters;
+    this.avgTagAreaPercent = b.avgTagAreaPercent;
+    this.cameraPoseRobotSpace = b.cameraPoseRobotSpace;
+    this.pythonOutput = b.pythonOutput;
+    this.txDegrees = b.txDegrees;
+    this.tyDegrees = b.tyDegrees;
+    this.txDegreesNoCrosshair = b.txDegreesNoCrosshair;
+    this.tyDegreesNoCrosshair = b.tyDegreesNoCrosshair;
+    this.targetAreaPercent = b.targetAreaPercent;
+    this.targetDistanceMeters = b.targetDistanceMeters;
+    this.retroTargets = b.retroTargets;
+    this.fiducialTargets = b.fiducialTargets;
+    this.detectorTargets = b.detectorTargets;
+    this.classifierTargets = b.classifierTargets;
+    this.classifierTargetsRejected = b.classifierTargetsRejected;
+    this.barcodeTargets = b.barcodeTargets;
+    this.counterTargets = b.counterTargets;
+    this.ocrTargets = b.ocrTargets;
+    this.imu = b.imu;
+    this.hardware = b.hardware;
+    this.rewind = b.rewind;
+    this.robotOrientation = b.robotOrientation;
+    this.intrinsics = b.intrinsics;
+    this.imageSource = b.imageSource;
+    this.hardwareType = b.hardwareType;
+    this.uiRefresh = b.uiRefresh;
+    this.ignoreNT = b.ignoreNT;
+    this.ntConnected = b.ntConnected;
+    this.pipelineConfigurationOverrideActive = b.pipelineConfigurationOverrideActive;
+    this.pipelineConfigurationOverrideState = b.pipelineConfigurationOverrideState;
+    this.sharedMapActive = b.sharedMapActive;
+    this.sharedMapState = b.sharedMapState;
+    this.parseLatencyMillis = b.parseLatencyMillis;
+    this.receiveTimestampSeconds = b.receiveTimestampSeconds;
+    this.error = b.error;
+    this.fromLiveSubscriber = b.fromLiveSubscriber;
+  }
+
+  static final class Builder {
+    boolean valid;
+    double timestampMillis;
+    long timestampMicros;
+    long systemTimestampMicros;
+    long ntTimestampMicros;
+    long frameIndex = -1;
+    double targetingLatencyMillis;
+    double captureLatencyMillis;
+    double pipelineIndex = -1;
+    String pipelineType = "";
+    double focusMetric;
+    double[] stdDevsMT1 = new double[Limelight.POSE_ARRAY_LENGTH];
+    double[] stdDevsMT2 = new double[Limelight.POSE_ARRAY_LENGTH];
+    double[] robotPoseMT1 = new double[Limelight.POSE_ARRAY_LENGTH];
+    double[] robotPoseMT1WpiRed = new double[Limelight.POSE_ARRAY_LENGTH];
+    double[] robotPoseMT1WpiBlue = new double[Limelight.POSE_ARRAY_LENGTH];
+    double[] robotPoseMT2 = new double[Limelight.POSE_ARRAY_LENGTH];
+    double[] robotPoseMT2WpiRed = new double[Limelight.POSE_ARRAY_LENGTH];
+    double[] robotPoseMT2WpiBlue = new double[Limelight.POSE_ARRAY_LENGTH];
+    int reportedTagCount;
+    double tagSpanMeters;
+    double avgTagDistanceMeters;
+    double avgTagAreaPercent;
+    double[] cameraPoseRobotSpace = new double[Limelight.POSE_ARRAY_LENGTH];
+    double[] pythonOutput = Limelight.EMPTY;
+    double txDegrees;
+    double tyDegrees;
+    double txDegreesNoCrosshair;
+    double tyDegreesNoCrosshair;
+    double targetAreaPercent;
+    double targetDistanceMeters;
+    RetroTarget[] retroTargets = new RetroTarget[0];
+    FiducialTarget[] fiducialTargets = new FiducialTarget[0];
+    DetectorTarget[] detectorTargets = new DetectorTarget[0];
+    ClassifierTarget[] classifierTargets = new ClassifierTarget[0];
+    ClassifierTarget[] classifierTargetsRejected = new ClassifierTarget[0];
+    BarcodeTarget[] barcodeTargets = new BarcodeTarget[0];
+    CounterTarget[] counterTargets = new CounterTarget[0];
+    OCRTarget[] ocrTargets = new OCRTarget[0];
+    IMUData imu = new IMUData();
+    HardwareData hardware = new HardwareData();
+    RewindData rewind = new RewindData();
+    RobotOrientationData robotOrientation = new RobotOrientationData();
+    CameraIntrinsics intrinsics = new CameraIntrinsics();
+    int imageSource;
+    int hardwareType;
+    int uiRefresh;
+    boolean ignoreNT;
+    boolean ntConnected;
+    boolean pipelineConfigurationOverrideActive;
+    PipelineConfigurationOverrideState pipelineConfigurationOverrideState =
+        PipelineConfigurationOverrideState.OFF;
+    boolean sharedMapActive;
+    SharedMapState sharedMapState = SharedMapState.OFF;
+    double parseLatencyMillis;
+    double receiveTimestampSeconds;
+    String error = "";
+    boolean fromLiveSubscriber;
+
+    LimelightResults build() {
+      return new LimelightResults(this);
+    }
+  }
 
   /**
-   * Returns seconds since this frame arrived.
+   * Returns seconds since this frame arrived, or positive infinity if no frame has been received.
    *
-   * @return Seconds since this frame arrived. If this value keeps growing, the camera has stopped
-   *     sending frames. Possible causes: disconnected, stopped, or renamed.
+   * @return Seconds since this frame arrived
    */
   public double getAgeSeconds() {
     if (receiveTimestampSeconds == 0) {
@@ -185,13 +328,11 @@ public class LimelightResults {
   }
 
   /**
-   * Returns the ID of the primary AprilTag, the tag that tx, ty, and ta describe.
+   * Returns the ID of the primary AprilTag, or -1 if none.
    *
-   * @return The ID of the primary AprilTag. The camera sorts the fiducial list with the primary tag
-   *     first. -1 if this frame has no fiducials, or if a priority tag ID is set and that tag is
-   *     not in view (the camera then zeroes tx, ty, and ta)
+   * @return Primary AprilTag ID, or -1
    */
-  public int getPrimaryTagID() {
+  public int getPrimaryTagId() {
     // The camera clears the primary target when the priority tag is absent. The fiducial list
     // still holds the other tags, so the cleared target is the only sign.
     boolean cleared =
@@ -202,8 +343,7 @@ public class LimelightResults {
   /**
    * Returns total number of retro, fiducial, detector, classifier, and barcode targets.
    *
-   * @return Total number of retro, fiducial, detector, classifier, and barcode targets. Counter and
-   *     OCR results are not included
+   * @return Total number of targets (excluding counter and OCR)
    */
   public int getTargetCount() {
     return retroTargets.length
@@ -214,39 +354,42 @@ public class LimelightResults {
   }
 
   /**
-   * Returns megaTag1 robot pose in field space (field-center origin).
+   * Returns MegaTag1 robot pose in field space (field-center origin).
    *
-   * @return MegaTag1 robot pose in field space (field-center origin)
+   * @return MegaTag1 robot pose in field space
    */
-  public Pose3d getRobotPose_MT1() {
-    return Limelight.toPose3D(robotPoseMT1);
+  public Pose3d getRobotPoseMT1() {
+    return Limelight.toPose3d(robotPoseMT1);
   }
 
   /**
-   * Returns megaTag2 robot pose in field space.
+   * Returns MegaTag2 robot pose in field space (field-center origin).
    *
-   * @return MegaTag2 robot pose in field space. The origin is the field center
+   * @return MegaTag2 robot pose in field space
    */
-  public Pose3d getRobotPose_MT2() {
-    return Limelight.toPose3D(robotPoseMT2);
+  public Pose3d getRobotPoseMT2() {
+    return Limelight.toPose3d(robotPoseMT2);
   }
 
   /**
    * Returns the full 3D robot pose for the given estimate type.
    *
-   * @return The full 3D robot pose for the given estimate type. The type selects the origin and the
-   *     algorithm
+   * @param type Estimate algorithm and origin
+   * @return Full 3D robot pose
    */
   public Pose3d getRobotPose(PoseEstimateType type) {
-    return Limelight.toPose3D(Limelight.poseArray(this, type));
+    if (type == null) {
+      return new Pose3d();
+    }
+    return Limelight.toPose3d(Limelight.poseArray(this, type));
   }
 
   /**
    * Returns camera pose in robot space (meters, degrees).
    *
-   * @return Camera pose in robot space (meters, degrees)
+   * @return Camera pose in robot space
    */
-  public Pose3d getCameraPose_RobotSpace() {
-    return Limelight.toPose3D(cameraPoseRobotSpace);
+  public Pose3d getCameraPoseRobotSpace() {
+    return Limelight.toPose3d(cameraPoseRobotSpace);
   }
 }

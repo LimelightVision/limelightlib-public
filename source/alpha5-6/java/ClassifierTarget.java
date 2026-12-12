@@ -6,6 +6,9 @@ package com.limelightvision;
 
 /** A neural classifier result. */
 public class ClassifierTarget {
+  /** Creates an empty ClassifierTarget. */
+  public ClassifierTarget() {}
+
   /** Class index from the class list. */
   public int classId = -1;
 

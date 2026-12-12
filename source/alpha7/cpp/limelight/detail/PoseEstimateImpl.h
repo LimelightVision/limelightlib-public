@@ -6,12 +6,14 @@
 
 #include <algorithm>
 #include <cmath>
-#include <cstdio>
+#include <cstddef>
+#include <format>
 #include <string>
 #include <string_view>
 #include <vector>
 
 #include "limelight/PoseEstimate.h"
+#include "limelight/detail/PoseEstimateTypeUtil.h"
 
 namespace limelight {
 
@@ -26,30 +28,16 @@ inline std::vector<FiducialTarget> PoseEstimate::GetFieldedFiducials() const {
 }
 
 inline std::string PoseEstimate::ToString() const {
-  std::string rejection;
-  if (rejectionFlags != 0) {
-    rejection =
-        " REJECTED:" + PoseEstimateConfig::DescribeRejection(rejectionFlags);
-  }
-  constexpr const char* kFmt =
-      "PoseEstimate(%.*s x=%.2f y=%.2f deg=%.1f fieldedTags=%d "
-      "reportedTags=%d avgDist=%.2f ts=%.3f%s)";
-  std::string_view typeName = detail::PoseEstimateTypeName(type);
-  int needed = std::snprintf(
-      nullptr, 0, kFmt, static_cast<int>(typeName.size()), typeName.data(),
-      pose.X().value(), pose.Y().value(), pose.Rotation().Degrees().value(),
-      fieldedTagCount, reportedTagCount, avgTagDistance.value(),
-      timestamp.value(), rejection.c_str());
-  if (needed <= 0) {
-    return {};
-  }
-  std::string out(static_cast<size_t>(needed), '\0');
-  std::snprintf(
-      out.data(), out.size() + 1, kFmt, static_cast<int>(typeName.size()),
-      typeName.data(), pose.X().value(), pose.Y().value(),
+  std::string rejection =
+      rejectionFlags != 0
+          ? " REJECTED:" + PoseEstimateConfig::DescribeRejection(rejectionFlags)
+          : std::string{};
+  return std::format(
+      "PoseEstimate({} x={:.2f} y={:.2f} deg={:.1f} fieldedTags={} "
+      "reportedTags={} avgDist={:.2f} ts={:.3f}{})",
+      detail::PoseEstimateTypeName(type), pose.X().value(), pose.Y().value(),
       pose.Rotation().Degrees().value(), fieldedTagCount, reportedTagCount,
-      avgTagDistance.value(), timestamp.value(), rejection.c_str());
-  return out;
+      avgTagDistance.value(), timestamp.value(), rejection);
 }
 
 inline void PoseEstimateConfig::ApplyTo(PoseEstimate& estimate) const {
@@ -95,10 +83,16 @@ inline int PoseEstimateConfig::Evaluate(const PoseEstimate& estimate) const {
   if (m_fieldLengthMeters > 0 && m_fieldWidthMeters > 0) {
     double x = estimate.pose.X().value();
     double y = estimate.pose.Y().value();
-    bool outOfBounds = x < -m_fieldBoundsMarginMeters ||
-                       x > m_fieldLengthMeters + m_fieldBoundsMarginMeters ||
-                       y < -m_fieldBoundsMarginMeters ||
-                       y > m_fieldWidthMeters + m_fieldBoundsMarginMeters;
+    bool centered = estimate.type == PoseEstimateType::MT1_CENTERED ||
+                    estimate.type == PoseEstimateType::MT2_CENTERED;
+    double xMin = centered ? -m_fieldLengthMeters / 2.0 : 0.0;
+    double xMax = centered ? m_fieldLengthMeters / 2.0 : m_fieldLengthMeters;
+    double yMin = centered ? -m_fieldWidthMeters / 2.0 : 0.0;
+    double yMax = centered ? m_fieldWidthMeters / 2.0 : m_fieldWidthMeters;
+    bool outOfBounds = x < xMin - m_fieldBoundsMarginMeters ||
+                       x > xMax + m_fieldBoundsMarginMeters ||
+                       y < yMin - m_fieldBoundsMarginMeters ||
+                       y > yMax + m_fieldBoundsMarginMeters;
     if (outOfBounds) {
       flags |= REJECT_FIELD_BOUNDS;
     }
@@ -112,7 +106,8 @@ inline wpi::util::array<double, 3> PoseEstimateConfig::Compute(
   if (m_distanceExponent != 0) {
     if (!std::isfinite(estimate.avgTagDistance.value()) ||
         estimate.avgTagDistance.value() <= 0) {
-      return {UNTRUSTED, UNTRUSTED, UNTRUSTED};
+      return {UNTRUSTED_XY.value(), UNTRUSTED_XY.value(),
+              UNTRUSTED_THETA.value()};
     }
     double distance = Clamp(estimate.avgTagDistance.value(),
                             m_minScalingDistance, m_maxScalingDistance);
@@ -123,8 +118,8 @@ inline wpi::util::array<double, 3> PoseEstimateConfig::Compute(
   }
   double xy = Clamp(m_xyStdDev * scale, m_minXYStdDev, m_maxXYStdDev);
   double theta =
-      m_thetaStdDev >= UNTRUSTED
-          ? UNTRUSTED
+      m_thetaStdDev >= UNTRUSTED_THETA.value()
+          ? UNTRUSTED_THETA.value()
           : Clamp(m_thetaStdDev * scale, m_minThetaStdDev, m_maxThetaStdDev);
   return {xy, xy, theta};
 }

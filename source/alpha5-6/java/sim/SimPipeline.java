@@ -30,9 +30,6 @@ final class SimPipeline {
    */
   final int sortMode;
 
-  /** True when the pipeline also posts the classic NetworkTables values next to the envelope. */
-  final boolean classicNt;
-
   /** True when the envelope carries the pixel corners of each target. */
   final boolean sendCorners;
 
@@ -76,7 +73,6 @@ final class SimPipeline {
         new double[] {Json.number(m, "tsf", 0), Json.number(m, "tss", 0), Json.number(m, "tsu", 0)};
     useMapPoi = Json.number(m, "use_fmap_poi", 0) != 0;
     sortMode = (int) Json.number(m, "contour_sort_final", 0);
-    classicNt = Json.number(m, "enable_classic_nt", 0) != 0;
     sendCorners = Json.number(m, "send_corners", 0) != 0;
     crossAx = Json.number(m, "cross_a_x", 0);
     crossAy = Json.number(m, "cross_a_y", 0);

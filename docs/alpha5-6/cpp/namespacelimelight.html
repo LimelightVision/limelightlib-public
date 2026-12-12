@@ -25,7 +25,7 @@
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">LimelightLib 2<span id="projectnumber">&#160;2027.1.0-alpha5-6</span>
+   <div id="projectname">LimelightLib 2<span id="projectnumber">&#160;2027.1.1-alpha5-6</span>
    </div>
    <div id="projectbrief">Limelight interface for WPILib C++ projects</div>
   </td>
@@ -135,6 +135,7 @@ Classes</h2></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">The state of the camera's internal IMU.  <a href="structlimelight_1_1IMUData.html#details">More...</a><br /></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classlimelight_1_1Limelight.html">Limelight</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Interface to one <a class="el" href="classlimelight_1_1Limelight.html" title="Interface to one Limelight camera or Systemcore vision instance over NetworkTables.">Limelight</a> camera or Systemcore vision instance over NetworkTables.  <a href="classlimelight_1_1Limelight.html#details">More...</a><br /></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classlimelight_1_1LimelightResults.html">LimelightResults</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">The complete decoded results for one frame.  <a href="classlimelight_1_1LimelightResults.html#details">More...</a><br /></td></tr>
@@ -152,7 +153,7 @@ Classes</h2></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">A robot pose estimate with the metadata needed for pose-estimator fusion.  <a href="classlimelight_1_1PoseEstimate.html#details">More...</a><br /></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classlimelight_1_1PoseEstimateConfig.html">PoseEstimateConfig</a></td></tr>
-<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">A reusable configuration object for rejection filters and standard deviation scaling.  <a href="classlimelight_1_1PoseEstimateConfig.html#details">More...</a><br /></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Reusable rejection filter and standard-deviation scaling configuration for pose estimates.  <a href="classlimelight_1_1PoseEstimateConfig.html#details">More...</a><br /></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structlimelight_1_1RetroTarget.html">RetroTarget</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">A color/retroreflective target.  <a href="structlimelight_1_1RetroTarget.html#details">More...</a><br /></td></tr>
@@ -216,10 +217,15 @@ Enumerations</h2></td></tr>
  }</td></tr>
 <tr class="memdesc:a81bd7999a2e707e38898a925114053ea"><td class="mdescLeft">&#160;</td><td class="mdescRight">Pipeline configuration override state reported by the camera.  <a href="namespacelimelight.html#a81bd7999a2e707e38898a925114053ea">More...</a><br /></td></tr>
 <tr class="separator:a81bd7999a2e707e38898a925114053ea"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a255aff3b61615749d53ad8349a797328" id="r_a255aff3b61615749d53ad8349a797328"><td class="memItemLeft" align="right" valign="top">enum class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacelimelight.html#a255aff3b61615749d53ad8349a797328">PoseEstimateType</a> { <a class="el" href="namespacelimelight.html#a255aff3b61615749d53ad8349a797328aa1902b37417ff417cfe360fa4baaad9b">MT1_WPIBLUE</a>
+<tr class="memitem:a255aff3b61615749d53ad8349a797328" id="r_a255aff3b61615749d53ad8349a797328"><td class="memItemLeft" align="right" valign="top">enum class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacelimelight.html#a255aff3b61615749d53ad8349a797328">PoseEstimateType</a> { <br />
+&#160;&#160;<a class="el" href="namespacelimelight.html#a255aff3b61615749d53ad8349a797328aa1902b37417ff417cfe360fa4baaad9b">MT1_WPIBLUE</a>
 , <a class="el" href="namespacelimelight.html#a255aff3b61615749d53ad8349a797328aa04d87fb41681586e7957f9e49699526">MT1_WPIRED</a>
+, <a class="el" href="namespacelimelight.html#a255aff3b61615749d53ad8349a797328a9f4976865b2349297cc4d5284569035b">MT1_CENTERED</a>
 , <a class="el" href="namespacelimelight.html#a255aff3b61615749d53ad8349a797328a949e6cd1fd7398ffcc1f9e0d5c4ceb93">MT2_WPIBLUE</a>
-, <a class="el" href="namespacelimelight.html#a255aff3b61615749d53ad8349a797328a94086a798da68470b454e5966ceed1f8">MT2_WPIRED</a>
+, <br />
+&#160;&#160;<a class="el" href="namespacelimelight.html#a255aff3b61615749d53ad8349a797328a94086a798da68470b454e5966ceed1f8">MT2_WPIRED</a>
+, <a class="el" href="namespacelimelight.html#a255aff3b61615749d53ad8349a797328a5035f942aad7a3bf46fd08560f5c35ad">MT2_CENTERED</a>
+<br />
  }</td></tr>
 <tr class="memdesc:a255aff3b61615749d53ad8349a797328"><td class="mdescLeft">&#160;</td><td class="mdescRight">The robot pose estimate outputs.  <a href="namespacelimelight.html#a255aff3b61615749d53ad8349a797328">More...</a><br /></td></tr>
 <tr class="separator:a255aff3b61615749d53ad8349a797328"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -237,27 +243,33 @@ Enumerations</h2></td></tr>
  }</td></tr>
 <tr class="memdesc:a99f4514031e5c156442101bc5be5688b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Health of a camera.  <a href="namespacelimelight.html#a99f4514031e5c156442101bc5be5688b">More...</a><br /></td></tr>
 <tr class="separator:a99f4514031e5c156442101bc5be5688b"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a08ebb9eedd436cda3c9e8e3e6d954dc3" id="r_a08ebb9eedd436cda3c9e8e3e6d954dc3"><td class="memItemLeft" align="right" valign="top">enum class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacelimelight.html#a08ebb9eedd436cda3c9e8e3e6d954dc3">TelemetryMode</a> { <a class="el" href="namespacelimelight.html#a08ebb9eedd436cda3c9e8e3e6d954dc3a88559a0cfd8250c9d65970cc145c92d4">OFF</a>
+, <a class="el" href="namespacelimelight.html#a08ebb9eedd436cda3c9e8e3e6d954dc3a1b51d7fd255c794f1d3f9a845c32c6e9">LOG_ONLY</a>
+, <a class="el" href="namespacelimelight.html#a08ebb9eedd436cda3c9e8e3e6d954dc3a8dddae94847d4f6f2d2d1384dd2f46e5">LOG_AND_BROADCAST</a>
+ }</td></tr>
+<tr class="memdesc:a08ebb9eedd436cda3c9e8e3e6d954dc3"><td class="mdescLeft">&#160;</td><td class="mdescRight">Controls where Limelight sends its automatic telemetry.  <a href="namespacelimelight.html#a08ebb9eedd436cda3c9e8e3e6d954dc3">More...</a><br /></td></tr>
+<tr class="separator:a08ebb9eedd436cda3c9e8e3e6d954dc3"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
-<tr class="memitem:ae69585b5f162394782d885ed49817c00" id="r_ae69585b5f162394782d885ed49817c00"><td class="memItemLeft" align="right" valign="top">wpi::math::Pose3d&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacelimelight.html#ae69585b5f162394782d885ed49817c00">ToPose3D</a> (std::span&lt; const double &gt; inData)</td></tr>
-<tr class="memdesc:ae69585b5f162394782d885ed49817c00"><td class="mdescLeft">&#160;</td><td class="mdescRight">Converts a pose array to a Pose3d.  <br /></td></tr>
-<tr class="separator:ae69585b5f162394782d885ed49817c00"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:ae805ecf0e2837bf6db2145f2299a2712" id="r_ae805ecf0e2837bf6db2145f2299a2712"><td class="memItemLeft" align="right" valign="top">wpi::math::Pose2d&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacelimelight.html#ae805ecf0e2837bf6db2145f2299a2712">ToPose2D</a> (std::span&lt; const double &gt; inData)</td></tr>
-<tr class="memdesc:ae805ecf0e2837bf6db2145f2299a2712"><td class="mdescLeft">&#160;</td><td class="mdescRight">Converts a pose array to a Pose2d.  <br /></td></tr>
-<tr class="separator:ae805ecf0e2837bf6db2145f2299a2712"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:aa4f2adad95f8ec26454fe5dd30762ea2" id="r_aa4f2adad95f8ec26454fe5dd30762ea2"><td class="memItemLeft" align="right" valign="top">wpi::math::Pose3d&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacelimelight.html#aa4f2adad95f8ec26454fe5dd30762ea2">ToPose3d</a> (std::span&lt; const double &gt; inData)</td></tr>
+<tr class="memdesc:aa4f2adad95f8ec26454fe5dd30762ea2"><td class="mdescLeft">&#160;</td><td class="mdescRight">Converts a pose array to a Pose3d.  <br /></td></tr>
+<tr class="separator:aa4f2adad95f8ec26454fe5dd30762ea2"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a2f008cb251d6fcbe614256a619c8935c" id="r_a2f008cb251d6fcbe614256a619c8935c"><td class="memItemLeft" align="right" valign="top">wpi::math::Pose2d&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacelimelight.html#a2f008cb251d6fcbe614256a619c8935c">ToPose2d</a> (std::span&lt; const double &gt; inData)</td></tr>
+<tr class="memdesc:a2f008cb251d6fcbe614256a619c8935c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Converts a pose array to a Pose2d.  <br /></td></tr>
+<tr class="separator:a2f008cb251d6fcbe614256a619c8935c"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="var-members" name="var-members"></a>
 Variables</h2></td></tr>
 <tr class="memitem:a41cd7705b03ad01f93dc4e9ff211c25a" id="r_a41cd7705b03ad01f93dc4e9ff211c25a"><td class="memItemLeft" align="right" valign="top">constexpr size_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacelimelight.html#a41cd7705b03ad01f93dc4e9ff211c25a">kPoseArrayLength</a> = 6</td></tr>
 <tr class="memdesc:a41cd7705b03ad01f93dc4e9ff211c25a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Length of every pose array: [x, y, z, roll, pitch, yaw].  <br /></td></tr>
 <tr class="separator:a41cd7705b03ad01f93dc4e9ff211c25a"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:ab7280d82732fb53986a9a15be464614a" id="r_ab7280d82732fb53986a9a15be464614a"><td class="memItemLeft" align="right" valign="top">constexpr size_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacelimelight.html#ab7280d82732fb53986a9a15be464614a">kPoseEstimateTypeCount</a> = 4</td></tr>
+<tr class="memitem:a23cf560a925ac7c5db221961deb8eab0" id="r_a23cf560a925ac7c5db221961deb8eab0"><td class="memItemLeft" align="right" valign="top">constexpr double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacelimelight.html#a23cf560a925ac7c5db221961deb8eab0">NT_TICKS_PER_SECOND</a> = 1.0e6</td></tr>
+<tr class="memdesc:a23cf560a925ac7c5db221961deb8eab0"><td class="mdescLeft">&#160;</td><td class="mdescRight">NetworkTables timestamp ticks per second (microseconds).  <br /></td></tr>
+<tr class="separator:a23cf560a925ac7c5db221961deb8eab0"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ab7280d82732fb53986a9a15be464614a" id="r_ab7280d82732fb53986a9a15be464614a"><td class="memItemLeft" align="right" valign="top">constexpr size_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacelimelight.html#ab7280d82732fb53986a9a15be464614a">kPoseEstimateTypeCount</a> = 6</td></tr>
 <tr class="memdesc:ab7280d82732fb53986a9a15be464614a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Number of PoseEstimateType values.  <br /></td></tr>
 <tr class="separator:ab7280d82732fb53986a9a15be464614a"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a23cf560a925ac7c5db221961deb8eab0" id="r_a23cf560a925ac7c5db221961deb8eab0"><td class="memItemLeft" align="right" valign="top">constexpr double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacelimelight.html#a23cf560a925ac7c5db221961deb8eab0">NT_TICKS_PER_SECOND</a> = 1.0e6</td></tr>
-<tr class="memdesc:a23cf560a925ac7c5db221961deb8eab0"><td class="mdescLeft">&#160;</td><td class="mdescRight">NetworkTables timestamp ticks per second for the WPILib build this library targets.  <br /></td></tr>
-<tr class="separator:a23cf560a925ac7c5db221961deb8eab0"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <h2 class="groupheader">Enumeration Type Documentation</h2>
 <a id="a6186f01ca1ee794b48b2d14506c1e777" name="a6186f01ca1ee794b48b2d14506c1e777"></a>
@@ -320,7 +332,7 @@ Variables</h2></td></tr>
 </div><div class="memdoc">
 
 <p>IMU sources for the robot yaw that MegaTag2 uses. </p>
-<p>The external orientation comes from <a class="el" href="classlimelight_1_1Limelight.html#abb63822f656d40bf783466de6922493d" title="(ADVANCED) Sets the individual robot orientation of this camera for the MegaTag2 algorithm.">Limelight::SetRobotOrientation()</a> or <a class="el" href="classlimelight_1_1Limelight.html#a152deddefbea1b3b4e69c05ac699b422" title="Sets the robot orientation for MegaTag2 on the shared &quot;limelightshared&quot; table.">Limelight::SetSharedRobotOrientation()</a>. Only cameras with a built-in IMU use this. </p>
+<p>The external orientation comes from <a class="el" href="classlimelight_1_1Limelight.html#abb63822f656d40bf783466de6922493d" title="Sets this camera&#39;s individual robot yaw for MegaTag2 and opts it out of SetSharedRobotOrientation().">Limelight::SetRobotOrientation()</a> or <a class="el" href="classlimelight_1_1Limelight.html#a152deddefbea1b3b4e69c05ac699b422" title="Publishes robot yaw for MegaTag2 on the shared table for all cameras and flushes NetworkTables.">Limelight::SetSharedRobotOrientation()</a>. Only cameras with a built-in IMU use this. </p>
 <table class="fieldtable">
 <tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="a455b1b33a8e4588648a5c371331464aaa3932d629fb5e2be9d09b3a4485b3cc9d" name="a455b1b33a8e4588648a5c371331464aaa3932d629fb5e2be9d09b3a4485b3cc9d"></a>EXTERNAL&#160;</td><td class="fielddoc"><p>Use the external orientation directly. </p>
 </td></tr>
@@ -401,7 +413,7 @@ Variables</h2></td></tr>
 </td></tr>
 <tr><td class="fieldname"><a id="a2569f2d25f404656f5db5f90ce788d9ea8e223fab53a3fcb8e2767b8d03957026" name="a2569f2d25f404656f5db5f90ce788d9ea8e223fab53a3fcb8e2767b8d03957026"></a>NO_CONTENTS&#160;</td><td class="fielddoc"><p>No contents or no file name were given (empty) </p>
 </td></tr>
-<tr><td class="fieldname"><a id="a2569f2d25f404656f5db5f90ce788d9ea82fbe87835b941addda10c26ff6e98d6" name="a2569f2d25f404656f5db5f90ce788d9ea82fbe87835b941addda10c26ff6e98d6"></a>READ_FAILED&#160;</td><td class="fielddoc"><p>The deploy-folder file could not be read. </p>
+<tr><td class="fieldname"><a id="a2569f2d25f404656f5db5f90ce788d9ea82fbe87835b941addda10c26ff6e98d6" name="a2569f2d25f404656f5db5f90ce788d9ea82fbe87835b941addda10c26ff6e98d6"></a>READ_FAILED&#160;</td><td class="fielddoc"><p>The deploy-directory file could not be read. </p>
 </td></tr>
 <tr><td class="fieldname"><a id="a2569f2d25f404656f5db5f90ce788d9ea5a28a0d6dc6d88bf608c575966a85809" name="a2569f2d25f404656f5db5f90ce788d9ea5a28a0d6dc6d88bf608c575966a85809"></a>TOO_LARGE&#160;</td><td class="fielddoc"><p>The contents exceed the size cap. </p>
 </td></tr>
@@ -469,15 +481,19 @@ Variables</h2></td></tr>
 
 <p>The robot pose estimate outputs. </p>
 <p>Names use the form {algorithm}_{origin}.</p>
-<p>MegaTag1 (MT1) computes the full robot pose from tag geometry only. MegaTag2 (MT2) also uses the robot orientation from <a class="el" href="classlimelight_1_1Limelight.html#abb63822f656d40bf783466de6922493d" title="(ADVANCED) Sets the individual robot orientation of this camera for the MegaTag2 algorithm.">Limelight::SetRobotOrientation()</a> or <a class="el" href="classlimelight_1_1Limelight.html#a152deddefbea1b3b4e69c05ac699b422" title="Sets the robot orientation for MegaTag2 on the shared &quot;limelightshared&quot; table.">Limelight::SetSharedRobotOrientation()</a>. MT2 is usually more stable. MT2 requires you to publish the orientation every loop. </p>
+<p>MegaTag1 (MT1) computes the full robot pose from tag geometry only. MegaTag2 (MT2) also uses the robot orientation from <a class="el" href="classlimelight_1_1Limelight.html#abb63822f656d40bf783466de6922493d" title="Sets this camera&#39;s individual robot yaw for MegaTag2 and opts it out of SetSharedRobotOrientation().">Limelight::SetRobotOrientation()</a> or <a class="el" href="classlimelight_1_1Limelight.html#a152deddefbea1b3b4e69c05ac699b422" title="Publishes robot yaw for MegaTag2 on the shared table for all cameras and flushes NetworkTables.">Limelight::SetSharedRobotOrientation()</a>. MT2 is usually more stable. MT2 requires you to publish the orientation every loop. </p>
 <table class="fieldtable">
 <tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="a255aff3b61615749d53ad8349a797328aa1902b37417ff417cfe360fa4baaad9b" name="a255aff3b61615749d53ad8349a797328aa1902b37417ff417cfe360fa4baaad9b"></a>MT1_WPIBLUE&#160;</td><td class="fielddoc"><p>MegaTag1, WPILib blue-alliance-corner origin (botpose_wpiblue) </p>
 </td></tr>
 <tr><td class="fieldname"><a id="a255aff3b61615749d53ad8349a797328aa04d87fb41681586e7957f9e49699526" name="a255aff3b61615749d53ad8349a797328aa04d87fb41681586e7957f9e49699526"></a>MT1_WPIRED&#160;</td><td class="fielddoc"><p>MegaTag1, WPILib red-alliance-corner origin (botpose_wpired) </p>
 </td></tr>
+<tr><td class="fieldname"><a id="a255aff3b61615749d53ad8349a797328a9f4976865b2349297cc4d5284569035b" name="a255aff3b61615749d53ad8349a797328a9f4976865b2349297cc4d5284569035b"></a>MT1_CENTERED&#160;</td><td class="fielddoc"><p>MegaTag1, field-center origin (botpose) </p>
+</td></tr>
 <tr><td class="fieldname"><a id="a255aff3b61615749d53ad8349a797328a949e6cd1fd7398ffcc1f9e0d5c4ceb93" name="a255aff3b61615749d53ad8349a797328a949e6cd1fd7398ffcc1f9e0d5c4ceb93"></a>MT2_WPIBLUE&#160;</td><td class="fielddoc"><p>MegaTag2, WPILib blue-alliance-corner origin (botpose_orb_wpiblue) </p>
 </td></tr>
 <tr><td class="fieldname"><a id="a255aff3b61615749d53ad8349a797328a94086a798da68470b454e5966ceed1f8" name="a255aff3b61615749d53ad8349a797328a94086a798da68470b454e5966ceed1f8"></a>MT2_WPIRED&#160;</td><td class="fielddoc"><p>MegaTag2, WPILib red-alliance-corner origin (botpose_orb_wpired) </p>
+</td></tr>
+<tr><td class="fieldname"><a id="a255aff3b61615749d53ad8349a797328a5035f942aad7a3bf46fd08560f5c35ad" name="a255aff3b61615749d53ad8349a797328a5035f942aad7a3bf46fd08560f5c35ad"></a>MT2_CENTERED&#160;</td><td class="fielddoc"><p>MegaTag2, field-center origin (botpose_orb) </p>
 </td></tr>
 </table>
 
@@ -554,9 +570,8 @@ Variables</h2></td></tr>
 
 </div>
 </div>
-<h2 class="groupheader">Function Documentation</h2>
-<a id="ae69585b5f162394782d885ed49817c00" name="ae69585b5f162394782d885ed49817c00"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ae69585b5f162394782d885ed49817c00">&#9670;&#160;</a></span>ToPose3D()</h2>
+<a id="a08ebb9eedd436cda3c9e8e3e6d954dc3" name="a08ebb9eedd436cda3c9e8e3e6d954dc3"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a08ebb9eedd436cda3c9e8e3e6d954dc3">&#9670;&#160;</a></span>TelemetryMode</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -565,7 +580,40 @@ Variables</h2></td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">wpi::math::Pose3d limelight::ToPose3D </td>
+          <td class="memname">enum class <a class="el" href="namespacelimelight.html#a08ebb9eedd436cda3c9e8e3e6d954dc3">limelight::TelemetryMode</a></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">strong</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Controls where <a class="el" href="classlimelight_1_1Limelight.html" title="Interface to one Limelight camera or Systemcore vision instance over NetworkTables.">Limelight</a> sends its automatic telemetry. </p>
+<table class="fieldtable">
+<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="a08ebb9eedd436cda3c9e8e3e6d954dc3a88559a0cfd8250c9d65970cc145c92d4" name="a08ebb9eedd436cda3c9e8e3e6d954dc3a88559a0cfd8250c9d65970cc145c92d4"></a>OFF&#160;</td><td class="fielddoc"><p>Disables all telemetry publishing and logging. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="a08ebb9eedd436cda3c9e8e3e6d954dc3a1b51d7fd255c794f1d3f9a845c32c6e9" name="a08ebb9eedd436cda3c9e8e3e6d954dc3a1b51d7fd255c794f1d3f9a845c32c6e9"></a>LOG_ONLY&#160;</td><td class="fielddoc"><p>Writes telemetry directly to a WPILib DataLog without publishing over NetworkTables. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="a08ebb9eedd436cda3c9e8e3e6d954dc3a8dddae94847d4f6f2d2d1384dd2f46e5" name="a08ebb9eedd436cda3c9e8e3e6d954dc3a8dddae94847d4f6f2d2d1384dd2f46e5"></a>LOG_AND_BROADCAST&#160;</td><td class="fielddoc"><p>Publishes telemetry over NetworkTables (which DataLogManager records automatically when started). </p>
+</td></tr>
+</table>
+
+</div>
+</div>
+<h2 class="groupheader">Function Documentation</h2>
+<a id="aa4f2adad95f8ec26454fe5dd30762ea2" name="aa4f2adad95f8ec26454fe5dd30762ea2"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa4f2adad95f8ec26454fe5dd30762ea2">&#9670;&#160;</a></span>ToPose3d()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">wpi::math::Pose3d limelight::ToPose3d </td>
           <td>(</td>
           <td class="paramtype">std::span&lt; const double &gt;&#160;</td>
           <td class="paramname"><em>inData</em></td><td>)</td>
@@ -584,8 +632,8 @@ Variables</h2></td></tr>
 
 </div>
 </div>
-<a id="ae805ecf0e2837bf6db2145f2299a2712" name="ae805ecf0e2837bf6db2145f2299a2712"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ae805ecf0e2837bf6db2145f2299a2712">&#9670;&#160;</a></span>ToPose2D()</h2>
+<a id="a2f008cb251d6fcbe614256a619c8935c" name="a2f008cb251d6fcbe614256a619c8935c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a2f008cb251d6fcbe614256a619c8935c">&#9670;&#160;</a></span>ToPose2d()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -594,7 +642,7 @@ Variables</h2></td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">wpi::math::Pose2d limelight::ToPose2D </td>
+          <td class="memname">wpi::math::Pose2d limelight::ToPose2d </td>
           <td>(</td>
           <td class="paramtype">std::span&lt; const double &gt;&#160;</td>
           <td class="paramname"><em>inData</em></td><td>)</td>
@@ -639,30 +687,6 @@ Variables</h2></td></tr>
 
 </div>
 </div>
-<a id="ab7280d82732fb53986a9a15be464614a" name="ab7280d82732fb53986a9a15be464614a"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ab7280d82732fb53986a9a15be464614a">&#9670;&#160;</a></span>kPoseEstimateTypeCount</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">constexpr size_t limelight::kPoseEstimateTypeCount = 4</td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel">inline</span><span class="mlabel">constexpr</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-<p>Number of PoseEstimateType values. </p>
-
-</div>
-</div>
 <a id="a23cf560a925ac7c5db221961deb8eab0" name="a23cf560a925ac7c5db221961deb8eab0"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a23cf560a925ac7c5db221961deb8eab0">&#9670;&#160;</a></span>NT_TICKS_PER_SECOND</h2>
 
@@ -683,8 +707,32 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p>NetworkTables timestamp ticks per second for the WPILib build this library targets. </p>
-<p>WPILib 2027 alpha-7 and later use 1e9. Alpha-6 and earlier use 1e6. Divide a NetworkTables timestamp by this value to get seconds. </p>
+<p>NetworkTables timestamp ticks per second (microseconds). </p>
+<p>Divide a NetworkTables timestamp by this value to get seconds. </p>
+
+</div>
+</div>
+<a id="ab7280d82732fb53986a9a15be464614a" name="ab7280d82732fb53986a9a15be464614a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab7280d82732fb53986a9a15be464614a">&#9670;&#160;</a></span>kPoseEstimateTypeCount</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">constexpr size_t limelight::kPoseEstimateTypeCount = 6</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span><span class="mlabel">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Number of PoseEstimateType values. </p>
 
 </div>
 </div>

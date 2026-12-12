@@ -6,6 +6,9 @@ package com.limelightvision;
 
 /** The active camera intrinsics, scaled to the current processing resolution. */
 public class CameraIntrinsics {
+  /** Creates an empty CameraIntrinsics. */
+  public CameraIntrinsics() {}
+
   /**
    * True when the camera uses a user-uploaded calibration file. False when the camera uses a
    * default calibration

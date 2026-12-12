@@ -1,6 +1,5 @@
 var searchData=
 [
-  ['hardware_0',['Hardware',['../classlimelight_1_1sim_1_1Hardware.html#a1debfe43b46a662a777208ff396f6db5',1,'limelight::sim::Hardware']]],
-  ['hasimu_1',['HasImu',['../classlimelight_1_1sim_1_1Hardware.html#a8bd062d0d269fd7ccb3eed921ebdbf4c',1,'limelight::sim::Hardware']]],
-  ['hastarget_2',['HasTarget',['../classlimelight_1_1Limelight.html#a41e916b647bbda08e7311973bcfd6645',1,'limelight::Limelight']]]
+  ['hasimu_0',['HasIMU',['../classlimelight_1_1sim_1_1Hardware.html#acfea5a9ed1895041a3eb904a6cdd6fa9',1,'limelight::sim::Hardware']]],
+  ['hastarget_1',['HasTarget',['../classlimelight_1_1Limelight.html#a68e5012f245133d0909848d7e9f5d60b',1,'limelight::Limelight']]]
 ];

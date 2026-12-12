@@ -2,8 +2,8 @@ var searchData=
 [
   ['cameraid_0',['cameraId',['../structlimelight_1_1HardwareData.html#a57aeb73ca4eae41b788bd06b6682edcc',1,'limelight::HardwareData']]],
   ['cameramatrix_1',['cameraMatrix',['../structlimelight_1_1CameraIntrinsics.html#ac82dd75d6378d7c863c0fb0b2f9d39e1',1,'limelight::CameraIntrinsics']]],
-  ['cameraposerobotspace_2',['cameraPoseRobotSpace',['../classlimelight_1_1LimelightResults.html#a71d974a97c5172fc11b0747cff8db338',1,'limelight::LimelightResults']]],
-  ['cameraposetargetspace_3',['cameraposetargetspace',['../structlimelight_1_1FiducialTarget.html#a7290909ad2401f8138d02b0b073a908b',1,'limelight::FiducialTarget::cameraPoseTargetSpace'],['../structlimelight_1_1RetroTarget.html#a5f0c22ac8c9cfaac0c824f59ef9376c7',1,'limelight::RetroTarget::cameraPoseTargetSpace']]],
+  ['cameraposerobotspace_2',['cameraPoseRobotSpace',['../classlimelight_1_1LimelightResults.html#a4853db0799dd171711120ac9a5b22876',1,'limelight::LimelightResults']]],
+  ['cameraposetargetspace_3',['cameraposetargetspace',['../structlimelight_1_1FiducialTarget.html#a69ad39277323a794b9b9ee00fcdaba51',1,'limelight::FiducialTarget::cameraPoseTargetSpace'],['../structlimelight_1_1RetroTarget.html#a391916420b9a2c7d926e3e9c5f530b91',1,'limelight::RetroTarget::cameraPoseTargetSpace']]],
   ['capturelatency_4',['captureLatency',['../classlimelight_1_1LimelightResults.html#aa8553a856b5f188350f6805d24950e76',1,'limelight::LimelightResults']]],
   ['classid_5',['classid',['../structlimelight_1_1ClassifierTarget.html#a1998f0bc9c0d57357586b44e259db7cd',1,'limelight::ClassifierTarget::classId'],['../structlimelight_1_1CounterTarget.html#a485988bcd851e37426e7613e059c5308',1,'limelight::CounterTarget::classId'],['../structlimelight_1_1DetectorTarget.html#acd1c071783e6308002f9ece08f6967c4',1,'limelight::DetectorTarget::classId']]],
   ['classifiertargets_6',['classifierTargets',['../classlimelight_1_1LimelightResults.html#ad54af0d8c7caa03fb657924056c446b8',1,'limelight::LimelightResults']]],

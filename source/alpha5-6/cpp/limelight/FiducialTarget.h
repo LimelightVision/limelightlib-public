@@ -4,6 +4,7 @@
 
 #pragma once
 
+#include <array>
 #include <cmath>
 #include <span>
 #include <string>
@@ -12,6 +13,7 @@
 #include "limelight/Geometry.h"
 #include "limelight/LimelightTarget.h"
 #include "wpi/math/geometry/Pose3d.hpp"
+#include "wpi/units/angle.hpp"
 #include "wpi/units/length.hpp"
 namespace limelight {
 
@@ -34,23 +36,17 @@ struct FiducialTarget : public LimelightTarget {
 
   /** Camera pose in target space [x, y, z, roll, pitch, yaw] (meters,
    *  degrees) */
-  std::vector<double> cameraPoseTargetSpace =
-      std::vector<double>(kPoseArrayLength, 0.0);
+  std::array<double, kPoseArrayLength> cameraPoseTargetSpace{};
   /** Target pose in camera space */
-  std::vector<double> targetPoseCameraSpace =
-      std::vector<double>(kPoseArrayLength, 0.0);
+  std::array<double, kPoseArrayLength> targetPoseCameraSpace{};
   /** Target pose in robot space */
-  std::vector<double> targetPoseRobotSpace =
-      std::vector<double>(kPoseArrayLength, 0.0);
+  std::array<double, kPoseArrayLength> targetPoseRobotSpace{};
   /** Robot pose in target space */
-  std::vector<double> robotPoseTargetSpace =
-      std::vector<double>(kPoseArrayLength, 0.0);
+  std::array<double, kPoseArrayLength> robotPoseTargetSpace{};
   /** Robot pose in field space (MegaTag1, this tag only) */
-  std::vector<double> robotPoseFieldSpace =
-      std::vector<double>(kPoseArrayLength, 0.0);
+  std::array<double, kPoseArrayLength> robotPoseFieldSpace{};
   /** Robot pose in field space (MegaTag2, this tag only) */
-  std::vector<double> robotPoseFieldSpaceMT2 =
-      std::vector<double>(kPoseArrayLength, 0.0);
+  std::array<double, kPoseArrayLength> robotPoseFieldSpaceMT2{};
 
   /** Corner noise of this tag in pixels: the standard deviation of the
    *  frame-to-frame scatter of its corners, per axis, while the tag holds
@@ -74,35 +70,35 @@ struct FiducialTarget : public LimelightTarget {
   }
 
   /** @return Camera pose in target space as a Pose3d */
-  wpi::math::Pose3d GetCameraPose_TargetSpace() const {
-    return ToPose3D(cameraPoseTargetSpace);
+  wpi::math::Pose3d GetCameraPoseTargetSpace() const {
+    return ToPose3d(cameraPoseTargetSpace);
   }
 
   /** @return Target pose in camera space as a Pose3d */
-  wpi::math::Pose3d GetTargetPose_CameraSpace() const {
-    return ToPose3D(targetPoseCameraSpace);
+  wpi::math::Pose3d GetTargetPoseCameraSpace() const {
+    return ToPose3d(targetPoseCameraSpace);
   }
 
   /** @return Target pose in robot space as a Pose3d */
-  wpi::math::Pose3d GetTargetPose_RobotSpace() const {
-    return ToPose3D(targetPoseRobotSpace);
+  wpi::math::Pose3d GetTargetPoseRobotSpace() const {
+    return ToPose3d(targetPoseRobotSpace);
   }
 
   /** @return Robot pose in target space as a Pose3d */
-  wpi::math::Pose3d GetRobotPose_TargetSpace() const {
-    return ToPose3D(robotPoseTargetSpace);
+  wpi::math::Pose3d GetRobotPoseTargetSpace() const {
+    return ToPose3d(robotPoseTargetSpace);
   }
 
   /** @return MegaTag1 robot pose in field space from this tag only, as a Pose3d
    */
-  wpi::math::Pose3d GetRobotPose_FieldSpace() const {
-    return ToPose3D(robotPoseFieldSpace);
+  wpi::math::Pose3d GetRobotPoseFieldSpace() const {
+    return ToPose3d(robotPoseFieldSpace);
   }
 
   /** @return MegaTag2 robot pose in field space from this tag only, as a Pose3d
    */
-  wpi::math::Pose3d GetRobotPose_FieldSpace_MT2() const {
-    return ToPose3D(robotPoseFieldSpaceMT2);
+  wpi::math::Pose3d GetRobotPoseFieldSpaceMT2() const {
+    return ToPose3d(robotPoseFieldSpaceMT2);
   }
 
  private:

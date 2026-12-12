@@ -6,6 +6,9 @@ package com.limelightvision;
 
 /** The state of the camera's internal IMU. */
 public class IMUData {
+  /** Creates an empty IMUData. */
+  public IMUData() {}
+
   /** Orientation quaternion [w, x, y, z]. */
   public double[] quaternion = {1, 0, 0, 0};
 

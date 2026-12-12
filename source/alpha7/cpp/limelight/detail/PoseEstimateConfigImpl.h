@@ -12,6 +12,7 @@
 
 #include "limelight/PoseEstimateConfig.h"
 #include "limelight/detail/Math.h"
+#include "limelight/detail/RejectionFlags.h"
 
 namespace limelight {
 
@@ -81,7 +82,7 @@ inline PoseEstimateConfig PoseEstimateConfig::DefaultMT2() {
 }
 
 inline PoseEstimateConfig PoseEstimateConfig::NoFiltering() {
-  return NoFiltering(wpi::units::meter_t{0.5}, wpi::units::radian_t{UNTRUSTED});
+  return NoFiltering(wpi::units::meter_t{0.5}, UNTRUSTED_THETA);
 }
 
 inline PoseEstimateConfig PoseEstimateConfig::NoFiltering(
@@ -96,8 +97,8 @@ inline PoseEstimateConfig PoseEstimateConfig::NoFiltering(
 
 inline PoseEstimateConfig& PoseEstimateConfig::WithStdDevXY(
     wpi::units::meter_t base) {
-  m_xyStdDev =
-      detail::ClampArg(base.value(), kMinXYStdDev, UNTRUSTED, UNTRUSTED);
+  m_xyStdDev = detail::ClampArg(base.value(), kMinXYStdDev,
+                                UNTRUSTED_XY.value(), UNTRUSTED_XY.value());
   return *this;
 }
 
@@ -105,9 +106,10 @@ inline PoseEstimateConfig& PoseEstimateConfig::WithStdDevXY(
     wpi::units::meter_t base, wpi::units::meter_t min,
     wpi::units::meter_t max) {
   WithStdDevXY(base);
-  double lo =
-      detail::ClampArg(min.value(), kMinXYStdDev, UNTRUSTED, kMinXYStdDev);
-  double hi = detail::ClampArg(max.value(), kMinXYStdDev, UNTRUSTED, UNTRUSTED);
+  double lo = detail::ClampArg(min.value(), kMinXYStdDev, UNTRUSTED_XY.value(),
+                               kMinXYStdDev);
+  double hi = detail::ClampArg(max.value(), kMinXYStdDev, UNTRUSTED_XY.value(),
+                               UNTRUSTED_XY.value());
   m_minXYStdDev = std::min(lo, hi);
   m_maxXYStdDev = std::max(lo, hi);
   return *this;
@@ -116,7 +118,8 @@ inline PoseEstimateConfig& PoseEstimateConfig::WithStdDevXY(
 inline PoseEstimateConfig& PoseEstimateConfig::WithStdDevTheta(
     wpi::units::radian_t base) {
   m_thetaStdDev =
-      detail::ClampArg(base.value(), MIN_THETA_STD_DEV, UNTRUSTED, UNTRUSTED);
+      detail::ClampArg(base.value(), MIN_THETA_STD_DEV.value(),
+                       UNTRUSTED_THETA.value(), UNTRUSTED_THETA.value());
   return *this;
 }
 
@@ -124,10 +127,12 @@ inline PoseEstimateConfig& PoseEstimateConfig::WithStdDevTheta(
     wpi::units::radian_t base, wpi::units::radian_t min,
     wpi::units::radian_t max) {
   WithStdDevTheta(base);
-  double lo = detail::ClampArg(min.value(), MIN_THETA_STD_DEV, UNTRUSTED,
-                               MIN_THETA_STD_DEV);
+  double lo =
+      detail::ClampArg(min.value(), MIN_THETA_STD_DEV.value(),
+                       UNTRUSTED_THETA.value(), MIN_THETA_STD_DEV.value());
   double hi =
-      detail::ClampArg(max.value(), MIN_THETA_STD_DEV, UNTRUSTED, UNTRUSTED);
+      detail::ClampArg(max.value(), MIN_THETA_STD_DEV.value(),
+                       UNTRUSTED_THETA.value(), UNTRUSTED_THETA.value());
   m_minThetaStdDev = std::min(lo, hi);
   m_maxThetaStdDev = std::max(lo, hi);
   return *this;

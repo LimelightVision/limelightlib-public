@@ -31,25 +31,4 @@ enum class IMUMode {
   UNKNOWN = -1
 };
 
-namespace detail {
-
-inline IMUMode IMUModeFromNT(int value) {
-  switch (value) {
-    case 0:
-      return IMUMode::EXTERNAL;
-    case 1:
-      return IMUMode::EXTERNAL_SEED_INTERNAL;
-    case 2:
-      return IMUMode::INTERNAL;
-    case 3:
-      return IMUMode::INTERNAL_MT1_ASSIST;
-    case 4:
-      return IMUMode::INTERNAL_EXTERNAL_ASSIST;
-    default:
-      return IMUMode::UNKNOWN;
-  }
-}
-
-}  // namespace detail
-
 }  // namespace limelight

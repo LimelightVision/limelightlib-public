@@ -6,6 +6,9 @@
 
 #include <string>
 #include <vector>
+
+#include "wpi/units/time.hpp"
+
 namespace limelight {
 
 /**
@@ -27,7 +30,7 @@ struct OCRTarget {
   std::string alarmString;
   /** Bounding box [x, y, width, height] in pixels */
   std::vector<double> boundingBox;
-  double processingTimeMs = 0;
+  wpi::units::millisecond_t processingTime{0};
 };
 
 }  // namespace limelight

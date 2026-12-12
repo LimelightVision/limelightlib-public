@@ -10,7 +10,7 @@ import java.util.Arrays;
 final class ResultsDecoder {
   private ResultsDecoder() {}
 
-  static void decodeResults(MsgPackReader r, LimelightResults out) {
+  static void decodeResults(MsgPackReader r, LimelightResults.Builder out) {
     int n = r.expectMapHeader();
     for (int i = 0; i < n; i++) {
       String key = r.readString();
@@ -514,7 +514,7 @@ final class ResultsDecoder {
             t.boundingBox = r.readDoubleArray();
             break;
           case "processingTimeMs":
-            t.processingTimeMs = r.readDouble();
+            t.processingTimeMillis = r.readDouble();
             break;
           default:
             r.skipValue();

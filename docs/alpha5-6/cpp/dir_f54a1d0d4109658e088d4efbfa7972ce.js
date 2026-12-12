@@ -29,5 +29,5 @@ var dir_f54a1d0d4109658e088d4efbfa7972ce =
     [ "RobotOrientationData.h", "RobotOrientationData_8h.html", "RobotOrientationData_8h" ],
     [ "SharedMapState.h", "SharedMapState_8h.html", "SharedMapState_8h" ],
     [ "Status.h", "Status_8h.html", "Status_8h" ],
-    [ "Timebase.h", "Timebase_8h.html", "Timebase_8h" ]
+    [ "TelemetryMode.h", "TelemetryMode_8h.html", "TelemetryMode_8h" ]
 ];

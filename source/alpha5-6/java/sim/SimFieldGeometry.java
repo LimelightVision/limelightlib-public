@@ -19,17 +19,15 @@ import org.wpilib.math.geometry.Translation3d;
 
 /**
  * Field structures as a triangle mesh, read from the optional {@code glbBase64} of a field map: a
- * glTF binary file, base64 encoded like {@code pngBase64}. One mesh serves two jobs. Rays from the
- * camera to the tag corners hide tags behind opaque structures (translucent materials do not
- * occlude vision). Rays down from the wheels give the robot its tilt. The material colors are read
- * with the triangles. The simulation does not use them at present.
+ * glTF binary file, base64 encoded like {@code pngBase64}. Rays from the camera to the tag corners
+ * hide tags behind opaque structures (translucent materials do not occlude vision).
  *
  * <p>The reader takes the subset a low poly field needs: nodes with a matrix or a translation,
  * rotation, and scale, triangle primitives with a {@code POSITION} accessor and optional indices,
- * and a flat base color per material. Textures, animations, skins, Draco, and external buffers are
- * ignored. glTF is Y up. The field frame is Z up with the origin at field center and +X toward red,
- * so the reader turns each vertex from (x, y, z) into (x, -z, y). Blender's default glTF export
- * with "+Y up" produces exactly that.
+ * and material opacity. Textures, animations, skins, Draco, and external buffers are ignored. glTF
+ * is Y up. The field frame is Z up with the origin at field center and +X toward red, so the reader
+ * turns each vertex from (x, y, z) into (x, -z, y). Blender's default glTF export with "+Y up"
+ * produces exactly that.
  *
  * <p>A tag is hidden when the line from the camera to any of its corners crosses a triangle. Each
  * mesh has a bounding box, so most rays never reach the triangles.
@@ -48,13 +46,9 @@ final class SimFieldGeometry {
   private static final int CHUNK_JSON = 0x4E4F534A;
   private static final int CHUNK_BIN = 0x004E4942;
 
-  /**
-   * One mesh: triangles in field coordinates, a flat color, whether it blocks vision rays, and
-   * bounds. The simulation does not use the color at present.
-   */
+  /** One mesh: triangles in field coordinates, whether it blocks vision rays, and bounds. */
   record Mesh(
       String name,
-      int rgb,
       boolean occludes,
       double[] vertices,
       int[] triangles,
@@ -148,12 +142,23 @@ final class SimFieldGeometry {
       List<Object> materials = list(json, "materials");
       List<Object> scenes = list(json, "scenes");
 
+      int[] remaining = {1024};
       if (!scenes.isEmpty()) {
         int sceneIndex = (int) Json.number(json, "scene", 0);
         if (sceneIndex >= 0 && sceneIndex < scenes.size()) {
           Map<String, Object> scene = (Map<String, Object>) scenes.get(sceneIndex);
           for (double root : Json.numbers(scene, "nodes")) {
-            visit(nodes, (int) root, identity(), meshList, accessors, views, materials, bin, 0);
+            visit(
+                nodes,
+                (int) root,
+                identity(),
+                meshList,
+                accessors,
+                views,
+                materials,
+                bin,
+                0,
+                remaining);
           }
           return;
         }
@@ -168,7 +173,7 @@ final class SimFieldGeometry {
       }
       for (int i = 0; i < nodes.size(); i++) {
         if (!children.contains(i)) {
-          visit(nodes, i, identity(), meshList, accessors, views, materials, bin, 0);
+          visit(nodes, i, identity(), meshList, accessors, views, materials, bin, 0, remaining);
         }
       }
     } catch (RuntimeException ex) {
@@ -187,8 +192,9 @@ final class SimFieldGeometry {
       List<Object> views,
       List<Object> materials,
       ByteBuffer bin,
-      int depth) {
-    if (depth > 32 || index < 0 || index >= nodes.size()) {
+      int depth,
+      int[] remaining) {
+    if (depth > 32 || remaining[0]-- <= 0 || index < 0 || index >= nodes.size()) {
       return;
     }
     Map<String, Object> node = (Map<String, Object>) nodes.get(index);
@@ -203,7 +209,17 @@ final class SimFieldGeometry {
       }
     }
     for (double child : Json.numbers(node, "children")) {
-      visit(nodes, (int) child, world, meshList, accessors, views, materials, bin, depth + 1);
+      visit(
+          nodes,
+          (int) child,
+          world,
+          meshList,
+          accessors,
+          views,
+          materials,
+          bin,
+          depth + 1,
+          remaining);
     }
   }
 
@@ -267,7 +283,6 @@ final class SimFieldGeometry {
         return;
       }
     }
-    int rgb = 0x9A9A9A;
     boolean occludes = true;
     double materialIndex = Json.number(primitive, "material", -1);
     if (materialIndex >= 0 && materialIndex < materials.size()) {
@@ -277,9 +292,6 @@ final class SimFieldGeometry {
       Object pbr = material.get("pbrMetallicRoughness");
       if (pbr instanceof Map<?, ?> pbrMap) {
         double[] color = Json.numbers((Map<String, Object>) pbrMap, "baseColorFactor");
-        if (color.length >= 3) {
-          rgb = (channel(color[0]) << 16) | (channel(color[1]) << 8) | channel(color[2]);
-        }
         if (color.length >= 4) {
           alpha = color[3];
         }
@@ -287,41 +299,11 @@ final class SimFieldGeometry {
       occludes = !"BLEND".equals(alphaMode) && alpha >= 0.99;
     }
     if (triangles.length > 0) {
-      meshes.add(new Mesh(name, rgb, occludes, vertices, triangles, min, max));
+      meshes.add(new Mesh(name, occludes, vertices, triangles, min, max));
     }
-  }
-
-  /** sRGB-ish: glTF base colors are linear, and a gamma lift keeps them from going dark. */
-  private static int channel(double linear) {
-    return (int) Math.round(Math.pow(Math.max(0, Math.min(1, linear)), 1 / 2.2) * 255);
   }
 
   // ---- ray tests ------------------------------------------------------------------------------
-
-  /**
-   * Height of the highest surface under a point, looking down from the given height. The floor is 0
-   * when nothing is hit, so a robot off the mesh still stands on the carpet. Casting from just
-   * above the wheel keeps overhead structure, like a trench beam, out of the answer.
-   */
-  double groundHeight(double x, double y, double fromZ) {
-    double[] p = {x, y, fromZ};
-    double[] d = {0, 0, -(fromZ + 0.5)};
-    double best = 0;
-    for (Mesh mesh : meshes) {
-      if (!segmentTouchesBox(p, d, mesh.min(), mesh.max())) {
-        continue;
-      }
-      double[] v = mesh.vertices();
-      int[] t = mesh.triangles();
-      for (int i = 0; i + 2 < t.length; i += 3) {
-        double hit = hitTriangle(p, d, v, 3 * t[i], 3 * t[i + 1], 3 * t[i + 2]);
-        if (hit >= 0 && hit <= 1) {
-          best = Math.max(best, p[2] + hit * d[2]);
-        }
-      }
-    }
-    return best;
-  }
 
   /** True when the open segment from one point to the other crosses any opaque triangle. */
   boolean blocks(Translation3d from, Translation3d to) {
@@ -447,6 +429,7 @@ final class SimFieldGeometry {
 
   // ---- glTF helpers ---------------------------------------------------------------------------
 
+  @SuppressWarnings("unchecked")
   private static List<Object> list(Map<String, Object> map, String key) {
     Object value = map.get(key);
     return value instanceof List<?> l ? (List<Object>) l : List.of();

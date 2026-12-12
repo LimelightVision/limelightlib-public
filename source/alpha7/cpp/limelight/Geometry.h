@@ -15,6 +15,7 @@
 #include "wpi/math/geometry/Translation3d.hpp"
 #include "wpi/units/angle.hpp"
 #include "wpi/units/length.hpp"
+
 namespace limelight {
 
 /** Length of every pose array: [x, y, z, roll, pitch, yaw]. The camera always
@@ -28,7 +29,7 @@ inline constexpr size_t kPoseArrayLength = 6;
  * pitch, yaw]. Units are meters and degrees.
  * @return The pose. Returns an empty Pose3d if the array is not valid
  */
-inline wpi::math::Pose3d ToPose3D(std::span<const double> inData) {
+inline wpi::math::Pose3d ToPose3d(std::span<const double> inData) {
   if (inData.size() < 6) {
     return wpi::math::Pose3d{};
   }
@@ -47,7 +48,7 @@ inline wpi::math::Pose3d ToPose3D(std::span<const double> inData) {
  * values.
  * @return The pose. Returns an empty Pose2d if the array is not valid
  */
-inline wpi::math::Pose2d ToPose2D(std::span<const double> inData) {
+inline wpi::math::Pose2d ToPose2d(std::span<const double> inData) {
   if (inData.size() < 6) {
     return wpi::math::Pose2d{};
   }

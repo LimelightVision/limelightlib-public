@@ -21,7 +21,7 @@ namespace limelight {
  * // RobotInit
  * using limelight::FieldMap;
  * using limelight::Limelight;
- * auto fieldMap = FieldMap::FromDeployFolder("field");
+ * auto fieldMap = FieldMap::FromDeployDirectory("field");
  * Limelight::SetSharedMap(fieldMap);
  * @endcode
  *
@@ -49,7 +49,7 @@ class FieldMap {
    *        added when missing
    * @return The loaded field map. Check IsValid()
    */
-  static FieldMap FromDeployFolder(std::string_view deployRelativePath);
+  static FieldMap FromDeployDirectory(std::string_view deployRelativePath);
 
   /** @return True if this holds a usable field map */
   bool IsValid() const { return m_status == LoadStatus::OK; }
@@ -63,7 +63,7 @@ class FieldMap {
   std::string_view GetContents() const { return m_contents; }
 
   /** @return The field map's size in bytes, or 0 when invalid */
-  size_t SizeBytes() const { return m_contents.size(); }
+  size_t GetSizeBytes() const { return m_contents.size(); }
 
  private:
   friend class Limelight;

@@ -17,8 +17,12 @@ public enum PoseEstimateType {
   MT1_WPIBLUE,
   /** MegaTag1, WPILib red-alliance-corner origin (botpose_wpired). */
   MT1_WPIRED,
+  /** MegaTag1, field-center origin (botpose). */
+  MT1_CENTERED,
   /** MegaTag2, WPILib blue-alliance-corner origin (botpose_orb_wpiblue). */
   MT2_WPIBLUE,
   /** MegaTag2, WPILib red-alliance-corner origin (botpose_orb_wpired). */
-  MT2_WPIRED
+  MT2_WPIRED,
+  /** MegaTag2, field-center origin (botpose_orb). */
+  MT2_CENTERED
 }

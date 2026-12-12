@@ -20,9 +20,7 @@
 #include "limelight/LoadStatus.h"
 #include "wpi/system/Errors.hpp"
 #include "wpi/system/Filesystem.hpp"
-namespace limelight {
-
-namespace detail {
+namespace limelight::detail {
 
 /** Size cap for a pipeline configuration override, in bytes. Mirrored as
  *  Limelight::MAX_PIPELINE_CONFIGURATION_OVERRIDE_BYTES. */
@@ -122,6 +120,4 @@ inline LoadedFile ReadFileForNT(const std::filesystem::path& path,
   }
 }
 
-}  // namespace detail
-
-}  // namespace limelight
+}  // namespace limelight::detail

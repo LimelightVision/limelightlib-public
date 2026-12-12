@@ -30,7 +30,7 @@ inline FieldMap FieldMap::FromString(std::string_view contents) {
   return map;
 }
 
-inline FieldMap FieldMap::FromDeployFolder(
+inline FieldMap FieldMap::FromDeployDirectory(
     std::string_view deployRelativePath) {
   if (deployRelativePath.empty()) {
     detail::WarnLoader("no field map file name given");

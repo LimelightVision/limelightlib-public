@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['too_5flarge_0',['TOO_LARGE',['../namespacelimelight.html#a2569f2d25f404656f5db5f90ce788d9ea5a28a0d6dc6d88bf608c575966a85809',1,'limelight']]]
+  ['stale_0',['STALE',['../namespacelimelight.html#a99f4514031e5c156442101bc5be5688ba4d855a061b3066dc14a3b12ed26b5456',1,'limelight']]]
 ];

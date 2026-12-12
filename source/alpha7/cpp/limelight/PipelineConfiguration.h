@@ -22,8 +22,8 @@ namespace limelight {
  * // RobotInit
  * using limelight::Limelight;
  * using limelight::PipelineConfiguration;
- * auto aiming = PipelineConfiguration::FromDeployFolder("aiming");
- * auto intake = PipelineConfiguration::FromDeployFolder("intake");
+ * auto aiming = PipelineConfiguration::FromDeployDirectory("aiming");
+ * auto intake = PipelineConfiguration::FromDeployDirectory("intake");
  * // mid-match
  * camera.SetPipelineConfigurationOverride(aiming);
  * @endcode
@@ -52,7 +52,7 @@ class PipelineConfiguration {
    * is added when missing
    * @return The loaded configuration. Check IsValid()
    */
-  static PipelineConfiguration FromDeployFolder(
+  static PipelineConfiguration FromDeployDirectory(
       std::string_view deployRelativePath);
 
   /** @return True if this holds a usable configuration */
@@ -67,7 +67,7 @@ class PipelineConfiguration {
   std::string_view GetContents() const { return m_contents; }
 
   /** @return The configuration's size in bytes, or 0 when invalid */
-  size_t SizeBytes() const { return m_contents.size(); }
+  size_t GetSizeBytes() const { return m_contents.size(); }
 
  private:
   friend class Limelight;

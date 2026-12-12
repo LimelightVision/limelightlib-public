@@ -33,7 +33,7 @@ inline PipelineConfiguration PipelineConfiguration::FromString(
   return config;
 }
 
-inline PipelineConfiguration PipelineConfiguration::FromDeployFolder(
+inline PipelineConfiguration PipelineConfiguration::FromDeployDirectory(
     std::string_view deployRelativePath) {
   if (deployRelativePath.empty()) {
     detail::WarnLoader("no pipeline configuration file name given");

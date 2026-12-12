@@ -4,6 +4,7 @@
 
 package com.limelightvision;
 
+/** Base class for 2D/3D Limelight vision targets. */
 @SuppressWarnings("PMD.AbstractClassWithoutAbstractMethod")
 public abstract class LimelightTarget {
   LimelightTarget() {}

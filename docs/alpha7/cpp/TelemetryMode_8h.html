@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=11"/>
 <meta name="generator" content="Doxygen 1.9.8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
-<title>LimelightLib 2: Timebase.h File Reference</title>
+<title>LimelightLib 2: TelemetryMode.h File Reference</title>
 <link href="tabs.css" rel="stylesheet" type="text/css"/>
 <script type="text/javascript" src="jquery.js"></script>
 <script type="text/javascript" src="dynsections.js"></script>
@@ -25,7 +25,7 @@
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">LimelightLib 2<span id="projectnumber">&#160;2027.1.0-alpha5-6</span>
+   <div id="projectname">LimelightLib 2<span id="projectnumber">&#160;2027.1.1-alpha7</span>
    </div>
    <div id="projectbrief">Limelight interface for WPILib C++ projects</div>
   </td>
@@ -64,7 +64,7 @@ $(function() {
 </div>
 <script type="text/javascript">
 /* @license magnet:?xt=urn:btih:d3d9a9a6595521f9666a5e94cc830dab83b65699&amp;dn=expat.txt MIT */
-$(document).ready(function(){initNavTree('Timebase_8h.html',''); initResizable(); });
+$(document).ready(function(){initNavTree('TelemetryMode_8h.html',''); initResizable(); });
 /* @license-end */
 </script>
 <div id="doc-content">
@@ -92,8 +92,8 @@ $(document).ready(function(){initNavTree('Timebase_8h.html',''); initResizable()
 <div class="header">
   <div class="summary">
 <a href="#namespaces">Namespaces</a> &#124;
-<a href="#var-members">Variables</a>  </div>
-  <div class="headertitle"><div class="title">Timebase.h File Reference</div></div>
+<a href="#enum-members">Enumerations</a>  </div>
+  <div class="headertitle"><div class="title">TelemetryMode.h File Reference</div></div>
 </div><!--header-->
 <div class="contents">
 <table class="memberdecls">
@@ -102,18 +102,21 @@ Namespaces</h2></td></tr>
 <tr class="memitem:namespacelimelight" id="r_namespacelimelight"><td class="memItemLeft" align="right" valign="top">namespace &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacelimelight.html">limelight</a></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
-<tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="var-members" name="var-members"></a>
-Variables</h2></td></tr>
-<tr class="memitem:a23cf560a925ac7c5db221961deb8eab0" id="r_a23cf560a925ac7c5db221961deb8eab0"><td class="memItemLeft" align="right" valign="top">constexpr double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacelimelight.html#a23cf560a925ac7c5db221961deb8eab0">limelight::NT_TICKS_PER_SECOND</a> = 1.0e6</td></tr>
-<tr class="memdesc:a23cf560a925ac7c5db221961deb8eab0"><td class="mdescLeft">&#160;</td><td class="mdescRight">NetworkTables timestamp ticks per second for the WPILib build this library targets.  <br /></td></tr>
-<tr class="separator:a23cf560a925ac7c5db221961deb8eab0"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="enum-members" name="enum-members"></a>
+Enumerations</h2></td></tr>
+<tr class="memitem:a08ebb9eedd436cda3c9e8e3e6d954dc3" id="r_a08ebb9eedd436cda3c9e8e3e6d954dc3"><td class="memItemLeft" align="right" valign="top">enum class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacelimelight.html#a08ebb9eedd436cda3c9e8e3e6d954dc3">limelight::TelemetryMode</a> { <a class="el" href="namespacelimelight.html#a08ebb9eedd436cda3c9e8e3e6d954dc3a88559a0cfd8250c9d65970cc145c92d4">limelight::OFF</a>
+, <a class="el" href="namespacelimelight.html#a08ebb9eedd436cda3c9e8e3e6d954dc3a1b51d7fd255c794f1d3f9a845c32c6e9">limelight::LOG_ONLY</a>
+, <a class="el" href="namespacelimelight.html#a08ebb9eedd436cda3c9e8e3e6d954dc3a8dddae94847d4f6f2d2d1384dd2f46e5">limelight::LOG_AND_BROADCAST</a>
+ }</td></tr>
+<tr class="memdesc:a08ebb9eedd436cda3c9e8e3e6d954dc3"><td class="mdescLeft">&#160;</td><td class="mdescRight">Controls where Limelight sends its automatic telemetry.  <a href="namespacelimelight.html#a08ebb9eedd436cda3c9e8e3e6d954dc3">More...</a><br /></td></tr>
+<tr class="separator:a08ebb9eedd436cda3c9e8e3e6d954dc3"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 </div><!-- contents -->
 </div><!-- doc-content -->
 <!-- start footer part -->
 <div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
   <ul>
-    <li class="navelem"><a class="el" href="dir_4fef79e7177ba769987a8da36c892c5f.html">build</a></li><li class="navelem"><a class="el" href="dir_2aa9c842178ff7eb167dc681d4da2670.html">generated</a></li><li class="navelem"><a class="el" href="dir_d67fae065188f62947dfee216e54a368.html">sources</a></li><li class="navelem"><a class="el" href="dir_94bc6fe9a007f739c45d33d4a8b40c3a.html">train</a></li><li class="navelem"><a class="el" href="dir_6603bd2d6b93b37454c11d0f02ef261b.html">cpp</a></li><li class="navelem"><a class="el" href="dir_f54a1d0d4109658e088d4efbfa7972ce.html">limelight</a></li><li class="navelem"><a class="el" href="Timebase_8h.html">Timebase.h</a></li>
+    <li class="navelem"><a class="el" href="dir_4fef79e7177ba769987a8da36c892c5f.html">build</a></li><li class="navelem"><a class="el" href="dir_2aa9c842178ff7eb167dc681d4da2670.html">generated</a></li><li class="navelem"><a class="el" href="dir_d67fae065188f62947dfee216e54a368.html">sources</a></li><li class="navelem"><a class="el" href="dir_94bc6fe9a007f739c45d33d4a8b40c3a.html">train</a></li><li class="navelem"><a class="el" href="dir_6603bd2d6b93b37454c11d0f02ef261b.html">cpp</a></li><li class="navelem"><a class="el" href="dir_f54a1d0d4109658e088d4efbfa7972ce.html">limelight</a></li><li class="navelem"><a class="el" href="TelemetryMode_8h.html">TelemetryMode.h</a></li>
     <li class="footer">Generated by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.8 </li>
   </ul>
 </div>

@@ -15,8 +15,8 @@ import java.nio.file.Path;
  *
  * {@snippet :
  * // robotInit
- * PipelineConfiguration aiming = PipelineConfiguration.fromDeployFolder("aiming");
- * PipelineConfiguration intake = PipelineConfiguration.fromDeployFolder("intake");
+ * PipelineConfiguration aiming = PipelineConfiguration.fromDeployDirectory("aiming");
+ * PipelineConfiguration intake = PipelineConfiguration.fromDeployDirectory("intake");
  * // mid-match
  * camera.setPipelineConfigurationOverride(aiming);
  * }
@@ -27,8 +27,6 @@ public final class PipelineConfiguration {
   final String contents;
   private final int byteLength;
   private final LoadStatus status;
-
-  // might add builder style api someday bh
 
   private PipelineConfiguration(String contents, int byteLength, LoadStatus status) {
     this.contents = contents;
@@ -68,7 +66,7 @@ public final class PipelineConfiguration {
    *     "aiming" or "pipelines/aiming.vpr". ".vpr" is added when missing
    * @return The loaded configuration. Check {@link #isValid}
    */
-  public static PipelineConfiguration fromDeployFolder(String deployRelativePath) {
+  public static PipelineConfiguration fromDeployDirectory(String deployRelativePath) {
     if (deployRelativePath == null || deployRelativePath.isEmpty()) {
       Limelight.reportWarning("Limelight - no pipeline configuration file name given");
       return new PipelineConfiguration(null, 0, LoadStatus.NO_CONTENTS);
@@ -121,7 +119,7 @@ public final class PipelineConfiguration {
    *
    * @return The configuration's size in bytes, or 0 when invalid
    */
-  public int sizeBytes() {
+  public int getSizeBytes() {
     return byteLength;
   }
 }

@@ -6,9 +6,7 @@
 
 #include <algorithm>
 #include <cmath>
-namespace limelight {
-
-namespace detail {
+namespace limelight::detail {
 
 // Not constexpr: std::isnan is constexpr only from C++23 and MSVC does not
 // implement that yet.
@@ -24,6 +22,4 @@ inline double ClampArg(double value, double min, double max) {
   return ClampArg(value, min, max, min);
 }
 
-}  // namespace detail
-
-}  // namespace limelight
+}  // namespace limelight::detail

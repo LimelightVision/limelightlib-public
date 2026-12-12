@@ -4,6 +4,7 @@
 
 #pragma once
 
+#include <array>
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
@@ -18,9 +19,7 @@
 
 #include "limelight/Geometry.h"
 
-namespace limelight {
-
-namespace detail {
+namespace limelight::detail {
 
 // Minimal, allocation-light MessagePack reader covering the full msgpack spec
 // (nil, bool, all int/uint widths, float32/64,
@@ -213,12 +212,18 @@ class MsgPackReader {
 
   // A pose array the camera always sends with six values. Fewer than six
   // numbers, including a missing or malformed value, reads as six zeros, the
-  // no-pose value. Longer arrays are kept as sent. Index access up to [5] is
-  // always safe.
-  std::vector<double> ReadPoseArray() {
-    std::vector<double> out = ReadDoubleArray();
-    if (out.size() < kPoseArrayLength) {
-      return std::vector<double>(kPoseArrayLength, 0.0);
+  // no-pose value. Extra elements beyond six are discarded.
+  std::array<double, kPoseArrayLength> ReadPoseArray() {
+    std::array<double, kPoseArrayLength> out{};
+    int n = ReadArrayHeader();
+    for (int i = 0; i < n; i++) {
+      double value = ReadDouble();
+      if (static_cast<size_t>(i) < kPoseArrayLength) {
+        out[static_cast<size_t>(i)] = value;
+      }
+    }
+    if (static_cast<size_t>(n) < kPoseArrayLength) {
+      out.fill(0.0);
     }
     return out;
   }
@@ -469,6 +474,4 @@ class MsgPackReader {
   int m_skipDepth = 0;
 };
 
-}  // namespace detail
-
-}  // namespace limelight
+}  // namespace limelight::detail

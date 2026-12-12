@@ -7,6 +7,9 @@ package com.limelightvision;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import org.wpilib.datalog.BooleanLogEntry;
+import org.wpilib.datalog.DataLog;
+import org.wpilib.datalog.StringLogEntry;
 import org.wpilib.driverstation.DriverStationErrors;
 import org.wpilib.math.geometry.Pose2d;
 import org.wpilib.math.geometry.Pose3d;
@@ -14,8 +17,12 @@ import org.wpilib.math.geometry.Rotation2d;
 import org.wpilib.math.geometry.Rotation3d;
 import org.wpilib.math.geometry.Translation2d;
 import org.wpilib.math.geometry.Translation3d;
-import org.wpilib.math.util.Units;
 import org.wpilib.networktables.BooleanPublisher;
+import org.wpilib.networktables.DoubleArrayEntry;
+import org.wpilib.networktables.DoubleArrayPublisher;
+import org.wpilib.networktables.DoubleEntry;
+import org.wpilib.networktables.DoublePublisher;
+import org.wpilib.networktables.IntegerPublisher;
 import org.wpilib.networktables.IntegerSubscriber;
 import org.wpilib.networktables.NetworkTable;
 import org.wpilib.networktables.NetworkTableInstance;
@@ -23,146 +30,12 @@ import org.wpilib.networktables.PubSubOption;
 import org.wpilib.networktables.RawSubscriber;
 import org.wpilib.networktables.StringPublisher;
 import org.wpilib.networktables.TimestampedRaw;
+import org.wpilib.system.DataLogManager;
 import org.wpilib.system.Filesystem;
 
 /**
- * Interface to one Limelight camera or Systemcore vision instance.
- *
- * <h2>Quick start</h2>
- *
- * <h3>Visual servoing</h3>
- *
- * {@snippet :
- * double turnKp = -0.02;
- * Limelight camera = new Limelight("limelight");
- * // Limelight camera = new Limelight(Limelight.SYSTEMCORE_USB0);
- * // Limelight camera = new Limelight(Limelight.SYSTEMCORE_USB1);
- *
- * // Each loop
- * double turn = joystick.getRightX();
- * if (aimingEnabled && camera.hasTarget()) {
- *   turn = turnKp * camera.getTXDegrees();
- * }
- * drivetrain.arcadeDrive(forward, turn);
- * }
- *
- * <h3>MegaTag1 localization</h3>
- *
- * {@snippet :
- * Pose3d cameraPoseRobotSpace = new Pose3d(0.30, 0.0, 0.20, new Rotation3d());
- * Limelight camera = new Limelight("limelight", cameraPoseRobotSpace);
- *
- * // Each robot loop
- * PoseEstimateType type = PoseEstimateType.MT1_WPIBLUE;
- * for (var estimate : camera.readAcceptedPoseEstimates(type)) {
- *   poseEstimator.addVisionMeasurement(estimate.pose, estimate.timestampSeconds, estimate.stdDevs);
- * }
- * }
- *
- * <h3>MegaTag2 localization</h3>
- *
- * <p>Publish robot yaw before reading the queue each robot loop.
- *
- * {@snippet :
- * Pose3d cameraPoseRobotSpace = new Pose3d(0.30, 0.0, 0.20, new Rotation3d());
- * Limelight camera = new Limelight("limelight", cameraPoseRobotSpace);
- *
- * // Each robot loop
- * Limelight.setSharedRobotOrientation(robotYawDegrees);
- * PoseEstimateType type = PoseEstimateType.MT2_WPIBLUE;
- * for (var estimate : camera.readAcceptedPoseEstimates(type)) {
- *   poseEstimator.addVisionMeasurement(estimate.pose, estimate.timestampSeconds, estimate.stdDevs);
- * }
- * }
- *
- * <h3>Configured MegaTag1 and MegaTag2</h3>
- *
- * <p>This example configures every filter and standard-deviation scaling term. MT1 scales XY
- * uncertainty linearly with distance and clamps it to 0.05-2.0 meters. MT2 scales it by the square
- * root of distance and clamps it to 0.0001-2.0 meters. Both divide by the square root of the
- * fielded tag count. Vision heading is not fused. The field bounds are for the 2026 welded field.
- * Tune the other thresholds on your robot.
- *
- * {@snippet :
- * double untrusted = PoseEstimateConfig.UNTRUSTED;
- * // Start from the default so you do not have to set every value.
- * PoseEstimateConfig mt1Config = PoseEstimateConfig.defaultMT1()
- *     .withMinTagCount(1)
- *     .withMaxSingleTagAmbiguity(0.7) // MT1 needs low-ambiguity perspectives
- *     .withMaxSingleTagDistance(3.0) // Trust a single tag only within 3 m
- *     .withMaxAvgTagDistance(6.0) // With several tags, average distance under 6 m
- *     .withMinAvgTagArea(0.05)
- *     .withFieldBounds(16.541, 8.069) // Reject estimates outside the field
- *     .withFieldBoundsMargin(0.5) // Allow 0.5 m past the field walls
- *     .withStdDevXY(0.5, 0.05, 2.0) // 0.5 base, minimum 0.05, maximum 2.0
- *     .withStdDevTheta(untrusted, untrusted, untrusted) // Never fuse vision heading
- *     .withStdDevDistanceScaling(1.0, 0.0, 6.0) // Linear scaling
- *     .withStdDevTagCountDivision(0.5);
- *
- * PoseEstimateConfig mt2Config = PoseEstimateConfig.defaultMT2()
- *     .withMinTagCount(1)
- *     .withMaxSingleTagAmbiguity(1.0) // MT2 handles ambiguous perspectives, accept all
- *     .withMaxSingleTagDistance(0.0) // 0 disables this check
- *     .withMaxAvgTagDistance(8.0)
- *     .withMinAvgTagArea(0.02)
- *     .withFieldBounds(16.541, 8.069)
- *     .withFieldBoundsMargin(0.5)
- *     .withStdDevXY(0.3, 0.0001, 2.0)
- *     .withStdDevTheta(untrusted, untrusted, untrusted)
- *     .withStdDevDistanceScaling(0.5, 0.0, 8.0) // Square root of distance for MT2
- *     .withStdDevTagCountDivision(0.5);
- *
- * Pose3d cameraPoseRobotSpace = new Pose3d(0.30, 0.0, 0.20, new Rotation3d());
- * Limelight camera = new Limelight("limelight", cameraPoseRobotSpace)
- *     .withPoseEstimateConfig_MT1(mt1Config)
- *     .withPoseEstimateConfig_MT2(mt2Config)
- *     .withTelemetry(true); // Keep accepted and rejected poses visible on dashboards
- * boolean useMegaTag2 = true;
- *
- * // Each robot loop
- * PoseEstimateType type = PoseEstimateType.MT1_WPIBLUE;
- * if (useMegaTag2) {
- *   type = PoseEstimateType.MT2_WPIBLUE;
- *   // Use your robot pose heading here, not your raw IMU reading.
- *   Limelight.setSharedRobotOrientation(robotYawDegrees);
- * }
- * for (var estimate : camera.readAcceptedPoseEstimates(type)) {
- *   poseEstimator.addVisionMeasurement(estimate.pose, estimate.timestampSeconds, estimate.stdDevs);
- * }
- * }
- *
- * <h3>Choosing between MegaTag1 and MegaTag2 for each frame</h3>
- *
- * <p>Read the results queue once per loop with {@link #readResultsQueue()}, then call {@link
- * #getPoseEstimate(LimelightResults, PoseEstimateType)} for each frame to choose between MegaTag1
- * and MegaTag2 on the fly.
- *
- * {@snippet :
- * // Each robot loop
- * Limelight.setSharedRobotOrientation(robotYawDegrees);
- * for (LimelightResults frame : camera.readResultsQueue()) {
- *   PoseEstimate mt1 = camera.getPoseEstimate(frame, PoseEstimateType.MT1_WPIBLUE);
- *   PoseEstimate chosen = (mt1.isValid() && mt1.fieldedTagCount >= 2)
- *       ? mt1
- *       : camera.getPoseEstimate(frame, PoseEstimateType.MT2_WPIBLUE);
- *   if (chosen.isValid()) {
- *     poseEstimator.addVisionMeasurement(chosen.pose, chosen.timestampSeconds, chosen.stdDevs);
- *   }
- * }
- * }
- *
- * <p>All values from one {@link #getLatestResults()} call come from the same frame. This includes
- * tx, botpose, fiducials, latencies, and timestamps.
- *
- * <p>All 3D data uses the right-handed NWU convention in every space (field, robot, camera,
- * target): x = forward, y = left, z = up. Raw pose arrays are [x, y, z, roll, pitch, yaw] in meters
- * and degrees.
- *
- * <p>Getters decode at most one new frame. Otherwise they return cached data. After a disconnect,
- * they return the values of the last frame. Use {@link #getStatus()} or {@link
- * LimelightResults#getAgeSeconds()} to detect a stale camera.
- *
- * <p>Use this class from one thread, the robot loop.
+ * Interface to one Limelight camera or Systemcore vision instance over NetworkTables. All 3D data
+ * uses right-handed NWU (x forward, y left, z up). Use from a single thread (the robot loop).
  */
 public class Limelight implements AutoCloseable {
   static final double[] EMPTY = new double[0];
@@ -172,7 +45,7 @@ public class Limelight implements AutoCloseable {
    * all zero when there is no pose. Pose and standard deviation arrays default to six zeros, so
    * index access is safe before the first frame.
    */
-  public static final int POSE_ARRAY_LENGTH = 6;
+  static final int POSE_ARRAY_LENGTH = 6;
 
   static final double[][] EMPTY_CORNERS = new double[0][];
   static final Pose2d[] EMPTY_POSES = new Pose2d[0];
@@ -188,7 +61,8 @@ public class Limelight implements AutoCloseable {
     PoseEstimateConfig.REJECT_NO_TIMESTAMP,
     PoseEstimateConfig.REJECT_MISSING_POSE,
     PoseEstimateConfig.REJECT_BAD_METADATA,
-    PoseEstimateConfig.REJECT_NO_FIELDED_TAGS
+    PoseEstimateConfig.REJECT_NO_FIELDED_TAGS,
+    PoseEstimateConfig.REJECT_STALE
   };
   static final String[] REJECTION_NAMES = {
     "TAG_COUNT",
@@ -201,44 +75,26 @@ public class Limelight implements AutoCloseable {
     "NO_TIMESTAMP",
     "MISSING_POSE",
     "BAD_METADATA",
-    "NO_FIELDED_TAGS"
+    "NO_FIELDED_TAGS",
+    "STALE"
   };
 
-  /**
-   * Default stale threshold. {@link #getStatus} reports {@link Status#STALE} for a frame older than
-   * this. Override per instance with {@link #withStaleFrameThreshold}.
-   */
+  /** Default stale frame threshold in seconds. */
   public static final double STALE_FRAME_SECONDS = 0.25;
 
-  /**
-   * NetworkTables timestamp ticks per second for the WPILib build this library targets. WPILib 2027
-   * alpha-7 and later use 1e9. Alpha-6 and earlier use 1e6. Divide a NetworkTables timestamp by
-   * this value to get seconds.
-   */
-  public static final double NT_TICKS_PER_SECOND = 1.0e6;
+  // NetworkTables timestamp ticks per second (microseconds).
+  static final double NT_TICKS_PER_SECOND = 1.0e6;
 
-  /**
-   * The highest camera protocol version ("protover") this library understands. If a camera
-   * publishes a higher version, the library prints one warning.
-   */
+  /** Highest camera protocol version ("protover") this library supports. */
   public static final int SUPPORTED_PROTOCOL_VERSION = 1;
 
-  /**
-   * Maximum size in bytes of a pipeline configuration override. Both this library and the camera
-   * reject larger publishes.
-   */
+  /** Maximum size in bytes of a pipeline configuration override. */
   public static final int MAX_PIPELINE_CONFIGURATION_OVERRIDE_BYTES = 4096;
 
-  /**
-   * Maximum size in bytes of a shared field map. Both this library and the camera reject larger
-   * publishes.
-   */
+  /** Maximum size in bytes of a shared field map. */
   public static final int MAX_SHARED_MAP_BYTES = 262144;
 
-  /**
-   * Name of the vision instance running on Systemcore USB port 0: {@code new
-   * Limelight(Limelight.SYSTEMCORE_USB0)}.
-   */
+  /** Systemcore USB port 0 vision instance name. */
   public static final String SYSTEMCORE_USB0 = "limelightsc0";
 
   /** Name of the vision instance running on Systemcore USB port 1. */
@@ -250,53 +106,80 @@ public class Limelight implements AutoCloseable {
   /** Name of the vision instance running on Systemcore USB port 3. */
   public static final String SYSTEMCORE_USB3 = "limelightsc3";
 
-  /**
-   * Root telemetry table. Each camera uses {@code limelight_telemetry/<name>/}. The shared Field2d
-   * table is {@code limelight_telemetry/Field}.
-   */
+  /** Root telemetry table ({@code limelight_telemetry/<name>/}). */
   public static final String TELEMETRY_TABLE = "limelight_telemetry";
 
   private final String name;
-  private final NetworkTable table;
   private final NetworkTable telemetryTable;
   private final RawSubscriber resultsSubscriber;
   private final IntegerSubscriber protocolVersionSubscriber;
 
-  private LimelightResults latestResults = new LimelightResults();
-  private long lastDecodedTimestamp = -1;
+  private final DoublePublisher pipelinePublisher;
+  private final StringPublisher codePipelinePublisher;
+  private final IntegerPublisher codePipelineEnablePublisher;
+  private final DoublePublisher priorityIdPublisher;
+  private final DoublePublisher ledModePublisher;
+  private final DoubleArrayPublisher cropPublisher;
+  private final DoubleArrayPublisher keystonePublisher;
+  private final DoubleArrayPublisher fiducialOffsetPublisher;
+  private final DoubleArrayPublisher robotOrientationPublisher;
+  private final IntegerPublisher ignoreSharedOrientationPublisher;
+  private final DoublePublisher imuModePublisher;
+  private final DoublePublisher imuAssistAlphaPublisher;
+  private final DoublePublisher throttlePublisher;
+  private final DoubleArrayPublisher fiducialIdFiltersPublisher;
+  private final DoublePublisher fiducialDownscalePublisher;
+  private final DoubleArrayPublisher cameraPosePublisher;
+  private final DoubleArrayPublisher llrobotPublisher;
+  private final DoublePublisher rewindEnablePublisher;
+  private final DoubleEntry snapshotEntry;
+  private final DoubleEntry resetCounterEntry;
+  private final DoubleArrayEntry captureRewindEntry;
 
-  private double staleFrameSeconds = STALE_FRAME_SECONDS;
+  private LimelightResults latestResults = new LimelightResults();
+  private volatile long lastDecodedTimestamp = -1;
+
+  private volatile double staleFrameSeconds = STALE_FRAME_SECONDS;
   private boolean protocolWarningPrinted;
 
   private PoseEstimateConfig megaTag1Config = PoseEstimateConfig.defaultMT1();
   private PoseEstimateConfig megaTag2Config = PoseEstimateConfig.defaultMT2();
-  private boolean telemetryEnabled = true;
+  private TelemetryMode telemetryMode = TelemetryMode.LOG_AND_BROADCAST;
+  private DataLog telemetryLog;
   private final PoseTelemetry[] poseTelemetry = new PoseTelemetry[PoseEstimateType.values().length];
+
+  // Kept lazy: VisionServer checks topic existence on map_set to clear stale maps on reconnect.
+  private static StringPublisher sharedMapPublisher;
+  private static DoubleArrayPublisher sharedOrientationPublisher;
 
   private PoseCountsTelemetry poseCountsTelemetry;
   private StringPublisher fieldTypeTelemetry;
   private BooleanPublisher connectedTelemetry;
   private BooleanPublisher customCalibrationTelemetry;
   private StringPublisher statusTelemetry;
+  private BooleanLogEntry connectedLogTelemetry;
+  private BooleanLogEntry customCalibrationLogTelemetry;
+  private StringLogEntry statusLogTelemetry;
 
-  /** Creates an interface to the Limelight with the default name ("limelight"). */
+  /** Creates an interface to the default "limelight" camera. */
   public Limelight() {
     this("limelight");
   }
 
   /**
-   * Creates an interface to the given Limelight.
+   * Creates an interface to the camera with the given NetworkTables name.
    *
-   * @param name The camera or vision instance's NetworkTables name (e.g. "limelight" or
-   *     "limelight-left")
+   * @param name Camera NetworkTables name.
    */
   public Limelight(String name) {
     if (name == null || name.isEmpty()) {
       name = "limelight";
     }
     this.name = name;
-    this.latestResults.fromLiveSubscriber = true;
-    this.table = NetworkTableInstance.getDefault().getTable(name);
+    LimelightResults.Builder empty = new LimelightResults.Builder();
+    empty.fromLiveSubscriber = true;
+    this.latestResults = empty.build();
+    NetworkTable table = NetworkTableInstance.getDefault().getTable(name);
     this.telemetryTable = NetworkTableInstance.getDefault().getTable(TELEMETRY_TABLE + "/" + name);
     this.resultsSubscriber =
         table
@@ -308,16 +191,37 @@ public class Limelight implements AutoCloseable {
                 PubSubOption.SEND_ALL,
                 PubSubOption.pollStorage(20));
     this.protocolVersionSubscriber = table.getIntegerTopic("protover").subscribe(0);
+    this.pipelinePublisher = table.getDoubleTopic("pipeline").publish();
+    this.codePipelinePublisher = table.getStringTopic("codepipeline_set").publish();
+    this.codePipelineEnablePublisher = table.getIntegerTopic("codepipeline_enable_set").publish();
+    this.priorityIdPublisher = table.getDoubleTopic("priorityid").publish();
+    this.ledModePublisher = table.getDoubleTopic("ledMode").publish();
+    this.cropPublisher = table.getDoubleArrayTopic("crop").publish();
+    this.keystonePublisher = table.getDoubleArrayTopic("keystone_set").publish();
+    this.fiducialOffsetPublisher = table.getDoubleArrayTopic("fiducial_offset_set").publish();
+    this.robotOrientationPublisher = table.getDoubleArrayTopic("robot_orientation_set").publish();
+    this.ignoreSharedOrientationPublisher =
+        table.getIntegerTopic("robot_orientation_ignoreshared_set").publish();
+    this.imuModePublisher = table.getDoubleTopic("imumode_set").publish();
+    this.imuAssistAlphaPublisher = table.getDoubleTopic("imuassistalpha_set").publish();
+    this.throttlePublisher = table.getDoubleTopic("throttle_set").publish();
+    this.fiducialIdFiltersPublisher =
+        table.getDoubleArrayTopic("fiducial_id_filters_set").publish();
+    this.fiducialDownscalePublisher = table.getDoubleTopic("fiducial_downscale_set").publish();
+    this.cameraPosePublisher = table.getDoubleArrayTopic("camerapose_robotspace_set").publish();
+    this.llrobotPublisher = table.getDoubleArrayTopic("llrobot").publish();
+    this.rewindEnablePublisher = table.getDoubleTopic("rewind_enable_set").publish();
+    this.snapshotEntry = table.getDoubleTopic("snapshot").getEntry(0);
+    this.resetCounterEntry = table.getDoubleTopic("reset_counter_set").getEntry(0);
+    this.captureRewindEntry = table.getDoubleArrayTopic("capture_rewind").getEntry(EMPTY);
   }
 
   /**
-   * Creates an interface to the given Limelight and sets its camera pose in robot space.
+   * Creates an interface and overrides the camera pose in robot space. Null or zero leaves it
+   * unchanged.
    *
-   * @param name The NetworkTables name of the camera, for example "limelight" or "limelight-left"
-   * @param cameraPoseRobotSpace The pose of the camera relative to the robot center (x = forward, y
-   *     = left, z = up, in meters). This overrides the camera pose configured in the web interface.
-   *     Call {@link #clearCameraPose_RobotSpaceOverride} to return to it. Null publishes nothing.
-   *     An all-zero pose is the clear value, so the camera keeps the pose from the web interface.
+   * @param name Camera NetworkTables name.
+   * @param cameraPoseRobotSpace Camera pose in robot space.
    */
   public Limelight(String name, Pose3d cameraPoseRobotSpace) {
     this(name);
@@ -328,26 +232,23 @@ public class Limelight implements AutoCloseable {
         cameraPoseRobotSpace.getX(),
         cameraPoseRobotSpace.getY(),
         cameraPoseRobotSpace.getZ(),
-        Units.radiansToDegrees(cameraPoseRobotSpace.getRotation().getX()),
-        Units.radiansToDegrees(cameraPoseRobotSpace.getRotation().getY()),
-        Units.radiansToDegrees(cameraPoseRobotSpace.getRotation().getZ()))) {
+        Math.toDegrees(cameraPoseRobotSpace.getRotation().getX()),
+        Math.toDegrees(cameraPoseRobotSpace.getRotation().getY()),
+        Math.toDegrees(cameraPoseRobotSpace.getRotation().getZ()))) {
       flushNT();
     }
   }
 
   /**
-   * Creates an interface to the given Limelight and sets its camera pose in robot space. This
-   * overrides the camera pose configured in the web interface. Call {@link
-   * #clearCameraPose_RobotSpaceOverride} to return to it. An all-zero pose is the clear value, so
-   * the camera keeps the pose from the web interface.
+   * Creates an interface and overrides the camera pose in robot space (meters, degrees).
    *
-   * @param name The NetworkTables name of the camera, for example "limelight" or "limelight-left"
-   * @param forward Forward (x) offset in meters
-   * @param left Left (y) offset in meters
-   * @param up Up (z) offset in meters
-   * @param rollDegrees Roll angle in degrees
-   * @param pitchDegrees Pitch angle in degrees
-   * @param yawDegrees Yaw angle in degrees
+   * @param name Camera NetworkTables name.
+   * @param forward Forward offset in meters.
+   * @param left Left offset in meters.
+   * @param up Up offset in meters.
+   * @param rollDegrees Roll in degrees.
+   * @param pitchDegrees Pitch in degrees.
+   * @param yawDegrees Yaw in degrees.
    */
   public Limelight(
       String name,
@@ -364,12 +265,10 @@ public class Limelight implements AutoCloseable {
   }
 
   /**
-   * Sets the maximum age of the newest frame. Above this age, {@link #getStatus} reports {@link
-   * Status#STALE} and {@link #hasTarget} returns false. Raise this value when you use {@link
-   * #setThrottle}.
+   * Sets the maximum frame age in seconds before {@link #getStatus} reports {@link Status#STALE}.
    *
-   * @param seconds Stale threshold in seconds. Positive infinity disables stale detection.
-   * @return this, for chaining with the constructor
+   * @param seconds Stale threshold in seconds.
+   * @return This instance for chaining.
    */
   public Limelight withStaleFrameThreshold(double seconds) {
     this.staleFrameSeconds = clampArg(seconds, 0.01, Double.MAX_VALUE, STALE_FRAME_SECONDS);
@@ -377,60 +276,61 @@ public class Limelight implements AutoCloseable {
   }
 
   /**
-   * Configures filtering and fusion standard deviations for every MegaTag1 pose estimate. MegaTag1
-   * computes heading from tag geometry only. It usually needs stricter ambiguity and tag-count
-   * gates than MegaTag2. Rejected estimates report {@code isValid() == false}. {@link
-   * PoseEstimate#rejectionFlags} lists the failed checks.
+   * Sets filtering and standard-deviation config for MegaTag1 estimates (null restores defaults).
    *
-   * @param config The MegaTag1 configuration. The configuration is copied. Later changes to the
-   *     object have no effect until you attach it again. Null resets to {@link
-   *     PoseEstimateConfig#defaultMT1()}
-   * @return this, for chaining with the constructor
+   * @param config MegaTag1 pose estimate configuration.
+   * @return This instance for chaining.
    */
-  public Limelight withPoseEstimateConfig_MT1(PoseEstimateConfig config) {
+  public Limelight withPoseEstimateConfigMT1(PoseEstimateConfig config) {
     this.megaTag1Config =
         (config != null) ? new PoseEstimateConfig(config) : PoseEstimateConfig.defaultMT1();
     return this;
   }
 
   /**
-   * Configures filtering and fusion standard deviations for every MegaTag2 pose estimate.
+   * Sets filtering and standard-deviation config for MegaTag2 estimates (null restores defaults).
    *
-   * @param config The MegaTag2 configuration. The configuration is copied. Later changes to the
-   *     object have no effect until you attach it again. Null resets to {@link
-   *     PoseEstimateConfig#defaultMT2()}
-   * @return this, for chaining with the constructor
+   * @param config MegaTag2 pose estimate configuration.
+   * @return This instance for chaining.
    */
-  public Limelight withPoseEstimateConfig_MT2(PoseEstimateConfig config) {
+  public Limelight withPoseEstimateConfigMT2(PoseEstimateConfig config) {
     this.megaTag2Config =
         (config != null) ? new PoseEstimateConfig(config) : PoseEstimateConfig.defaultMT2();
     return this;
   }
 
   /**
-   * Enables or disables automatic pose-estimate telemetry. Enabled by default. Pose estimates
-   * publish under {@code limelight_telemetry/<name>/<type>/}:
+   * Sets the automatic telemetry mode under {@link #TELEMETRY_TABLE} (null disables telemetry).
    *
-   * <ul>
-   *   <li>{@code accepted} and {@code rejected}: Pose2d struct arrays for field views
-   *   <li>{@code cameraPose_fieldspace}: Pose3d struct array of the camera on the field
-   *   <li>{@code rejectionReasons}: for example {@code TAG_COUNT|AMBIGUITY}
-   * </ul>
-   *
-   * <p>The camera-level {@code counts/} topics add up every estimate that {@link
-   * #readPoseEstimateQueue} and {@link #readAcceptedPoseEstimates} process. One estimate can
-   * increment several rejection-reason totals. The same estimates appear on the shared {@code
-   * limelight_telemetry/Field} Field2d table for Glass and Elastic. Camera health publishes as
-   * {@code connected}, {@code customCalibration}, and {@code status}. Pose displays clear when the
-   * camera is unhealthy. Disabling telemetry unpublishes everything and resets the counters.
-   *
-   * @return this, for chaining with the constructor
+   * @param mode Telemetry mode.
+   * @return This instance for chaining.
    */
-  public Limelight withTelemetry(boolean enabled) {
-    if (telemetryEnabled && !enabled) {
+  public Limelight withTelemetry(TelemetryMode mode) {
+    TelemetryMode next = mode != null ? mode : TelemetryMode.OFF;
+    if (next != telemetryMode || next == TelemetryMode.LOG_ONLY && telemetryLog != null) {
       unpublishTelemetry();
     }
-    this.telemetryEnabled = enabled;
+    this.telemetryMode = next;
+    this.telemetryLog = null;
+    return this;
+  }
+
+  /**
+   * Switches telemetry to {@link TelemetryMode#LOG_ONLY} writing directly to the given {@link
+   * DataLog} (null disables telemetry). Never starts {@code DataLogManager}.
+   *
+   * @param log Target DataLog, or null to disable telemetry.
+   * @return This instance for chaining.
+   */
+  public Limelight withTelemetry(DataLog log) {
+    unpublishTelemetry();
+    if (log == null) {
+      this.telemetryMode = TelemetryMode.OFF;
+      this.telemetryLog = null;
+    } else {
+      this.telemetryMode = TelemetryMode.LOG_ONLY;
+      this.telemetryLog = log;
+    }
     return this;
   }
 
@@ -457,22 +357,24 @@ public class Limelight implements AutoCloseable {
       customCalibrationTelemetry = null;
       statusTelemetry = null;
     }
+    connectedLogTelemetry = null;
+    customCalibrationLogTelemetry = null;
+    statusLogTelemetry = null;
   }
 
   /**
-   * Returns the camera's NetworkTables name.
+   * Returns the camera NetworkTables name.
    *
-   * @return The camera's NetworkTables name
+   * @return Camera NetworkTables name.
    */
   public String getName() {
     return name;
   }
 
   /**
-   * Returns the msgpack envelope protocol version from the camera.
+   * Returns the camera protocol version, or 0 if unknown.
    *
-   * @return The msgpack envelope protocol version from the camera. 0 if the camera has not
-   *     connected or runs old software
+   * @return Camera protocol version.
    */
   public int getProtocolVersion() {
     return (int) protocolVersionSubscriber.get();
@@ -481,14 +383,9 @@ public class Limelight implements AutoCloseable {
   // ---- Results ----
 
   /**
-   * Returns the latest results envelope. Decodes the newest MessagePack frame if one arrived since
-   * the last call. This method is cheap to call many times per loop. The decoded envelope is cached
-   * until a new frame arrives. This method never consumes the frame queue. You can use it together
-   * with {@link #readResultsQueue}.
+   * Returns the latest decoded results envelope, caching until a new frame arrives.
    *
-   * @return The latest LimelightResults, never null. Use {@link #getStatus} for camera health. Use
-   *     {@link LimelightResults#valid} for target validity. Each new frame produces a new object.
-   *     Call this getter every loop instead of keeping the returned object.
+   * @return Latest decoded results.
    */
   public LimelightResults getLatestResults() {
     warnIfProtocolNewer();
@@ -512,7 +409,7 @@ public class Limelight implements AutoCloseable {
               + version
               + " is newer than this library supports ("
               + SUPPORTED_PROTOCOL_VERSION
-              + "). Update Limelight.java. Results may be missing or wrong.");
+              + "). Update the Limelight library. Results may be missing or wrong.");
     }
   }
 
@@ -526,49 +423,49 @@ public class Limelight implements AutoCloseable {
    * @param envelope The raw MessagePack results dump
    * @return The decoded results. {@code receiveTimestampSeconds} stays 0
    */
-  // Every decoder failure, including index and cast errors, becomes results.error.
-  @SuppressWarnings("PMD.AvoidCatchingGenericException")
   public static LimelightResults decode(byte[] envelope) {
-    LimelightResults results = new LimelightResults();
-    long start = System.nanoTime();
-    try {
-      ResultsDecoder.decodeResults(new MsgPackReader(envelope), results);
-    } catch (RuntimeException e) {
-      results = new LimelightResults();
-      results.error = "llmsgpack decode error: " + e.getMessage();
-    }
-    results.parseLatencyMillis = (System.nanoTime() - start) / 1.0e6;
-    return results;
+    return decodeToBuilder(envelope).build();
   }
 
   /**
-   * Decodes a results envelope and stamps it with its NetworkTables receive time. This matches live
-   * decoding and timestamp handling. For log replay: record raw frames with {@link
-   * #getLatestRawFrame()} or {@link #readRawFrameQueue()}. Then pass the bytes and the timestamp to
-   * this method. Estimates built from the result have latency-compensated timestamps.
+   * Decodes raw MessagePack bytes with its NetworkTables receive timestamp.
    *
-   * @param envelope The raw MessagePack results dump
-   * @param receiveTimestampMicros NetworkTables receive time in microseconds (local NetworkTables
-   *     timebase, WPILib alpha-6 or older), for example {@link TimestampedRaw#timestamp}
+   * @param envelope Raw MessagePack results payload
+   * @param receiveTimestampMicros NetworkTables receive time in microseconds
+   * @return Decoded results
    */
   public static LimelightResults decode(byte[] envelope, long receiveTimestampMicros) {
-    LimelightResults results = decode(envelope);
-    results.receiveTimestampSeconds = receiveTimestampMicros / NT_TICKS_PER_SECOND;
-    return results;
+    LimelightResults.Builder builder = decodeToBuilder(envelope);
+    builder.receiveTimestampSeconds = receiveTimestampMicros / NT_TICKS_PER_SECOND;
+    return builder.build();
+  }
+
+  // Every decoder failure, including index and cast errors, becomes results.error.
+  @SuppressWarnings("PMD.AvoidCatchingGenericException")
+  private static LimelightResults.Builder decodeToBuilder(byte[] envelope) {
+    LimelightResults.Builder builder = new LimelightResults.Builder();
+    long start = System.nanoTime();
+    try {
+      ResultsDecoder.decodeResults(new MsgPackReader(envelope), builder);
+    } catch (RuntimeException e) {
+      builder = new LimelightResults.Builder();
+      builder.error = "llmsgpack decode error: " + e.getMessage();
+    }
+    builder.parseLatencyMillis = (System.nanoTime() - start) / 1.0e6;
+    return builder;
   }
 
   private static LimelightResults decodeFrame(byte[] envelope, long receiveTimestampMicros) {
-    LimelightResults results = decode(envelope, receiveTimestampMicros);
-    results.fromLiveSubscriber = true;
-    return results;
+    LimelightResults.Builder builder = decodeToBuilder(envelope);
+    builder.receiveTimestampSeconds = receiveTimestampMicros / NT_TICKS_PER_SECOND;
+    builder.fromLiveSubscriber = true;
+    return builder.build();
   }
 
   /**
-   * Returns the current health of the camera as seen by this robot program.
+   * Returns the current camera health status.
    *
-   * @return The current health of the camera as seen by this robot program. {@link Status#OK} means
-   *     a decodable frame arrived within the stale threshold. The threshold is {@link
-   *     #STALE_FRAME_SECONDS} unless you override it with {@link #withStaleFrameThreshold}.
+   * @return Camera health status.
    */
   public Status getStatus() {
     getLatestResults();
@@ -591,10 +488,9 @@ public class Limelight implements AutoCloseable {
   }
 
   /**
-   * Returns true if the camera is reachable.
+   * Returns true if the camera has sent a fresh frame within the stale threshold.
    *
-   * @return True if the camera is reachable. The status is not {@link Status#NO_DATA} and not
-   *     {@link Status#STALE}
+   * @return True if connected.
    */
   public boolean isConnected() {
     Status status = getStatus();
@@ -609,15 +505,36 @@ public class Limelight implements AutoCloseable {
   public void close() {
     resultsSubscriber.close();
     protocolVersionSubscriber.close();
+    pipelinePublisher.close();
+    codePipelinePublisher.close();
+    codePipelineEnablePublisher.close();
+    priorityIdPublisher.close();
+    ledModePublisher.close();
+    cropPublisher.close();
+    keystonePublisher.close();
+    fiducialOffsetPublisher.close();
+    robotOrientationPublisher.close();
+    ignoreSharedOrientationPublisher.close();
+    imuModePublisher.close();
+    imuAssistAlphaPublisher.close();
+    throttlePublisher.close();
+    fiducialIdFiltersPublisher.close();
+    fiducialDownscalePublisher.close();
+    cameraPosePublisher.close();
+    llrobotPublisher.close();
+    rewindEnablePublisher.close();
+    snapshotEntry.close();
+    resetCounterEntry.close();
+    captureRewindEntry.close();
     unpublishTelemetry();
-    telemetryEnabled = false;
+    telemetryMode = TelemetryMode.OFF;
+    telemetryLog = null;
   }
 
   /**
-   * Returns true if the camera is connected, sends fresh frames, and has at least one valid target.
+   * Returns true if connected with a fresh frame and at least one valid target.
    *
-   * @return True if the camera is connected, sends fresh frames, and has at least one valid target.
-   *     Returns false when the newest frame is older than the stale threshold.
+   * @return True if a valid target is present.
    */
   public boolean hasTarget() {
     LimelightResults results = getLatestResults();
@@ -625,98 +542,91 @@ public class Limelight implements AutoCloseable {
   }
 
   /**
-   * Returns horizontal offset from crosshair to target in degrees.
+   * Returns horizontal offset from crosshair to primary target in degrees.
    *
-   * @return Horizontal offset from crosshair to target in degrees. This value holds the last
-   *     received value after a disconnect. Check {@link #hasTarget} every loop.
+   * @return Horizontal offset in degrees.
    */
   public double getTXDegrees() {
     return getLatestResults().txDegrees;
   }
 
   /**
-   * Returns vertical offset from crosshair to target in degrees.
+   * Returns vertical offset from crosshair to primary target in degrees.
    *
-   * @return Vertical offset from crosshair to target in degrees. This value holds the last received
-   *     value after a disconnect. Check {@link #hasTarget} every loop.
+   * @return Vertical offset in degrees.
    */
   public double getTYDegrees() {
     return getLatestResults().tyDegrees;
   }
 
   /**
-   * Returns horizontal offset from principal pixel to target in degrees (crosshair-independent).
+   * Returns horizontal offset from principal pixel to primary target in degrees.
    *
-   * @return Horizontal offset from principal pixel to target in degrees (crosshair-independent)
+   * @return Horizontal offset in degrees.
    */
   public double getTXDegreesNoCrosshair() {
     return getLatestResults().txDegreesNoCrosshair;
   }
 
   /**
-   * Returns vertical offset from principal pixel to target in degrees (crosshair-independent).
+   * Returns vertical offset from principal pixel to primary target in degrees.
    *
-   * @return Vertical offset from principal pixel to target in degrees (crosshair-independent)
+   * @return Vertical offset in degrees.
    */
   public double getTYDegreesNoCrosshair() {
     return getLatestResults().tyDegreesNoCrosshair;
   }
 
   /**
-   * Returns target area as a percentage of the image (0-100).
+   * Returns primary target area as a percentage of the image (0-100).
    *
-   * @return Target area as a percentage of the image (0-100). This value holds the last received
-   *     value after a disconnect. Check {@link #hasTarget} every loop.
+   * @return Target area percentage.
    */
   public double getTargetAreaPercent() {
     return getLatestResults().targetAreaPercent;
   }
 
   /**
-   * Returns 3D distance from the camera to the primary fiducial target in meters.
+   * Returns 3D distance from camera to primary fiducial target in meters, or 0.
    *
-   * @return 3D distance from the camera to the primary fiducial target in meters. 0 if not
-   *     available
+   * @return Distance in meters.
    */
   public double getTargetDistanceMeters() {
     return getLatestResults().targetDistanceMeters;
   }
 
   /**
-   * Returns the ID of the primary AprilTag, the tag that tx, ty, and ta describe.
+   * Returns the primary AprilTag ID, or -1 if none.
    *
-   * @return The ID of the primary AprilTag. -1 if the latest frame has no fiducials, or if a
-   *     priority tag ID is set and that tag is not in view. This value holds the last received
-   *     value after a disconnect. Check {@link #hasTarget} every loop.
+   * @return Primary AprilTag ID.
    */
-  public int getPrimaryTagID() {
-    return getLatestResults().getPrimaryTagID();
+  public int getPrimaryTagId() {
+    return getLatestResults().getPrimaryTagId();
   }
 
   /**
-   * Returns total number of retro, fiducial, detector, classifier, and barcode targets in the
-   * latest frame.
+   * Returns the total number of detected targets in the latest frame.
    *
-   * @return Total number of retro, fiducial, detector, classifier, and barcode targets in the
-   *     latest frame
+   * @return Detected target count.
    */
   public int getTargetCount() {
     return getLatestResults().getTargetCount();
   }
 
   /**
-   * Returns active pipeline index (0-9).
+   * Returns the active pipeline index (0-9), or -1 before the first frame.
    *
-   * @return Active pipeline index (0-9). -1 before the first frame arrives
+   * @return Active pipeline index.
    */
   public int getCurrentPipelineIndex() {
-    return (int) getLatestResults().pipelineIndex;
+    double index = getLatestResults().pipelineIndex;
+    return Double.isFinite(index) ? (int) index : 0;
   }
 
   /**
-   * Returns active pipeline type, for example "pipe_fiducial", "pipe_color", or "pipe_detector".
+   * Returns the active pipeline type string (e.g. "pipe_fiducial").
    *
-   * @return Active pipeline type, for example "pipe_fiducial", "pipe_color", or "pipe_detector"
+   * @return Active pipeline type string.
    */
   public String getCurrentPipelineType() {
     return getLatestResults().pipelineType;
@@ -725,7 +635,7 @@ public class Limelight implements AutoCloseable {
   /**
    * Returns targeting/pipeline latency in milliseconds.
    *
-   * @return Targeting/pipeline latency in milliseconds
+   * @return Targeting latency in milliseconds.
    */
   public double getTargetingLatencyMillis() {
     return getLatestResults().targetingLatencyMillis;
@@ -734,68 +644,64 @@ public class Limelight implements AutoCloseable {
   /**
    * Returns capture latency in milliseconds.
    *
-   * @return Capture latency in milliseconds
+   * @return Capture latency in milliseconds.
    */
   public double getCaptureLatencyMillis() {
     return getLatestResults().captureLatencyMillis;
   }
 
   /**
-   * Returns iMU state from the latest frame.
+   * Returns IMU state from the latest frame.
    *
-   * @return IMU state from the latest frame
+   * @return Latest IMU state.
    */
   public IMUData getIMUData() {
     return getLatestResults().imu;
   }
 
   /**
-   * Returns the number of frames the camera processes per second.
+   * Returns camera frame rate averaged over 32 frames, or 0 if unavailable.
    *
-   * @return Frames per second, averaged over 32 frames by the camera. 0 before the first frame
-   *     arrives or when the camera software does not report it. This value holds the last received
-   *     value after a disconnect
+   * @return Frames per second.
    */
   public double getFPS() {
     return getLatestResults().hardware.fps;
   }
 
   /**
-   * Returns hardware/system stats from the latest frame.
+   * Returns hardware/system telemetry from the latest frame.
    *
-   * @return Hardware/system stats from the latest frame
+   * @return Latest hardware telemetry.
    */
   public HardwareData getHardwareData() {
     return getLatestResults().hardware;
   }
 
   /**
-   * Returns the active camera intrinsics, scaled to the current processing resolution.
+   * Returns active camera intrinsics scaled to the processing resolution.
    *
-   * @return The active camera intrinsics: the camera matrix, the OpenCV distortion coefficients,
-   *     and the FOV
+   * @return Active camera intrinsics.
    */
   public CameraIntrinsics getCameraIntrinsics() {
     return getLatestResults().intrinsics;
   }
 
   /**
-   * Returns true if the camera uses a user-uploaded calibration instead of a built-in default.
+   * Returns true if the camera is using a custom uploaded calibration.
    *
-   * @return True if the camera uses a user-uploaded calibration instead of a built-in default. See
-   *     {@link CameraIntrinsics#customCalibration}. False before the first frame arrives.
+   * @return True if using custom calibration.
    */
   public boolean isUsingCustomCalibration() {
     return getLatestResults().intrinsics.customCalibration;
   }
 
   /**
-   * Returns data set by a python snapscript via llpython.
+   * Returns data published by a Python SnapScript via llpython.
    *
-   * @return Data set by a python snapscript via llpython
+   * @return Python script output array.
    */
   public double[] getPythonScriptData() {
-    return getLatestResults().pythonOutput;
+    return getLatestResults().pythonOutput.clone();
   }
 
   // ---- Pose Estimates ----
@@ -804,76 +710,89 @@ public class Limelight implements AutoCloseable {
     return switch (type) {
       case MT1_WPIBLUE -> results.robotPoseMT1WpiBlue;
       case MT1_WPIRED -> results.robotPoseMT1WpiRed;
+      case MT1_CENTERED -> results.robotPoseMT1;
       case MT2_WPIBLUE -> results.robotPoseMT2WpiBlue;
       case MT2_WPIRED -> results.robotPoseMT2WpiRed;
+      case MT2_CENTERED -> results.robotPoseMT2;
     };
   }
 
   private static double[] reportedStdDevs(LimelightResults results, PoseEstimateType type) {
     return switch (type) {
-      case MT1_WPIBLUE, MT1_WPIRED -> results.stdDevsMT1;
-      case MT2_WPIBLUE, MT2_WPIRED -> results.stdDevsMT2;
+      case MT1_WPIBLUE, MT1_WPIRED, MT1_CENTERED -> results.stdDevsMT1;
+      case MT2_WPIBLUE, MT2_WPIRED, MT2_CENTERED -> results.stdDevsMT2;
     };
   }
 
   static boolean usesMT2(PoseEstimateType type) {
     return switch (type) {
-      case MT1_WPIBLUE, MT1_WPIRED -> false;
-      case MT2_WPIBLUE, MT2_WPIRED -> true;
+      case MT1_WPIBLUE, MT1_WPIRED, MT1_CENTERED -> false;
+      case MT2_WPIBLUE, MT2_WPIRED, MT2_CENTERED -> true;
     };
   }
 
   private PoseEstimateConfig configFor(PoseEstimateType type) {
     return switch (type) {
-      case MT1_WPIBLUE, MT1_WPIRED -> megaTag1Config;
-      case MT2_WPIBLUE, MT2_WPIRED -> megaTag2Config;
+      case MT1_WPIBLUE, MT1_WPIRED, MT1_CENTERED -> megaTag1Config;
+      case MT2_WPIBLUE, MT2_WPIRED, MT2_CENTERED -> megaTag2Config;
     };
   }
 
   /**
-   * Gets the pose estimate of the given type from the newest frame. This getter can return the same
-   * frame many times, also after a disconnect. Use {@link #readAcceptedPoseEstimates} for fusion.
-   * Use {@link #getStatus} for current camera health.
+   * Returns the pose estimate of the given type from the newest frame. This getter can return the
+   * same frame more than once; prefer {@link #readAcceptedPoseEstimates(PoseEstimateType)} for
+   * pose-estimator fusion.
    *
-   * @param type Which pose estimate to produce
+   * @param type Pose estimate type.
+   * @return Filtered pose estimate.
    */
   public PoseEstimate getPoseEstimate(PoseEstimateType type) {
-    return getPoseEstimate(getLatestResults(), type);
+    return getPoseEstimate(type, getLatestResults());
   }
 
   /**
-   * Builds a pose estimate of the given type from one results envelope. Applies the {@link
-   * PoseEstimateConfig} for the algorithm of the estimate. Use this with {@link #readResultsQueue}
-   * when you want to inspect multiple estimate types (for example MT1 and MT2) from the same frame.
+   * Builds and filters a pose estimate of the given type from one results envelope.
    *
-   * @param results The results envelope to build from
-   * @param type Which pose estimate to produce
+   * @param type Pose estimate type.
+   * @param results Decoded results envelope.
+   * @return Filtered pose estimate.
    */
-  public PoseEstimate getPoseEstimate(LimelightResults results, PoseEstimateType type) {
-    PoseEstimate estimate = new PoseEstimate();
-    estimate.type = type;
-    estimate.frameIndex = results.frameIndex;
-    estimate.latencyMillis = results.captureLatencyMillis + results.targetingLatencyMillis;
-    estimate.timestampSeconds = results.receiveTimestampSeconds - (estimate.latencyMillis / 1000.0);
-    estimate.reportedTagCount = results.reportedTagCount;
-    estimate.fieldedTagCount = countFieldedFiducials(results.fiducialTargets);
-    estimate.tagSpanMeters = results.tagSpanMeters;
-    estimate.avgTagDistanceMeters = results.avgTagDistanceMeters;
-    estimate.avgTagAreaPercent = results.avgTagAreaPercent;
-    estimate.reportedStdDevs = reportedStdDevs(results, type);
-    estimate.rawFiducials = results.fiducialTargets;
+  public PoseEstimate getPoseEstimate(PoseEstimateType type, LimelightResults results) {
+    PoseEstimate.Builder builder = new PoseEstimate.Builder();
+    if (type != null) {
+      builder.type = type;
+    }
+    if (results == null || type == null) {
+      builder.rejectionFlags = PoseEstimateConfig.REJECT_MISSING_POSE;
+      return builder.build();
+    }
+    builder.frameIndex = results.frameIndex;
+    builder.latencyMillis = results.captureLatencyMillis + results.targetingLatencyMillis;
+    builder.timestampSeconds = results.receiveTimestampSeconds - (builder.latencyMillis / 1000.0);
+    builder.reportedTagCount = results.reportedTagCount;
+    builder.fieldedTagCount = countFieldedFiducials(results.fiducialTargets);
+    builder.tagSpanMeters = results.tagSpanMeters;
+    builder.avgTagDistanceMeters = results.avgTagDistanceMeters;
+    builder.avgTagAreaPercent = results.avgTagAreaPercent;
+    builder.reportedStdDevs = reportedStdDevs(results, type);
+    builder.rawFiducials = results.fiducialTargets;
 
     if (!results.error.isEmpty()) {
-      estimate.rejectionFlags |= PoseEstimateConfig.REJECT_DECODE_ERROR;
+      builder.rejectionFlags |= PoseEstimateConfig.REJECT_DECODE_ERROR;
     }
     if (results.receiveTimestampSeconds <= 0
-        || estimate.timestampSeconds <= 0
+        || builder.timestampSeconds <= 0
         || results.captureLatencyMillis < 0
         || results.targetingLatencyMillis < 0) {
-      estimate.rejectionFlags |= PoseEstimateConfig.REJECT_NO_TIMESTAMP;
+      builder.rejectionFlags |= PoseEstimateConfig.REJECT_NO_TIMESTAMP;
     }
-    if (estimate.fieldedTagCount == 0 && estimate.rawFiducials.length > 0) {
-      estimate.rejectionFlags |= PoseEstimateConfig.REJECT_NO_FIELDED_TAGS;
+    if (results.fromLiveSubscriber
+        && results.receiveTimestampSeconds > 0
+        && results.getAgeSeconds() > staleFrameSeconds) {
+      builder.rejectionFlags |= PoseEstimateConfig.REJECT_STALE;
+    }
+    if (builder.fieldedTagCount == 0 && builder.rawFiducials.length > 0) {
+      builder.rejectionFlags |= PoseEstimateConfig.REJECT_NO_FIELDED_TAGS;
     }
 
     // A missing pose array or the all-zero sentinel means no estimate.
@@ -885,21 +804,23 @@ public class Limelight implements AutoCloseable {
             && poseArray[3] == 0
             && poseArray[4] == 0
             && poseArray[5] == 0) {
-      estimate.rejectionFlags |= PoseEstimateConfig.REJECT_MISSING_POSE;
+      builder.rejectionFlags |= PoseEstimateConfig.REJECT_MISSING_POSE;
+      PoseEstimate estimate = builder.build();
       publishPoseTelemetry(estimate, results);
       return estimate;
     }
 
-    estimate.pose = toPose2D(poseArray);
+    builder.pose = toPose2d(poseArray);
     PoseEstimateConfig config = configFor(type);
-    config.applyTo(estimate);
+    config.applyTo(builder);
 
-    if (hasNonfiniteData(estimate)) {
-      estimate.rejectionFlags |= PoseEstimateConfig.REJECT_NONFINITE;
+    if (hasNonfiniteData(builder)) {
+      builder.rejectionFlags |= PoseEstimateConfig.REJECT_NONFINITE;
     }
-    if (estimate.fieldedTagCount > 0 && estimate.avgTagDistanceMeters <= 0) {
-      estimate.rejectionFlags |= PoseEstimateConfig.REJECT_BAD_METADATA;
+    if (builder.fieldedTagCount > 0 && builder.avgTagDistanceMeters <= 0) {
+      builder.rejectionFlags |= PoseEstimateConfig.REJECT_BAD_METADATA;
     }
+    PoseEstimate estimate = builder.build();
     publishPoseTelemetry(estimate, results);
     return estimate;
   }
@@ -907,18 +828,9 @@ public class Limelight implements AutoCloseable {
   // ---- Queue reads ----
 
   /**
-   * Decodes and returns every buffered results envelope received since the last queue read. The
-   * queue holds 20 frames. If more frames arrive between reads, the oldest frames are discarded.
-   * The newest frame also becomes the result of {@link #getLatestResults()}.
+   * Consumes and returns all buffered frames since the last queue read (oldest first).
    *
-   * <p>Use only one queue reading method per camera. The queue reading methods are this method,
-   * {@link #readPoseEstimateQueue}, {@link #readAcceptedPoseEstimates}, and {@link
-   * #readRawFrameQueue}. If you need multiple pose estimate types or other values from each frame,
-   * read the queue here once per loop and call {@link #getPoseEstimate(LimelightResults,
-   * PoseEstimateType)} for each frame. Other getters only read the newest frame and do not consume
-   * the queue.
-   *
-   * @return All buffered frames, oldest first. Empty if no new frame arrived
+   * @return Decoded frames in arrival order.
    */
   public LimelightResults[] readResultsQueue() {
     warnIfProtocolNewer();
@@ -944,46 +856,29 @@ public class Limelight implements AutoCloseable {
   }
 
   /**
-   * Reads every frame received since the last queue read and returns one pose estimate for each.
-   * This lets your pose estimator use every vision update. Check {@link PoseEstimate#isValid} on
-   * each estimate before you fuse it.
+   * Consumes the frame queue and returns one pose estimate per frame (oldest first).
    *
-   * <p>This method consumes the queue. Do not use another queue reading method for this camera.
-   *
-   * @param type Which pose estimate to produce for each frame
-   * @return One pose estimate per buffered frame, oldest first. Empty if no new frame arrived
+   * @param type Pose estimate type.
+   * @return Pose estimates in arrival order.
    */
   public PoseEstimate[] readPoseEstimateQueue(PoseEstimateType type) {
+    if (type == null) {
+      return new PoseEstimate[0];
+    }
     LimelightResults[] frames = readResultsQueue();
     PoseEstimate[] out = new PoseEstimate[frames.length];
     for (int i = 0; i < frames.length; i++) {
-      out[i] = getPoseEstimate(frames[i], type);
+      out[i] = getPoseEstimate(type, frames[i]);
       countPoseEstimate(out[i]);
     }
     return out;
   }
 
   /**
-   * Reads every frame received since the last queue read. Returns only the pose estimates that
-   * passed validation and filtering. Each queued frame is processed one time. The pose estimator
-   * decides if the timestamp is still in range.
+   * Consumes the frame queue and returns only accepted pose estimates (oldest first).
    *
-   * <pre>
-   * PoseEstimateType type = PoseEstimateType.MT2_WPIBLUE;
-   * for (PoseEstimate estimate : camera.readAcceptedPoseEstimates(type)) {
-   *   poseEstimator.addVisionMeasurement(
-   *       estimate.pose, estimate.timestampSeconds, estimate.stdDevs);
-   * }
-   * </pre>
-   *
-   * <p>Telemetry shows the newest estimate and keeps rejection counters. Use {@link
-   * #readPoseEstimateQueue} to inspect every rejected estimate.
-   *
-   * <p>This method consumes the queue. Do not use another queue reading method for this camera.
-   *
-   * @param type Which pose estimate to produce for each frame
-   * @return The accepted estimates, oldest first. Empty if no new frame arrived or no estimate
-   *     passed
+   * @param type Pose estimate type.
+   * @return Accepted pose estimates in arrival order.
    */
   public PoseEstimate[] readAcceptedPoseEstimates(PoseEstimateType type) {
     PoseEstimate[] all = readPoseEstimateQueue(type);
@@ -1002,12 +897,10 @@ public class Limelight implements AutoCloseable {
   }
 
   /**
-   * Returns the newest raw results envelope without decoding it. The result has the MessagePack
-   * bytes and the NetworkTables receive timestamp in microseconds (local NetworkTables timebase).
-   * This method does not consume the frame queue. Use it with {@link #decode(byte[], long)} for
-   * logging and replay.
+   * Returns the newest raw envelope and receive timestamp in microseconds without consuming the
+   * queue.
    *
-   * @return The newest raw frame. The value is empty if no frame has arrived
+   * @return Latest raw frame.
    */
   public TimestampedRaw getLatestRawFrame() {
     warnIfProtocolNewer();
@@ -1015,13 +908,9 @@ public class Limelight implements AutoCloseable {
   }
 
   /**
-   * Reads every raw envelope received since the last queue read, without decoding. Use this for
-   * logging and replay systems. These systems record raw frames and decode them with {@link
-   * #decode(byte[], long)}, live or from a log.
+   * Consumes and returns all buffered raw envelopes without decoding.
    *
-   * <p>This method consumes the queue. Do not use another queue reading method for this camera.
-   *
-   * @return All buffered raw frames, oldest first. Empty if no new frame arrived
+   * @return Buffered raw frames in arrival order.
    */
   public TimestampedRaw[] readRawFrameQueue() {
     warnIfProtocolNewer();
@@ -1029,22 +918,22 @@ public class Limelight implements AutoCloseable {
   }
 
   /**
-   * Returns the full 3D robot pose for the given estimate type.
+   * Returns the 3D robot pose for the given estimate type.
    *
-   * @return The full 3D robot pose for the given estimate type. The type selects the origin and the
-   *     algorithm
+   * @param type Pose estimate type.
+   * @return 3D robot pose.
    */
   public Pose3d getRobotPose(PoseEstimateType type) {
     return getLatestResults().getRobotPose(type);
   }
 
   /**
-   * Returns camera pose in robot space (meters, degrees) as a Pose3d.
+   * Returns the camera pose in robot space.
    *
-   * @return Camera pose in robot space (meters, degrees) as a Pose3d
+   * @return Camera pose in robot space.
    */
-  public Pose3d getCameraPose_RobotSpace() {
-    return toPose3D(getLatestResults().cameraPoseRobotSpace);
+  public Pose3d getCameraPoseRobotSpace() {
+    return toPose3d(getLatestResults().cameraPoseRobotSpace);
   }
 
   private static int countFieldedFiducials(FiducialTarget[] fiducials) {
@@ -1057,7 +946,7 @@ public class Limelight implements AutoCloseable {
     return count;
   }
 
-  private static boolean hasNonfiniteData(PoseEstimate estimate) {
+  private static boolean hasNonfiniteData(PoseEstimate.Builder estimate) {
     if (!(Double.isFinite(estimate.pose.getX())
         && Double.isFinite(estimate.pose.getY())
         && Double.isFinite(estimate.pose.getRotation().getRadians())
@@ -1082,50 +971,92 @@ public class Limelight implements AutoCloseable {
     return Double.isFinite(value) && value > 0;
   }
 
+  private DataLog resolveDataLog() {
+    if (telemetryLog != null) {
+      return telemetryLog;
+    }
+    return DataLogManager.getLogDir().isEmpty() ? null : DataLogManager.getLog();
+  }
+
   private void publishPoseTelemetry(PoseEstimate estimate, LimelightResults results) {
-    if (!telemetryEnabled) {
+    if (telemetryMode == TelemetryMode.OFF) {
       return;
     }
-    if (results.fromLiveSubscriber && computeStatus() != Status.OK) {
+    if (results.fromLiveSubscriber
+        && (results.receiveTimestampSeconds == 0
+            || results.getAgeSeconds() > staleFrameSeconds
+            || !results.error.isEmpty())) {
       publishHealthTelemetry();
       return;
     }
     int i = estimate.type.ordinal();
     if (poseTelemetry[i] == null) {
-      NetworkTable fieldTable = sharedFieldTable();
-      if (fieldTypeTelemetry == null) {
-        fieldTypeTelemetry = fieldTable.getStringTopic(".type").publish();
-        fieldTypeTelemetry.set("Field2d");
+      if (telemetryMode == TelemetryMode.LOG_AND_BROADCAST) {
+        NetworkTable fieldTable = sharedFieldTable();
+        if (fieldTypeTelemetry == null) {
+          fieldTypeTelemetry = fieldTable.getStringTopic(".type").publish();
+          fieldTypeTelemetry.set("Field2d");
+        }
+        poseTelemetry[i] = new PoseTelemetry(telemetryTable, fieldTable, name, estimate.type);
+      } else {
+        DataLog log = resolveDataLog();
+        if (log == null) {
+          return;
+        }
+        poseTelemetry[i] = new PoseTelemetry(log, name, estimate.type);
       }
-      poseTelemetry[i] = new PoseTelemetry(telemetryTable, fieldTable, name, estimate.type);
     }
     poseTelemetry[i].publish(estimate, results.cameraPoseRobotSpace);
   }
 
   private void countPoseEstimate(PoseEstimate estimate) {
-    if (!telemetryEnabled) {
+    if (telemetryMode == TelemetryMode.OFF) {
       return;
     }
     if (poseCountsTelemetry == null) {
-      poseCountsTelemetry = new PoseCountsTelemetry(telemetryTable);
+      if (telemetryMode == TelemetryMode.LOG_AND_BROADCAST) {
+        poseCountsTelemetry = new PoseCountsTelemetry(telemetryTable);
+      } else {
+        DataLog log = resolveDataLog();
+        if (log == null) {
+          return;
+        }
+        poseCountsTelemetry = new PoseCountsTelemetry(log, name);
+      }
     }
     poseCountsTelemetry.count(estimate);
   }
 
   private void publishHealthTelemetry() {
-    if (!telemetryEnabled) {
+    if (telemetryMode == TelemetryMode.OFF) {
       return;
-    }
-    if (connectedTelemetry == null) {
-      connectedTelemetry = telemetryTable.getBooleanTopic("connected").publish();
-      customCalibrationTelemetry = telemetryTable.getBooleanTopic("customCalibration").publish();
-      statusTelemetry = telemetryTable.getStringTopic("status").publish();
     }
     Status status = computeStatus();
     boolean connected = status == Status.OK || status == Status.DECODE_ERROR;
-    connectedTelemetry.set(connected);
-    customCalibrationTelemetry.set(latestResults.intrinsics.customCalibration);
-    statusTelemetry.set(status.toString());
+    if (telemetryMode == TelemetryMode.LOG_AND_BROADCAST) {
+      if (connectedTelemetry == null) {
+        connectedTelemetry = telemetryTable.getBooleanTopic("connected").publish();
+        customCalibrationTelemetry = telemetryTable.getBooleanTopic("customCalibration").publish();
+        statusTelemetry = telemetryTable.getStringTopic("status").publish();
+      }
+      connectedTelemetry.set(connected);
+      customCalibrationTelemetry.set(latestResults.intrinsics.customCalibration);
+      statusTelemetry.set(status.toString());
+    } else {
+      if (connectedLogTelemetry == null) {
+        DataLog log = resolveDataLog();
+        if (log == null) {
+          return;
+        }
+        String prefix = "/" + TELEMETRY_TABLE + "/" + name + "/";
+        connectedLogTelemetry = new BooleanLogEntry(log, prefix + "connected");
+        customCalibrationLogTelemetry = new BooleanLogEntry(log, prefix + "customCalibration");
+        statusLogTelemetry = new StringLogEntry(log, prefix + "status");
+      }
+      connectedLogTelemetry.update(connected);
+      customCalibrationLogTelemetry.update(latestResults.intrinsics.customCalibration);
+      statusLogTelemetry.update(status.toString());
+    }
     if (status != Status.OK) {
       for (PoseTelemetry telemetry : poseTelemetry) {
         if (telemetry != null) {
@@ -1147,147 +1078,131 @@ public class Limelight implements AutoCloseable {
 
   // ---- Control ----
 
-  /**
-   * Switches to the given pipeline.
-   *
-   * @param pipelineIndex Pipeline index (0-9)
-   */
-  public void setPipelineIndex(int pipelineIndex) {
-    table.getEntry("pipeline").setDouble((int) clampArg(pipelineIndex, 0, 9));
+  private static synchronized StringPublisher getSharedMapPublisher() {
+    if (sharedMapPublisher == null || !sharedMapPublisher.isValid()) {
+      sharedMapPublisher =
+          NetworkTableInstance.getDefault()
+              .getTable("limelightshared")
+              .getStringTopic("map_set")
+              .publish();
+    }
+    return sharedMapPublisher;
+  }
+
+  private static synchronized DoubleArrayPublisher getSharedOrientationPublisher() {
+    if (sharedOrientationPublisher == null || !sharedOrientationPublisher.isValid()) {
+      sharedOrientationPublisher =
+          NetworkTableInstance.getDefault()
+              .getTable("limelightshared")
+              .getDoubleArrayTopic("robot_orientation_set")
+              .publish();
+    }
+    return sharedOrientationPublisher;
   }
 
   /**
-   * Publishes and enables a pipeline configuration override on this camera. Flushes NetworkTables
-   * immediately. The ten pipelines on the camera do not change. You can switch between them and the
-   * override at any time with {@link #setUsePipelineConfigurationOverride}.
+   * Switches to the given pipeline index (0-9).
    *
-   * <p>Create the {@link PipelineConfiguration} during robot initialization. Publishing is only a
-   * NetworkTables write. It does not access the disk. You can switch between several prepared
-   * configurations during a match:
+   * @param pipelineIndex Pipeline index (0-9).
+   */
+  public void setPipelineIndex(int pipelineIndex) {
+    pipelinePublisher.set((int) clampArg(pipelineIndex, 0, 9));
+  }
+
+  /**
+   * Publishes and enables a pipeline configuration override and flushes NetworkTables.
    *
-   * {@snippet :
-   * // robotInit
-   * PipelineConfiguration aiming = PipelineConfiguration.fromDeployFolder("aiming");
-   * // whenever
-   * camera.setPipelineConfigurationOverride(aiming);
-   * }
-   *
-   * @param config The configuration to publish. The method ignores null or a configuration that is
-   *     not valid and prints a warning
+   * @param config Pipeline configuration override.
    */
   public void setPipelineConfigurationOverride(PipelineConfiguration config) {
     setPipelineConfigurationOverride(config, true);
   }
 
   /**
-   * Publishes a pipeline configuration override to this camera and sets whether it is enabled.
-   * Flushes NetworkTables immediately. Pass {@code enable = false} to stage the override without
-   * switching to it yet, then enable it later with {@link #setUsePipelineConfigurationOverride}.
+   * Publishes a pipeline configuration override, sets its enable state, and flushes NetworkTables.
    *
-   * @param config The configuration to publish. The method ignores null or a configuration that is
-   *     not valid and prints a warning
-   * @param enable True to run the override immediately. False to publish without enabling it
+   * @param config Pipeline configuration override.
+   * @param enable Whether to enable the override immediately.
    */
   public void setPipelineConfigurationOverride(PipelineConfiguration config, boolean enable) {
     if (config == null || !config.isValid()) {
       reportWarning("Limelight - ignoring invalid pipeline configuration override");
       return;
     }
-    table.getEntry("codepipeline_set").setString(config.contents);
+    codePipelinePublisher.set(config.contents);
     setUsePipelineConfigurationOverride(enable);
     flushNT();
   }
 
-  /**
-   * Clears the published pipeline configuration override. Flushes NetworkTables immediately. If the
-   * override was running, the camera returns immediately to the pipeline selected by {@link
-   * #setPipelineIndex}. Otherwise, it returns when the override is next disabled.
-   */
+  /** Clears the pipeline configuration override and flushes NetworkTables. */
   public void clearPipelineConfigurationOverride() {
-    table.getEntry("codepipeline_set").setString("");
+    codePipelinePublisher.set("");
+    setUsePipelineConfigurationOverride(false);
     flushNT();
   }
 
   /**
-   * Enables or disables the pipeline configuration override. While enabled, the camera runs the
-   * pipeline published with {@link #setPipelineConfigurationOverride}. While disabled, the camera
-   * runs the pipeline selected by {@link #setPipelineIndex}. The published override stays on the
-   * camera in both states. You can switch between the two at any time.
+   * Enables or disables the published pipeline configuration override.
    *
-   * @param use True to run the override. False to run the indexed pipeline
+   * @param use True to enable the override.
    */
   public void setUsePipelineConfigurationOverride(boolean use) {
-    table.getEntry("codepipeline_enable_set").setInteger(use ? 1 : 0);
+    codePipelineEnablePublisher.set(use ? 1 : 0);
   }
 
   /**
-   * Reads back whether the camera runs the pipeline configuration override. The value comes from
-   * the latest results envelope. It can differ from the value requested with {@link
-   * #setUsePipelineConfigurationOverride}. For example, the camera web interface can force the
-   * override off.
+   * Returns true if the camera reports the pipeline override is active.
    *
-   * @return True if the camera reports that the override is running
+   * @return True if pipeline override is active.
    */
   public boolean isPipelineConfigurationOverrideEnabled() {
     return getLatestResults().pipelineConfigurationOverrideActive;
   }
 
   /**
-   * Returns the camera's pipeline configuration override state from the latest results envelope.
+   * Returns the pipeline configuration override state from the latest frame.
    *
-   * @return The camera's pipeline configuration override state from the latest results envelope
+   * @return Pipeline override state.
    */
   public PipelineConfigurationOverrideState getPipelineConfigurationOverrideState() {
     return getLatestResults().pipelineConfigurationOverrideState;
   }
 
   /**
-   * Returns true if the camera localizes with the shared field map published with {@link
-   * #setSharedMap}.
+   * Returns true if the camera is localizing with the shared field map.
    *
-   * @return True if the camera localizes with the shared field map published with {@link
-   *     #setSharedMap}. The value comes from the latest results envelope
+   * @return True if shared field map is active.
    */
   public boolean isSharedMapActive() {
     return getLatestResults().sharedMapActive;
   }
 
   /**
-   * Returns the camera's shared field map state from the latest results envelope.
+   * Returns the shared field map state from the latest frame.
    *
-   * @return The camera's shared field map state from the latest results envelope
+   * @return Shared field map state.
    */
   public SharedMapState getSharedMapState() {
     return getLatestResults().sharedMapState;
   }
 
   /**
-   * Publishes a shared field map on the "limelightshared" table. Flushes NetworkTables immediately.
-   * Publishing is only a NetworkTables write. All file IO and validation happened when the {@link
-   * FieldMap} was created. While the shared map is not empty, every Limelight on the network
-   * localizes with it instead of its uploaded map.
+   * Publishes a shared field map for all cameras and flushes NetworkTables.
    *
-   * @param fieldMap The field map to publish. The method ignores null or a field map that is not
-   *     valid and prints a warning
+   * @param fieldMap Field map to publish.
    */
   public static void setSharedMap(FieldMap fieldMap) {
     if (fieldMap == null || !fieldMap.isValid()) {
       reportWarning("Limelight - ignoring invalid shared field map");
       return;
     }
-    NetworkTableInstance.getDefault()
-        .getTable("limelightshared")
-        .getEntry("map_set")
-        .setString(fieldMap.contents);
+    getSharedMapPublisher().set(fieldMap.contents);
     flushNT();
   }
 
-  /**
-   * Clears the shared field map. Flushes NetworkTables immediately. Every Limelight on the network
-   * returns to its own uploaded map.
-   */
+  /** Clears the shared field map and flushes NetworkTables. */
   public static void clearSharedMap() {
-    NetworkTableInstance.getDefault().getTable("limelightshared").getEntry("map_set").setString("");
+    getSharedMapPublisher().set("");
     flushNT();
   }
 
@@ -1336,38 +1251,38 @@ public class Limelight implements AutoCloseable {
   }
 
   /**
-   * Sets the priority AprilTag ID for tx/ty targeting.
+   * Sets the priority AprilTag ID for targeting.
    *
-   * @param id Priority tag ID
+   * @param id Priority AprilTag ID, or -1 to clear.
    */
-  public void setPriorityTagIDOverride(int id) {
-    table.getEntry("priorityid").setDouble((int) clampArg(id, -1, Integer.MAX_VALUE));
+  public void setPriorityTagIdOverride(int id) {
+    priorityIdPublisher.set((int) clampArg(id, -1, Integer.MAX_VALUE));
+  }
+
+  /** Clears the priority AprilTag ID override. */
+  public void clearPriorityTagIdOverride() {
+    priorityIdPublisher.set(-1);
   }
 
   /**
-   * Clears the priority AprilTag ID override. tx/ty targeting returns to the target selection of
-   * the pipeline.
+   * Sets the LED mode.
+   *
+   * @param mode LED mode.
    */
-  public void clearPriorityTagIDOverride() {
-    table.getEntry("priorityid").setDouble(-1);
-  }
-
-  /** Sets the LED behavior. */
   public void setLEDMode(LEDMode mode) {
     if (mode == null) {
       return;
     }
-    table.getEntry("ledMode").setDouble(mode.ntValue);
+    ledModePublisher.set(mode.ntValue);
   }
 
   /**
-   * Sets the crop window. The crop window in the web interface must be fully open (as large as
-   * possible).
+   * Sets the normalized crop window (-1 to 1 on each axis).
    *
-   * @param cropXMin Minimum X value (-1 to 1)
-   * @param cropXMax Maximum X value (-1 to 1)
-   * @param cropYMin Minimum Y value (-1 to 1)
-   * @param cropYMax Maximum Y value (-1 to 1)
+   * @param cropXMin Minimum normalized X.
+   * @param cropXMax Maximum normalized X.
+   * @param cropYMin Minimum normalized Y.
+   * @param cropYMax Maximum normalized Y.
    */
   public void setCropWindowOverride(
       double cropXMin, double cropXMax, double cropYMin, double cropYMax) {
@@ -1375,55 +1290,48 @@ public class Limelight implements AutoCloseable {
     double xMax = clampArg(Math.max(cropXMin, cropXMax), -1, 1, 1);
     double yMin = clampArg(Math.min(cropYMin, cropYMax), -1, 1, -1);
     double yMax = clampArg(Math.max(cropYMin, cropYMax), -1, 1, 1);
-    table.getEntry("crop").setDoubleArray(new double[] {xMin, xMax, yMin, yMax});
+    cropPublisher.set(new double[] {xMin, xMax, yMin, yMax});
   }
 
-  /** Clears the crop window override, returning to the full image. */
+  /** Clears the crop window override. */
   public void clearCropWindowOverride() {
-    table.getEntry("crop").setDoubleArray(new double[] {-1, 1, -1, 1});
+    cropPublisher.set(new double[] {-1, 1, -1, 1});
   }
 
   /**
-   * Sets the keystone modification for the crop window.
+   * Sets horizontal and vertical crop keystone (-0.95 to 0.95).
    *
-   * @param horizontal Horizontal keystone value (-0.95 to 0.95)
-   * @param vertical Vertical keystone value (-0.95 to 0.95)
+   * @param horizontal Horizontal keystone.
+   * @param vertical Vertical keystone.
    */
   public void setKeystoneOverride(double horizontal, double vertical) {
-    table
-        .getEntry("keystone_set")
-        .setDoubleArray(
-            new double[] {
-              clampArg(horizontal, -0.95, 0.95, 0), clampArg(vertical, -0.95, 0.95, 0)
-            });
+    keystonePublisher.set(
+        new double[] {clampArg(horizontal, -0.95, 0.95, 0), clampArg(vertical, -0.95, 0.95, 0)});
   }
 
   /** Clears the keystone override. */
   public void clearKeystoneOverride() {
-    table.getEntry("keystone_set").setDoubleArray(new double[] {0, 0});
+    keystonePublisher.set(new double[] {0, 0});
   }
 
   /**
-   * Moves the 3D targeting point away from the center of the primary in-view fiducial. The offset
-   * is in target space (the coordinate system of the target: x = forward, y = left, z = up).
+   * Sets the 3D targeting point offset in target space (meters).
    *
-   * @param forward Forward (x) offset from the target in meters
-   * @param left Left (y) offset from the target in meters
-   * @param up Up (z) offset from the target in meters
+   * @param forward Forward offset in meters.
+   * @param left Left offset in meters.
+   * @param up Up offset in meters.
    */
   public void setFiducial3DOffsetOverride(double forward, double left, double up) {
     if (!(Double.isFinite(forward) && Double.isFinite(left) && Double.isFinite(up))) {
       return;
     }
-    table.getEntry("fiducial_offset_set").setDoubleArray(new double[] {forward, left, up});
+    fiducialOffsetPublisher.set(new double[] {forward, left, up});
   }
 
   /**
-   * Moves the 3D targeting point away from the center of the primary in-view fiducial. The offset
-   * is in target space (the coordinate system of the target). Same as {@link
-   * #setFiducial3DOffsetOverride(double, double, double)} with a Translation3d.
+   * Sets the 3D targeting point offset in target space.
    *
-   * @param offset Offset from the target in meters (x = forward, y = left, z = up). Null is ignored
+   * @param offset 3D offset in target space.
    */
   public void setFiducial3DOffsetOverride(Translation3d offset) {
     if (offset == null) {
@@ -1432,47 +1340,33 @@ public class Limelight implements AutoCloseable {
     setFiducial3DOffsetOverride(offset.getX(), offset.getY(), offset.getZ());
   }
 
-  /**
-   * Clears the fiducial 3D offset override. The 3D targeting point returns to the center of the
-   * primary in-view fiducial.
-   */
+  /** Clears the fiducial 3D offset override. */
   public void clearFiducial3DOffsetOverride() {
-    table.getEntry("fiducial_offset_set").setDoubleArray(new double[] {0, 0, 0});
+    fiducialOffsetPublisher.set(new double[] {0, 0, 0});
   }
 
   /**
-   * (ADVANCED) Sets the individual robot orientation of this camera for the MegaTag2 algorithm.
-   * Almost all robots should use {@link #setSharedRobotOrientation} instead, which updates every
-   * camera at once. Use this method only when one camera needs a different orientation from the
-   * rest of the robot (for example, a camera on an independent turret).
+   * Sets this camera individual robot yaw (degrees) for MegaTag2 and opts out of shared
+   * orientation.
    *
-   * <p>Calling this method permanently opts this camera out of {@link #setSharedRobotOrientation}
-   * until you explicitly call {@link #setUseSharedOrientation(boolean)
-   * setUseSharedOrientation(true)}.
-   *
-   * @param yawDegrees Robot yaw in degrees (WPILib Blue-origin CCW+, 0 facing the red alliance
-   *     wall)
-   * @param flush True to flush NetworkTables immediately. Pass false when you update several
-   *     cameras in one loop. Then call {@link #flushNT} one time.
+   * @param yawDegrees Robot yaw in degrees.
+   * @param flush True to flush NetworkTables immediately.
    */
   public void setRobotOrientation(double yawDegrees, boolean flush) {
     setRobotOrientationInternal(yawDegrees, 0, 0, 0, 0, 0, flush);
   }
 
   /**
-   * (ADVANCED) Sets the full individual robot orientation of this camera for the MegaTag2
-   * algorithm. Almost all robots should use {@link #setSharedRobotOrientation} instead. Calling
-   * this method permanently opts this camera out of {@link #setSharedRobotOrientation} until you
-   * explicitly call {@link #setUseSharedOrientation(boolean) setUseSharedOrientation(true)}.
+   * Sets this camera individual full robot orientation (deg, deg/s) for MegaTag2 and opts out of
+   * shared orientation.
    *
-   * @param yaw Robot yaw in degrees (WPILib Blue-origin CCW+, 0 facing the red alliance wall)
-   * @param yawRate (optional, may be 0) Angular velocity of robot yaw in degrees per second
-   * @param pitch (optional, may be 0) Robot pitch in degrees
-   * @param pitchRate (optional, may be 0) Angular velocity of robot pitch in degrees per second
-   * @param roll (optional, may be 0) Robot roll in degrees
-   * @param rollRate (optional, may be 0) Angular velocity of robot roll in degrees per second
-   * @param flush True to flush NetworkTables immediately. Pass false when you update several
-   *     cameras in one loop. Then call {@link #flushNT} one time.
+   * @param yaw Yaw in degrees.
+   * @param yawRate Yaw rate in degrees per second.
+   * @param pitch Pitch in degrees.
+   * @param pitchRate Pitch rate in degrees per second.
+   * @param roll Roll in degrees.
+   * @param rollRate Roll rate in degrees per second.
+   * @param flush True to flush NetworkTables immediately.
    */
   public void setRobotOrientation(
       double yaw,
@@ -1502,57 +1396,57 @@ public class Limelight implements AutoCloseable {
       return;
     }
     setUseSharedOrientation(false);
-    table
-        .getEntry("robot_orientation_set")
-        .setDoubleArray(new double[] {yaw, yawRate, pitch, pitchRate, roll, rollRate});
+    robotOrientationPublisher.set(new double[] {yaw, yawRate, pitch, pitchRate, roll, rollRate});
     if (flush) {
       flushNT();
     }
   }
 
   /**
-   * (ADVANCED) Controls whether this camera reads the shared orientation from {@link
-   * #setSharedRobotOrientation}. Calling {@link #setRobotOrientation} permanently opts this camera
-   * out of the shared orientation. Call this method with {@code true} if you want the camera to
-   * follow the shared orientation again.
+   * Sets whether this camera follows {@link #setSharedRobotOrientation(double)}.
    *
-   * @param useShared True to follow the shared orientation. False to use only the individual
-   *     orientation of this camera
+   * @param useShared True to follow shared orientation.
    */
   public void setUseSharedOrientation(boolean useShared) {
-    table.getEntry("robot_orientation_ignoreshared_set").setInteger(useShared ? 0 : 1);
+    ignoreSharedOrientationPublisher.set(useShared ? 0 : 1);
   }
 
   /**
-   * Sets the robot orientation for MegaTag2 on the shared "limelightshared" table. Flushes
-   * NetworkTables immediately. This is the recommended method for almost all robots: one call
-   * updates every Limelight on the network. Use your fused robot pose heading in WPILib Blue-origin
-   * coordinates (0 degrees facing the red alliance wall, CCW positive), even when playing on the
-   * red alliance.
+   * Publishes robot yaw (degrees) for MegaTag2 on the shared table and flushes NetworkTables.
    *
-   * <p>Each camera follows this shared orientation unless it was opted out by calling {@link
-   * #setRobotOrientation} or {@link #setUseSharedOrientation(boolean)
-   * setUseSharedOrientation(false)}.
+   * <p>Use your field-space robot heading (typically your pose estimator heading).
    *
-   * @param yawDegrees Robot yaw in degrees (WPILib Blue-origin CCW+, 0 facing the red alliance
-   *     wall)
+   * @param yawDegrees Robot yaw in degrees.
    */
   public static void setSharedRobotOrientation(double yawDegrees) {
     setSharedRobotOrientation(yawDegrees, 0, 0, 0, 0, 0);
   }
 
   /**
-   * Sets the full shared robot orientation for MegaTag2 on the "limelightshared" table. Flushes
-   * NetworkTables immediately. This is the recommended method for almost all robots. Each camera
-   * follows this shared orientation unless it was opted out with {@link #setRobotOrientation} or
-   * {@link #setUseSharedOrientation}.
+   * Publishes robot heading for MegaTag2 on the shared table and flushes NetworkTables.
    *
-   * @param yaw Robot yaw in degrees (WPILib Blue-origin CCW+, 0 facing the red alliance wall)
-   * @param yawRate (optional, may be 0) Angular velocity of robot yaw in degrees per second
-   * @param pitch (optional, may be 0) Robot pitch in degrees
-   * @param pitchRate (optional, may be 0) Angular velocity of robot pitch in degrees per second
-   * @param roll (optional, may be 0) Robot roll in degrees
-   * @param rollRate (optional, may be 0) Angular velocity of robot roll in degrees per second
+   * <p>Use your field-space robot heading (typically {@code
+   * poseEstimator.getEstimatedPosition().getRotation()}).
+   *
+   * @param yaw Robot heading.
+   */
+  public static void setSharedRobotOrientation(Rotation2d yaw) {
+    if (yaw == null) {
+      return;
+    }
+    setSharedRobotOrientation(yaw.getDegrees(), 0, 0, 0, 0, 0);
+  }
+
+  /**
+   * Publishes full robot orientation (deg, deg/s) for MegaTag2 on the shared table and flushes
+   * NetworkTables.
+   *
+   * @param yaw Yaw in degrees.
+   * @param yawRate Yaw rate in degrees per second.
+   * @param pitch Pitch in degrees.
+   * @param pitchRate Pitch rate in degrees per second.
+   * @param roll Roll in degrees.
+   * @param rollRate Roll rate in degrees per second.
    */
   public static void setSharedRobotOrientation(
       double yaw, double yawRate, double pitch, double pitchRate, double roll, double rollRate) {
@@ -1564,49 +1458,47 @@ public class Limelight implements AutoCloseable {
         && Double.isFinite(rollRate))) {
       return;
     }
-    NetworkTableInstance.getDefault()
-        .getTable("limelightshared")
-        .getEntry("robot_orientation_set")
-        .setDoubleArray(new double[] {yaw, yawRate, pitch, pitchRate, roll, rollRate});
+    getSharedOrientationPublisher()
+        .set(new double[] {yaw, yawRate, pitch, pitchRate, roll, rollRate});
     flushNT();
   }
 
-  /** Configures the robot-yaw source for MegaTag2 localization. */
+  /**
+   * Configures the robot-yaw source for MegaTag2 localization.
+   *
+   * @param mode IMU mode.
+   */
   public void setIMUMode(IMUMode mode) {
     if (mode == null || mode == IMUMode.UNKNOWN) {
       return;
     }
-    table.getEntry("imumode_set").setDouble(mode.ntValue);
+    imuModePublisher.set(mode.ntValue);
   }
 
   /**
-   * Configures the complementary filter alpha for the IMU assist modes (modes 3 and 4).
+   * Configures the complementary filter alpha for IMU assist modes.
    *
-   * @param alpha Default .001. Higher values converge on the assist source faster.
+   * @param alpha Complementary filter alpha (0.0001 to 1).
    */
   public void setIMUAssistAlpha(double alpha) {
-    table.getEntry("imuassistalpha_set").setDouble(clampArg(alpha, 0.0001, 1, 0.001));
+    imuAssistAlphaPublisher.set(clampArg(alpha, 0.0001, 1, 0.001));
   }
 
   /**
-   * Configures the throttle value. The Limelight skips {@code throttle} frames between processed
-   * frames. Set 100-200 while the robot is disabled to reduce heat. Use {@link
-   * #withStaleFrameThreshold} with this so {@link #getStatus()} does not report the camera as
-   * stale.
+   * Sets the number of frames to skip between processed frames.
    *
-   * @param throttle Default 0. The camera processes one frame, then skips this many frames.
+   * @param throttle Frames to skip (0 disables).
    */
   public void setThrottle(int throttle) {
-    table.getEntry("throttle_set").setDouble(Math.max(0, throttle));
+    throttlePublisher.set(Math.max(0, throttle));
   }
 
   /**
-   * Overrides the valid AprilTag IDs for localization. Tags not in this list are ignored for robot
-   * pose estimation. They do not get the "fielded" flag.
+   * Overrides the valid AprilTag IDs used for localization.
    *
-   * @param validIDs Valid AprilTag IDs to track
+   * @param validIDs Allowed AprilTag IDs.
    */
-  public void setFiducialIDFiltersOverride(int[] validIDs) {
+  public void setFiducialIdFiltersOverride(int[] validIDs) {
     if (validIDs == null) {
       return;
     }
@@ -1623,47 +1515,43 @@ public class Limelight implements AutoCloseable {
         validIDsDouble[out++] = id;
       }
     }
-    table.getEntry("fiducial_id_filters_set").setDoubleArray(validIDsDouble);
+    fiducialIdFiltersPublisher.set(validIDsDouble);
+  }
+
+  /** Clears the AprilTag ID filter override. */
+  public void clearFiducialIdFiltersOverride() {
+    fiducialIdFiltersPublisher.set(new double[0]);
   }
 
   /**
-   * Clears the AprilTag ID filter override. The camera returns to the ID filters of the pipeline.
+   * Overrides the AprilTag detector downscaling factor.
+   *
+   * @param downscale Downscaling factor override.
    */
-  public void clearFiducialIDFiltersOverride() {
-    table.getEntry("fiducial_id_filters_set").setDoubleArray(new double[0]);
-  }
-
-  /** Overrides the AprilTag detector's downscaling factor. */
   public void setFiducialDownscalingOverride(DownscaleOverride downscale) {
     if (downscale == null) {
       return;
     }
-    table.getEntry("fiducial_downscale_set").setDouble(downscale.ntValue);
+    fiducialDownscalePublisher.set(downscale.ntValue);
   }
 
-  /**
-   * Clears the AprilTag downscaling override. The camera returns to the downscale configured in the
-   * current pipeline.
-   */
+  /** Clears the AprilTag downscaling override. */
   public void clearFiducialDownscalingOverride() {
     setFiducialDownscalingOverride(DownscaleOverride.PIPELINE_CONTROL);
   }
 
   /**
-   * Sets the camera pose relative to the robot. You can call this every loop. Use it to track a
-   * camera on a moving mechanism (elevator, turret). An all-zero pose is the clear value, so the
-   * camera returns to the pose from the web interface.
+   * Overrides the camera pose in robot space (meters, degrees). All zeros clears the override.
    *
-   * @param forward Forward (x) offset in meters
-   * @param left Left (y) offset in meters
-   * @param up Up (z) offset in meters
-   * @param roll Roll angle in degrees
-   * @param pitch Pitch angle in degrees
-   * @param yaw Yaw angle in degrees
-   * @param flush True to flush NetworkTables immediately. Pass false when you update several
-   *     cameras in one loop. Then call {@link #flushNT} one time.
+   * @param forward Forward offset in meters.
+   * @param left Left offset in meters.
+   * @param up Up offset in meters.
+   * @param roll Roll in degrees.
+   * @param pitch Pitch in degrees.
+   * @param yaw Yaw in degrees.
+   * @param flush True to flush NetworkTables immediately.
    */
-  public void setCameraPose_RobotSpaceOverride(
+  public void setCameraPoseRobotSpaceOverride(
       double forward,
       double left,
       double up,
@@ -1677,19 +1565,16 @@ public class Limelight implements AutoCloseable {
   }
 
   /**
-   * Sets the camera pose relative to the robot. The camera applies updates live. See {@link
-   * #setCameraPose_RobotSpaceOverride(double, double, double, double, double, double, boolean)}.
+   * Overrides the camera pose in robot space (meters, degrees). All zeros clears the override.
    *
-   * @param cameraPoseRobotSpace The pose of the camera relative to the robot center (x = forward, y
-   *     = left, z = up, in meters). Null is ignored. An all-zero pose is the clear value
-   * @param flush True to flush NetworkTables immediately. Pass false when you update several
-   *     cameras in one loop. Then call {@link #flushNT} one time.
+   * @param cameraPoseRobotSpace Camera pose in robot space.
+   * @param flush True to flush NetworkTables immediately.
    */
-  public void setCameraPose_RobotSpaceOverride(Pose3d cameraPoseRobotSpace, boolean flush) {
+  public void setCameraPoseRobotSpaceOverride(Pose3d cameraPoseRobotSpace, boolean flush) {
     if (cameraPoseRobotSpace == null) {
       return;
     }
-    setCameraPose_RobotSpaceOverride(
+    setCameraPoseRobotSpaceOverride(
         cameraPoseRobotSpace.getX(),
         cameraPoseRobotSpace.getY(),
         cameraPoseRobotSpace.getZ(),
@@ -1699,12 +1584,9 @@ public class Limelight implements AutoCloseable {
         flush);
   }
 
-  /**
-   * Clears the camera pose override. Flushes NetworkTables immediately. The camera returns to the
-   * camera pose configured in its web interface.
-   */
-  public void clearCameraPose_RobotSpaceOverride() {
-    table.getEntry("camerapose_robotspace_set").setDoubleArray(new double[] {0, 0, 0, 0, 0, 0});
+  /** Clears the camera pose override and flushes NetworkTables. */
+  public void clearCameraPoseRobotSpaceOverride() {
+    cameraPosePublisher.set(new double[] {0, 0, 0, 0, 0, 0});
     flushNT();
   }
 
@@ -1718,59 +1600,53 @@ public class Limelight implements AutoCloseable {
         && Double.isFinite(yaw))) {
       return false;
     }
-    table
-        .getEntry("camerapose_robotspace_set")
-        .setDoubleArray(new double[] {forward, left, up, roll, pitch, yaw});
+    cameraPosePublisher.set(new double[] {forward, left, up, roll, pitch, yaw});
     return true;
   }
 
-  /** Sends data to a running python snapscript via llrobot. */
+  /**
+   * Sends numeric data to a running Python SnapScript via llrobot.
+   *
+   * @param outgoingPythonData Numeric values to send.
+   */
   public void setPythonScriptData(double[] outgoingPythonData) {
     if (outgoingPythonData == null) {
       return;
     }
-    table.getEntry("llrobot").setDoubleArray(outgoingPythonData);
+    llrobotPublisher.set(outgoingPythonData);
   }
 
-  /** Triggers a snapshot capture. The Limelight firmware rate-limits this. */
+  /** Triggers a rate-limited snapshot capture. */
   public void triggerSnapshot() {
-    double current = table.getEntry("snapshot").getDouble(0);
-    double next = Double.isFinite(current) ? current + 1 : 1;
-    table.getEntry("snapshot").setDouble(next);
+    double current = snapshotEntry.get();
+    snapshotEntry.set(Double.isFinite(current) ? current + 1 : 1);
   }
 
-  /**
-   * Resets the object counter of a counter pipeline to zero. The camera resets when the value
-   * changes, so calling this every loop resets every loop.
-   */
+  /** Resets the object counter of a counter pipeline to zero. */
   public void resetCounter() {
-    double current = table.getEntry("reset_counter_set").getDouble(0);
-    double next = Double.isFinite(current) ? current + 1 : 1;
-    table.getEntry("reset_counter_set").setDouble(next);
+    double current = resetCounterEntry.get();
+    resetCounterEntry.set(Double.isFinite(current) ? current + 1 : 1);
   }
 
   /**
-   * Enables or pauses the rewind buffer recording.
+   * Enables or pauses rewind buffer recording.
    *
-   * @param enabled True to enable recording. False to pause. Default true on supported platforms.
+   * @param enabled True to enable recording.
    */
   public void setRewindEnabled(boolean enabled) {
-    table.getEntry("rewind_enable_set").setDouble(enabled ? 1 : 0);
+    rewindEnablePublisher.set(enabled ? 1 : 0);
   }
 
   /**
-   * Triggers a rewind capture with the given duration. The maximum duration is 165 seconds. The
-   * camera rate-limits this.
+   * Triggers a rewind capture of up to 165 seconds.
    *
-   * @param durationSeconds Duration of the rewind capture in seconds (maximum 165)
+   * @param durationSeconds Capture duration in seconds (clamped to 1-165).
    */
   public void triggerRewindCapture(double durationSeconds) {
-    double[] currentArray = table.getEntry("capture_rewind").getDoubleArray(EMPTY);
+    double[] currentArray = captureRewindEntry.get();
     double counter =
         (currentArray.length > 0 && Double.isFinite(currentArray[0])) ? currentArray[0] : 0;
-    table
-        .getEntry("capture_rewind")
-        .setDoubleArray(new double[] {counter + 1, clampArg(durationSeconds, 1, 165)});
+    captureRewindEntry.set(new double[] {counter + 1, clampArg(durationSeconds, 1, 165)});
   }
 
   // Loader and protocol warnings go to the Driver Station console like other WPILib warnings.
@@ -1778,14 +1654,7 @@ public class Limelight implements AutoCloseable {
     DriverStationErrors.reportWarning(message, false);
   }
 
-  /**
-   * Flushes NetworkTables immediately. These methods call it automatically: the pose-setting
-   * constructors, {@link #setSharedRobotOrientation}, {@link #setPipelineConfigurationOverride},
-   * {@link #clearPipelineConfigurationOverride}, {@link #setSharedMap}, {@link #clearSharedMap},
-   * {@link #clearCameraPose_RobotSpaceOverride}, and {@link #setRobotOrientation} / {@link
-   * #setCameraPose_RobotSpaceOverride} when their flush argument is true. The other setters and
-   * clear methods do not flush. Call it yourself after a group of them.
-   */
+  /** Flushes the default NetworkTables instance immediately. */
   public static void flushNT() {
     NetworkTableInstance.getDefault().flush();
   }
@@ -1804,34 +1673,32 @@ public class Limelight implements AutoCloseable {
   // ---- Geometry utilities ----
 
   /**
-   * Converts a pose array to a Pose3d. The array has 6 values: [x, y, z, roll, pitch, yaw]. Units
-   * are meters and degrees.
+   * Converts a 6-element [x, y, z, roll, pitch, yaw] array (meters, degrees) to a Pose3d.
    *
-   * @return The pose. Returns an empty Pose3d if the array is not valid
+   * @param inData 6-element pose array (meters, degrees).
+   * @return Equivalent Pose3d, or origin pose if null or short.
    */
-  public static Pose3d toPose3D(double[] inData) {
+  public static Pose3d toPose3d(double[] inData) {
     if (inData == null || inData.length < 6) {
       return new Pose3d();
     }
     return new Pose3d(
         new Translation3d(inData[0], inData[1], inData[2]),
         new Rotation3d(
-            Units.degreesToRadians(inData[3]),
-            Units.degreesToRadians(inData[4]),
-            Units.degreesToRadians(inData[5])));
+            Math.toRadians(inData[3]), Math.toRadians(inData[4]), Math.toRadians(inData[5])));
   }
 
   /**
-   * Converts a pose array to a Pose2d. The array has 6 values: [x, y, z, roll, pitch, yaw]. Units
-   * are meters and degrees. Uses only the x, y, and yaw values.
+   * Converts a 6-element [x, y, z, roll, pitch, yaw] array (meters, degrees) to a Pose2d.
    *
-   * @return The pose. Returns an empty Pose2d if the array is not valid
+   * @param inData 6-element pose array (meters, degrees).
+   * @return Equivalent Pose2d, or origin pose if null or short.
    */
-  public static Pose2d toPose2D(double[] inData) {
+  public static Pose2d toPose2d(double[] inData) {
     if (inData == null || inData.length < 6) {
       return new Pose2d();
     }
     return new Pose2d(
-        new Translation2d(inData[0], inData[1]), new Rotation2d(Units.degreesToRadians(inData[5])));
+        new Translation2d(inData[0], inData[1]), new Rotation2d(Math.toRadians(inData[5])));
   }
 }

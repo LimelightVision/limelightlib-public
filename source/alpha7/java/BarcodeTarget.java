@@ -6,6 +6,9 @@ package com.limelightvision;
 
 /** A barcode/QR code target. */
 public class BarcodeTarget extends LimelightTarget {
+  /** Creates an empty BarcodeTarget. */
+  public BarcodeTarget() {}
+
   /** Barcode family (e.g. "QRCODE") */
   public String family = "";
 

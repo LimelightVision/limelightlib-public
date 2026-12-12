@@ -19,6 +19,6 @@ var searchData=
   ['fps_16',['fps',['../structlimelight_1_1HardwareData.html#acba2b34b5ec9d4f2fda02b921a36ffd5',1,'limelight::HardwareData']]],
   ['framecount_17',['frameCount',['../structlimelight_1_1RewindData.html#a8905f930700b28100f4c183ef3adadac',1,'limelight::RewindData']]],
   ['frameindex_18',['frameindex',['../classlimelight_1_1LimelightResults.html#a11080a641871bc50d945bc96b0c3200f',1,'limelight::LimelightResults::frameIndex'],['../classlimelight_1_1PoseEstimate.html#a7e71802f74b1c69061d12c6fd69703a1',1,'limelight::PoseEstimate::frameIndex']]],
-  ['fromdeployfolder_19',['fromdeployfolder',['../classlimelight_1_1FieldMap.html#a0f139ba2a407599215c3ce0891d2195d',1,'limelight::FieldMap::FromDeployFolder()'],['../classlimelight_1_1PipelineConfiguration.html#ae850cb16f978b9dba6396754b27790c3',1,'limelight::PipelineConfiguration::FromDeployFolder()']]],
+  ['fromdeploydirectory_19',['fromdeploydirectory',['../classlimelight_1_1FieldMap.html#adc9d4b0ef1d74b4dddf3f7613a2a6011',1,'limelight::FieldMap::FromDeployDirectory()'],['../classlimelight_1_1PipelineConfiguration.html#a42cbf796aad3ba270289ece1015fd144',1,'limelight::PipelineConfiguration::FromDeployDirectory()']]],
   ['fromstring_20',['fromstring',['../classlimelight_1_1FieldMap.html#a575a3449b42cfd4575b61ee292d74f1a',1,'limelight::FieldMap::FromString()'],['../classlimelight_1_1PipelineConfiguration.html#a06b0034ba78bd24130d428e1b097d0b4',1,'limelight::PipelineConfiguration::FromString()']]]
 ];

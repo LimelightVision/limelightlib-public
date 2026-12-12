@@ -74,23 +74,6 @@ class Hardware {
   /** Sony PS3 Eye on a Systemcore USB port. */
   static const Hardware SONY_PS3_EYE;
 
-  /**
-   * Constructs a hardware model description. Prefer the static presets unless
-   * supplying custom calibration data.
-   */
-  constexpr Hardware(std::string_view label, int hardwareType, int widthPixels,
-                     int heightPixels, wpi::units::hertz_t frameRate, bool imu,
-                     std::array<double, 9> cameraMatrix,
-                     std::array<double, 5> distortion)
-      : m_label(label),
-        m_hardwareType(hardwareType),
-        m_widthPixels(widthPixels),
-        m_heightPixels(heightPixels),
-        m_frameRate(frameRate),
-        m_imu(imu),
-        m_cameraMatrix(cameraMatrix),
-        m_distortion(distortion) {}
-
   /** @return Human-readable camera name. */
   constexpr std::string_view GetLabel() const { return m_label; }
 
@@ -108,7 +91,7 @@ class Hardware {
   constexpr wpi::units::hertz_t GetFrameRate() const { return m_frameRate; }
 
   /** @return True if this camera has a built-in IMU. */
-  constexpr bool HasImu() const { return m_imu; }
+  constexpr bool HasIMU() const { return m_imu; }
 
   /** @return 3x3 row-major camera matrix at the processing resolution. */
   constexpr const std::array<double, 9>& GetCameraMatrix() const {
@@ -121,6 +104,19 @@ class Hardware {
   }
 
  private:
+  constexpr Hardware(std::string_view label, int hardwareType, int widthPixels,
+                     int heightPixels, wpi::units::hertz_t frameRate, bool imu,
+                     std::array<double, 9> cameraMatrix,
+                     std::array<double, 5> distortion)
+      : m_label(label),
+        m_hardwareType(hardwareType),
+        m_widthPixels(widthPixels),
+        m_heightPixels(heightPixels),
+        m_frameRate(frameRate),
+        m_imu(imu),
+        m_cameraMatrix(cameraMatrix),
+        m_distortion(distortion) {}
+
   std::string_view m_label;
   int m_hardwareType;
   int m_widthPixels;

@@ -303,42 +303,74 @@ public enum Hardware {
     this.distortion = distortion;
   }
 
-  /** Returns the human-readable camera name. */
+  /**
+   * Returns the human-readable camera name.
+   *
+   * @return Human-readable camera name.
+   */
   public String getLabel() {
     return label;
   }
 
-  /** Returns the hardware type number the camera reports in the results envelope. */
+  /**
+   * Returns the hardware type number the camera reports in the results envelope.
+   *
+   * @return Hardware type identifier.
+   */
   public int getHardwareType() {
     return hardwareType;
   }
 
-  /** Returns the processing resolution width in pixels. */
+  /**
+   * Returns the processing resolution width in pixels.
+   *
+   * @return Width in pixels.
+   */
   public int getWidthPixels() {
     return widthPixels;
   }
 
-  /** Returns the processing resolution height in pixels. */
+  /**
+   * Returns the processing resolution height in pixels.
+   *
+   * @return Height in pixels.
+   */
   public int getHeightPixels() {
     return heightPixels;
   }
 
-  /** Returns the nominal frame rate in frames per second. */
+  /**
+   * Returns the nominal frame rate in frames per second.
+   *
+   * @return Nominal frame rate in FPS.
+   */
   public double getFrameRate() {
     return frameRate;
   }
 
-  /** Returns true if this camera has a built-in IMU. */
-  public boolean hasImu() {
+  /**
+   * Returns true if this camera has a built-in IMU.
+   *
+   * @return True if camera has a built-in IMU.
+   */
+  public boolean hasIMU() {
     return imu;
   }
 
-  /** Returns a copy of the 3x3 row-major camera matrix at the processing resolution. */
+  /**
+   * Returns a copy of the 3x3 row-major camera matrix at the processing resolution.
+   *
+   * @return Copy of 3x3 row-major camera matrix.
+   */
   public double[] getCameraMatrix() {
     return Arrays.copyOf(cameraMatrix, cameraMatrix.length);
   }
 
-  /** Returns a copy of the OpenCV distortion coefficients. */
+  /**
+   * Returns a copy of the OpenCV distortion coefficients.
+   *
+   * @return Copy of distortion coefficients.
+   */
   public double[] getDistortion() {
     return Arrays.copyOf(distortion, distortion.length);
   }

@@ -59,8 +59,10 @@ var namespacelimelight =
     [ "PoseEstimateType", "namespacelimelight.html#a255aff3b61615749d53ad8349a797328", [
       [ "MT1_WPIBLUE", "namespacelimelight.html#a255aff3b61615749d53ad8349a797328aa1902b37417ff417cfe360fa4baaad9b", null ],
       [ "MT1_WPIRED", "namespacelimelight.html#a255aff3b61615749d53ad8349a797328aa04d87fb41681586e7957f9e49699526", null ],
+      [ "MT1_CENTERED", "namespacelimelight.html#a255aff3b61615749d53ad8349a797328a9f4976865b2349297cc4d5284569035b", null ],
       [ "MT2_WPIBLUE", "namespacelimelight.html#a255aff3b61615749d53ad8349a797328a949e6cd1fd7398ffcc1f9e0d5c4ceb93", null ],
-      [ "MT2_WPIRED", "namespacelimelight.html#a255aff3b61615749d53ad8349a797328a94086a798da68470b454e5966ceed1f8", null ]
+      [ "MT2_WPIRED", "namespacelimelight.html#a255aff3b61615749d53ad8349a797328a94086a798da68470b454e5966ceed1f8", null ],
+      [ "MT2_CENTERED", "namespacelimelight.html#a255aff3b61615749d53ad8349a797328a5035f942aad7a3bf46fd08560f5c35ad", null ]
     ] ],
     [ "SharedMapState", "namespacelimelight.html#add4c113a006e408016a3beed0467b6a4", [
       [ "OFF", "namespacelimelight.html#add4c113a006e408016a3beed0467b6a4a88559a0cfd8250c9d65970cc145c92d4", null ],
@@ -74,9 +76,14 @@ var namespacelimelight =
       [ "STALE", "namespacelimelight.html#a99f4514031e5c156442101bc5be5688ba4d855a061b3066dc14a3b12ed26b5456", null ],
       [ "DECODE_ERROR", "namespacelimelight.html#a99f4514031e5c156442101bc5be5688bae0b52f1984ce67b81d11ae5698bf39c3", null ]
     ] ],
-    [ "ToPose3D", "namespacelimelight.html#ae69585b5f162394782d885ed49817c00", null ],
-    [ "ToPose2D", "namespacelimelight.html#ae805ecf0e2837bf6db2145f2299a2712", null ],
+    [ "TelemetryMode", "namespacelimelight.html#a08ebb9eedd436cda3c9e8e3e6d954dc3", [
+      [ "OFF", "namespacelimelight.html#a08ebb9eedd436cda3c9e8e3e6d954dc3a88559a0cfd8250c9d65970cc145c92d4", null ],
+      [ "LOG_ONLY", "namespacelimelight.html#a08ebb9eedd436cda3c9e8e3e6d954dc3a1b51d7fd255c794f1d3f9a845c32c6e9", null ],
+      [ "LOG_AND_BROADCAST", "namespacelimelight.html#a08ebb9eedd436cda3c9e8e3e6d954dc3a8dddae94847d4f6f2d2d1384dd2f46e5", null ]
+    ] ],
+    [ "ToPose3d", "namespacelimelight.html#aa4f2adad95f8ec26454fe5dd30762ea2", null ],
+    [ "ToPose2d", "namespacelimelight.html#a2f008cb251d6fcbe614256a619c8935c", null ],
     [ "kPoseArrayLength", "namespacelimelight.html#a41cd7705b03ad01f93dc4e9ff211c25a", null ],
-    [ "kPoseEstimateTypeCount", "namespacelimelight.html#ab7280d82732fb53986a9a15be464614a", null ],
-    [ "NT_TICKS_PER_SECOND", "namespacelimelight.html#a23cf560a925ac7c5db221961deb8eab0", null ]
+    [ "NT_TICKS_PER_SECOND", "namespacelimelight.html#a23cf560a925ac7c5db221961deb8eab0", null ],
+    [ "kPoseEstimateTypeCount", "namespacelimelight.html#ab7280d82732fb53986a9a15be464614a", null ]
 ];

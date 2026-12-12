@@ -13,7 +13,7 @@ var classlimelight_1_1PoseEstimate =
     [ "avgTagDistance", "classlimelight_1_1PoseEstimate.html#a0fafaa78e769aa157b528744821b579f", null ],
     [ "avgTagAreaPercent", "classlimelight_1_1PoseEstimate.html#acd6e8ab27fcfff9ca873ffa7f3b06735", null ],
     [ "stdDevs", "classlimelight_1_1PoseEstimate.html#a81c90f2d2a5241fe4190a6e02efaf4d9", null ],
-    [ "reportedStdDevs", "classlimelight_1_1PoseEstimate.html#a9236bb553b026a99144c37d7ccea7921", null ],
+    [ "reportedStdDevs", "classlimelight_1_1PoseEstimate.html#a4cffcbcf67e31c84fd5bbdb9ae41a0b7", null ],
     [ "rawFiducials", "classlimelight_1_1PoseEstimate.html#a5507ba70edf352873bcb5c20c2ae807c", null ],
     [ "type", "classlimelight_1_1PoseEstimate.html#a05aa76283880871f217f2c8a760fb2df", null ],
     [ "frameIndex", "classlimelight_1_1PoseEstimate.html#a7e71802f74b1c69061d12c6fd69703a1", null ],

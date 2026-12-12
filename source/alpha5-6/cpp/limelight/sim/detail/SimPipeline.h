@@ -32,7 +32,6 @@ struct SimPipeline {
   std::array<double, 3> poi{0.0, 0.0, 0.0};
   bool useMapPoi = false;
   int sortMode = 0;
-  bool classicNt = false;
   bool sendCorners = false;
   double crossAx = 0.0;
   double crossAy = 0.0;
@@ -63,17 +62,19 @@ struct SimPipeline {
     } catch (const std::invalid_argument&) {
       return false;
     }
-    if (!root.IsObject()) {
+    if (!root.is_object()) {
       return false;
     }
-    const JsonValue::Object& m = root.AsObject();
+    const JsonObject& m = root.get_object();
     SimPipeline p;
     p.type = JsonString(m, "pipeline_type", "pipe_color");
     p.tagSizeMeters = JsonNumber(m, "fiducial_size", 165.1) / 1000.0;
     std::vector<double> filters = JsonNumbers(m, "fiducial_idfilters");
     p.idFilter.reserve(filters.size());
     for (double f : filters) {
-      p.idFilter.push_back(static_cast<int>(f));
+      if (std::isfinite(f)) {
+        p.idFilter.push_back(SafeInt(f));
+      }
     }
     p.cropXMin = JsonNumber(m, "crop_x_min", -1.0);
     p.cropXMax = JsonNumber(m, "crop_x_max", 1.0);
@@ -82,8 +83,7 @@ struct SimPipeline {
     p.poi = {JsonNumber(m, "tsf", 0.0), JsonNumber(m, "tss", 0.0),
              JsonNumber(m, "tsu", 0.0)};
     p.useMapPoi = JsonNumber(m, "use_fmap_poi", 0.0) != 0.0;
-    p.sortMode = static_cast<int>(JsonNumber(m, "contour_sort_final", 0.0));
-    p.classicNt = JsonNumber(m, "enable_classic_nt", 0.0) != 0.0;
+    p.sortMode = JsonInt(m, "contour_sort_final", 0);
     p.sendCorners = JsonNumber(m, "send_corners", 0.0) != 0.0;
     p.crossAx = JsonNumber(m, "cross_a_x", 0.0);
     p.crossAy = JsonNumber(m, "cross_a_y", 0.0);

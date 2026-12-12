@@ -32,32 +32,55 @@
 #include "wpi/units/power.hpp"
 #include "wpi/units/temperature.hpp"
 #include "wpi/units/time.hpp"
-namespace limelight {
+namespace limelight::detail {
 
-namespace detail {
+inline IMUMode IMUModeFromNT(int value) {
+  switch (value) {
+    case 0:
+      return IMUMode::EXTERNAL;
+    case 1:
+      return IMUMode::EXTERNAL_SEED_INTERNAL;
+    case 2:
+      return IMUMode::INTERNAL;
+    case 3:
+      return IMUMode::INTERNAL_MT1_ASSIST;
+    case 4:
+      return IMUMode::INTERNAL_EXTERNAL_ASSIST;
+    default:
+      return IMUMode::UNKNOWN;
+  }
+}
 
 inline PipelineConfigurationOverrideState
 ParsePipelineConfigurationOverrideState(std::string_view s) {
-  if (s == "off")
+  if (s == "off") {
     return PipelineConfigurationOverrideState::OFF;
-  if (s == "active")
+  }
+  if (s == "active") {
     return PipelineConfigurationOverrideState::ACTIVE;
-  if (s == "forcedOff")
+  }
+  if (s == "forcedOff") {
     return PipelineConfigurationOverrideState::FORCED_OFF;
-  if (s == "noString")
+  }
+  if (s == "noString") {
     return PipelineConfigurationOverrideState::NO_STRING;
-  if (s == "parseError")
+  }
+  if (s == "parseError") {
     return PipelineConfigurationOverrideState::PARSE_ERROR;
+  }
   return PipelineConfigurationOverrideState::UNKNOWN;
 }
 
 inline SharedMapState ParseSharedMapState(std::string_view s) {
-  if (s == "off")
+  if (s == "off") {
     return SharedMapState::OFF;
-  if (s == "active")
+  }
+  if (s == "active") {
     return SharedMapState::ACTIVE;
-  if (s == "parseError")
+  }
+  if (s == "parseError") {
     return SharedMapState::PARSE_ERROR;
+  }
   return SharedMapState::UNKNOWN;
 }
 
@@ -324,7 +347,7 @@ inline std::vector<OCRTarget> DecodeOCRTargets(MsgPackReader& r) {
       } else if (key == "bbox") {
         t.boundingBox = r.ReadDoubleArray();
       } else if (key == "processingTimeMs") {
-        t.processingTimeMs = r.ReadDouble();
+        t.processingTime = wpi::units::millisecond_t{r.ReadDouble()};
       } else {
         r.SkipValue();
       }
@@ -341,7 +364,7 @@ inline void DecodeIMU(MsgPackReader& r, IMUData& imu) {
     if (key == "quat") {
       std::vector<double> q = r.ReadDoubleArray();
       if (q.size() >= 4) {
-        imu.quaternion = std::move(q);
+        imu.quaternion = {q[0], q[1], q[2], q[3]};
       }
     } else if (key == "yaw_offset") {
       imu.yawOffset = wpi::units::degree_t{r.ReadDouble()};
@@ -589,6 +612,4 @@ inline void DecodeResults(MsgPackReader& r, LimelightResults& out) {
   }
 }
 
-}  // namespace detail
-
-}  // namespace limelight
+}  // namespace limelight::detail

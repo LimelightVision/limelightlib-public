@@ -4,7 +4,7 @@
 
 #pragma once
 
-#include <vector>
+#include <array>
 
 #include "wpi/units/angle.hpp"
 #include "wpi/units/angular_velocity.hpp"
@@ -16,7 +16,7 @@ namespace limelight {
  */
 struct IMUData {
   /** Orientation quaternion [w, x, y, z] */
-  std::vector<double> quaternion{1, 0, 0, 0};
+  std::array<double, 4> quaternion{1, 0, 0, 0};
   /** Final fused robot yaw in degrees. MegaTag2 uses this value. Includes
    *  yawOffset */
   wpi::units::degree_t robotYaw{0.0};

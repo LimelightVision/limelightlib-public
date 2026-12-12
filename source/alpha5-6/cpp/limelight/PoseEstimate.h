@@ -4,11 +4,13 @@
 
 #pragma once
 
+#include <array>
 #include <cstdint>
 #include <string>
 #include <vector>
 
 #include "limelight/FiducialTarget.h"
+#include "limelight/Geometry.h"
 #include "limelight/PoseEstimateConfig.h"
 #include "limelight/PoseEstimateType.h"
 #include "wpi/math/geometry/Pose2d.hpp"
@@ -47,15 +49,16 @@ class PoseEstimate {
    * PoseEstimateConfig of this camera computes them from tag distance and tag
    * count. Pass this value as the third argument to AddVisionMeasurement.
    */
-  wpi::util::array<double, 3> stdDevs{PoseEstimateConfig::UNTRUSTED,
-                                      PoseEstimateConfig::UNTRUSTED,
-                                      PoseEstimateConfig::UNTRUSTED};
+  wpi::util::array<double, 3> stdDevs{
+      PoseEstimateConfig::UNTRUSTED_XY.value(),
+      PoseEstimateConfig::UNTRUSTED_XY.value(),
+      PoseEstimateConfig::UNTRUSTED_THETA.value()};
   /**
    * Standard deviations [x, y, z, roll, pitch, yaw] reported by the camera. The
    * camera averages them over a long window. Use them for telemetry only. Do
    * not give them to a pose estimator. Use stdDevs instead.
    */
-  std::vector<double> reportedStdDevs;
+  std::array<double, kPoseArrayLength> reportedStdDevs{};
   /** The fiducials visible in this frame */
   std::vector<FiducialTarget> rawFiducials;
   /** Which pose estimate output this is (origin + algorithm) */
@@ -78,7 +81,11 @@ class PoseEstimate {
   std::vector<FiducialTarget> GetFieldedFiducials() const;
 
   /** @return True if this estimate was produced by the MegaTag2 algorithm */
-  bool IsMT2() const { return detail::UsesMT2(type); }
+  bool IsMT2() const {
+    return type == PoseEstimateType::MT2_WPIBLUE ||
+           type == PoseEstimateType::MT2_WPIRED ||
+           type == PoseEstimateType::MT2_CENTERED;
+  }
 
   /** @return True if at least one fielded tag produced this estimate and no
    *          check rejected it. This does not show current camera health. It

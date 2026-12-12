@@ -18,6 +18,6 @@ var searchData=
   ['poseestimateconfig_2eh_15',['PoseEstimateConfig.h',['../PoseEstimateConfig_8h.html',1,'']]],
   ['poseestimatetype_16',['PoseEstimateType',['../namespacelimelight.html#a255aff3b61615749d53ad8349a797328',1,'limelight']]],
   ['poseestimatetype_2eh_17',['PoseEstimateType.h',['../PoseEstimateType_8h.html',1,'']]],
-  ['processingtimems_18',['processingTimeMs',['../structlimelight_1_1OCRTarget.html#a9a576d91cbedb699f4fc2624c1cb6102',1,'limelight::OCRTarget']]],
+  ['processingtime_18',['processingTime',['../structlimelight_1_1OCRTarget.html#ab59f3cfad7979b2ce4bf62de6b2ab9e0',1,'limelight::OCRTarget']]],
   ['pythonoutput_19',['pythonOutput',['../classlimelight_1_1LimelightResults.html#ae9adce91038e6cc5ecf1f03a2cdfeca6',1,'limelight::LimelightResults']]]
 ];

@@ -9,23 +9,10 @@ import org.wpilib.math.linalg.Vector;
 import org.wpilib.math.numbers.N3;
 
 /**
- * A reusable configuration object for rejection filters and standard deviation scaling. Start from
- * a factory ({@link #defaultMT1()}, {@link #defaultMT2()}, {@link #noFiltering()}) or from a new
- * instance. Chain the with* methods. Attach the result with {@link
- * Limelight#withPoseEstimateConfig_MT1} or {@link Limelight#withPoseEstimateConfig_MT2}.
- *
- * <p>A new instance accepts every estimate that decoded with a pose and a timestamp and has at
- * least one fielded tag. It uses the same standard deviation model as {@link #defaultMT2()}.
- *
- * <pre>
- * new Limelight("limelight")
- *     .withPoseEstimateConfig_MT1(PoseEstimateConfig.defaultMT1()
- *         .withMinTagCount(2)
- *         .withFieldBounds(17.55, 8.05))
- *     .withPoseEstimateConfig_MT2(PoseEstimateConfig.defaultMT2()
- *         .withMaxAvgTagDistance(4.0)
- *         .withFieldBounds(17.55, 8.05));
- * </pre>
+ * Reusable rejection filter and standard-deviation scaling configuration for pose estimates. Start
+ * from {@link #defaultMT1()}, {@link #defaultMT2()}, or {@link #noFiltering()}, chain {@code with*}
+ * methods, and attach via {@link Limelight#withPoseEstimateConfigMT1} or {@link
+ * Limelight#withPoseEstimateConfigMT2}.
  */
 public class PoseEstimateConfig {
   /** Rejection flag: too few contributing tags. */
@@ -49,29 +36,20 @@ public class PoseEstimateConfig {
   /** Rejection flag set by the library: a value needed for fusion was NaN or infinite. */
   public static final int REJECT_NONFINITE = 1 << 6;
 
-  /**
-   * Rejection flag set by the library: no usable capture timestamp. For example, an envelope
-   * decoded with {@link Limelight#decode(byte[])} has no receive time
-   */
+  /** Rejection flag: no usable capture timestamp. */
   public static final int REJECT_NO_TIMESTAMP = 1 << 7;
 
-  /**
-   * Rejection flag set by the library: the pose array was absent or too short, or it was the
-   * all-zero value the camera sends when it has no estimate.
-   */
+  /** Rejection flag: pose array absent, too short, or all-zero. */
   public static final int REJECT_MISSING_POSE = 1 << 8;
 
-  /**
-   * Rejection flag set by the library: tags contributed but the reported tag distance was zero or
-   * negative.
-   */
+  /** Rejection flag: reported tag distance was zero or negative. */
   public static final int REJECT_BAD_METADATA = 1 << 9;
 
-  /**
-   * Rejection flag set by the library: fiducials were visible but none contributed to pose
-   * estimation.
-   */
-  public static final int REJECT_NO_FIELDED_TAGS = 1 << 11;
+  /** Rejection flag: fiducials visible but none contributed to pose. */
+  public static final int REJECT_NO_FIELDED_TAGS = 1 << 10;
+
+  /** Rejection flag: live frame is older than the camera stale threshold. */
+  public static final int REJECT_STALE = 1 << 11;
 
   private int minTagCount = 1;
   private double maxSingleTagAmbiguity = 1.0;
@@ -86,9 +64,9 @@ public class PoseEstimateConfig {
   public PoseEstimateConfig() {}
 
   /**
-   * Creates an independent copy of another configuration.
+   * Creates an independent copy of another configuration (null gives defaults).
    *
-   * @param other The configuration to copy. Null gives the default values
+   * @param other Configuration to copy.
    */
   public PoseEstimateConfig(PoseEstimateConfig other) {
     if (other == null) {
@@ -115,9 +93,10 @@ public class PoseEstimateConfig {
   }
 
   /**
-   * Requires at least this many contributing tags. The count uses the {@link
-   * FiducialTarget#fielded} flags. At least one fielded tag is always required. Use {@code
-   * withMinTagCount(2)} to ignore single-tag MT1 estimates.
+   * Requires at least this many fielded contributing tags (minimum 1).
+   *
+   * @param minTagCount Minimum contributing tag count.
+   * @return This config for chaining.
    */
   public PoseEstimateConfig withMinTagCount(int minTagCount) {
     this.minTagCount = Math.max(1, minTagCount);
@@ -125,8 +104,10 @@ public class PoseEstimateConfig {
   }
 
   /**
-   * Rejects single-tag estimates when the ambiguity of the fielded tag is above this value (0-1). A
-   * value of 1 disables this check.
+   * Rejects single-tag estimates above this ambiguity (0-1; 1 disables).
+   *
+   * @param maxSingleTagAmbiguity Maximum single-tag ambiguity.
+   * @return This config for chaining.
    */
   public PoseEstimateConfig withMaxSingleTagAmbiguity(double maxSingleTagAmbiguity) {
     this.maxSingleTagAmbiguity = Limelight.clampArg(maxSingleTagAmbiguity, 0, 1, 1);
@@ -134,11 +115,10 @@ public class PoseEstimateConfig {
   }
 
   /**
-   * Rejects single-tag estimates when the tag is farther than this distance in meters. Single-tag
-   * estimates lose accuracy with distance faster than multi-tag estimates. Set this value tighter
-   * than {@link #withMaxAvgTagDistance}. For example, allow multi-tag estimates to 6 m and
-   * single-tag estimates to 2.5 m. Applies only when exactly one tag contributes. 0 disables this
-   * check.
+   * Rejects single-tag estimates beyond this distance in meters (0 disables).
+   *
+   * @param maxSingleTagDistanceMeters Maximum single-tag distance in meters.
+   * @return This config for chaining.
    */
   public PoseEstimateConfig withMaxSingleTagDistance(double maxSingleTagDistanceMeters) {
     this.maxSingleTagDistance = Limelight.clampArg(maxSingleTagDistanceMeters, 0, Double.MAX_VALUE);
@@ -146,8 +126,10 @@ public class PoseEstimateConfig {
   }
 
   /**
-   * Rejects estimates when the average tag distance is above this value in meters. A value of 0
-   * disables this check.
+   * Rejects estimates with average tag distance above this limit in meters (0 disables).
+   *
+   * @param maxAvgTagDistanceMeters Maximum average tag distance in meters.
+   * @return This config for chaining.
    */
   public PoseEstimateConfig withMaxAvgTagDistance(double maxAvgTagDistanceMeters) {
     this.maxAvgTagDistance = Limelight.clampArg(maxAvgTagDistanceMeters, 0, Double.MAX_VALUE);
@@ -155,8 +137,10 @@ public class PoseEstimateConfig {
   }
 
   /**
-   * Rejects estimates when the average tag area (percentage of image) is below this value. A value
-   * of 0 disables this check.
+   * Rejects estimates with average tag area (%) below this limit (0 disables).
+   *
+   * @param minAvgTagArea Minimum average tag area percentage.
+   * @return This config for chaining.
    */
   public PoseEstimateConfig withMinAvgTagArea(double minAvgTagArea) {
     this.minAvgTagArea = Limelight.clampArg(minAvgTagArea, 0, 100);
@@ -164,13 +148,14 @@ public class PoseEstimateConfig {
   }
 
   /**
-   * Rejects estimates outside the field. Corner origins (wpiblue, wpired) span [0, length] x [0,
-   * width].
+   * Rejects estimates outside the configured field bounds (0 disables). For WPILib corner origins
+   * the bounds are [0, fieldLengthMeters] x [0, fieldWidthMeters]; for {@link
+   * PoseEstimateType#MT1_CENTERED} and {@link PoseEstimateType#MT2_CENTERED} they are centered on
+   * the origin.
    *
-   * <p>A zero length or width disables this check.
-   *
-   * @param fieldLengthMeters Field length (x extent) in meters
-   * @param fieldWidthMeters Field width (y extent) in meters
+   * @param fieldLengthMeters Field length in meters.
+   * @param fieldWidthMeters Field width in meters.
+   * @return This config for chaining.
    */
   public PoseEstimateConfig withFieldBounds(double fieldLengthMeters, double fieldWidthMeters) {
     this.fieldLengthMeters = Limelight.clampArg(fieldLengthMeters, 0, Double.MAX_VALUE);
@@ -179,12 +164,10 @@ public class PoseEstimateConfig {
   }
 
   /**
-   * Sets the margin for the field bounds check. The default is 0.5. A positive margin accepts poses
-   * up to that distance outside the field. This allows small localization errors at the walls. A
-   * negative margin requires poses at least that distance inside the field walls.
+   * Sets margin outside field bounds in meters (default 0.5; negative insets).
    *
-   * @param marginMeters Margin in meters. Negative values are an inset. NaN becomes 0. Infinite
-   *     values clamp to the largest finite margin
+   * @param marginMeters Margin in meters.
+   * @return This config for chaining.
    */
   public PoseEstimateConfig withFieldBoundsMargin(double marginMeters) {
     this.fieldBoundsMarginMeters =
@@ -192,12 +175,12 @@ public class PoseEstimateConfig {
     return this;
   }
 
-  void applyTo(PoseEstimate estimate) {
+  void applyTo(PoseEstimate.Builder estimate) {
     estimate.stdDevs = compute(estimate);
     estimate.rejectionFlags |= evaluate(estimate);
   }
 
-  private int evaluate(PoseEstimate estimate) {
+  private int evaluate(PoseEstimate.Builder estimate) {
     int flags = 0;
     double maxFieldedAmbiguity = 0;
     boolean nonFiniteAmbiguity = false;
@@ -236,11 +219,18 @@ public class PoseEstimateConfig {
     if (fieldLengthMeters > 0 && fieldWidthMeters > 0) {
       double x = estimate.pose.getX();
       double y = estimate.pose.getY();
+      boolean centered =
+          estimate.type == PoseEstimateType.MT1_CENTERED
+              || estimate.type == PoseEstimateType.MT2_CENTERED;
+      double minX = centered ? -fieldLengthMeters / 2.0 : 0.0;
+      double maxX = centered ? fieldLengthMeters / 2.0 : fieldLengthMeters;
+      double minY = centered ? -fieldWidthMeters / 2.0 : 0.0;
+      double maxY = centered ? fieldWidthMeters / 2.0 : fieldWidthMeters;
       boolean outOfBounds =
-          x < -fieldBoundsMarginMeters
-              || x > fieldLengthMeters + fieldBoundsMarginMeters
-              || y < -fieldBoundsMarginMeters
-              || y > fieldWidthMeters + fieldBoundsMarginMeters;
+          x < minX - fieldBoundsMarginMeters
+              || x > maxX + fieldBoundsMarginMeters
+              || y < minY - fieldBoundsMarginMeters
+              || y > maxY + fieldBoundsMarginMeters;
       if (outOfBounds) {
         flags |= REJECT_FIELD_BOUNDS;
       }
@@ -249,10 +239,10 @@ public class PoseEstimateConfig {
   }
 
   /**
-   * Returns the rejection flags as readable text, for example "TAG_COUNT|AMBIGUITY".
+   * Formats rejection flags as pipe-separated names, or empty if accepted.
    *
-   * @return The rejection flags as readable text, for example "TAG_COUNT|AMBIGUITY". Empty if the
-   *     estimate was accepted
+   * @param flags Rejection flag bitmask.
+   * @return Pipe-separated flag names, or empty string if zero.
    */
   public static String describeRejection(int flags) {
     if (flags == 0) {
@@ -286,12 +276,9 @@ public class PoseEstimateConfig {
   public static final double MIN_THETA_STD_DEV = 0.01;
 
   /**
-   * The MegaTag1 defaults. The library uses these when you do not provide an MT1 configuration.
-   * Single-tag estimates must pass the ambiguity gate (0.7) and the distance gate (3 m). MT1
-   * computes the full pose from tag geometry only. Heading is not fused. XY standard deviation =
-   * 0.5 * tagDistanceMeters / sqrt(fieldedTagCount), with a minimum of 0.0001 m. These are untuned
-   * initial values. Tune them on your robot. Start from this configuration and chain changes:
-   * {@code PoseEstimateConfig.defaultMT1().withFieldBounds(...)}.
+   * Default MegaTag1 configuration (0.7 ambiguity, 3 m single-tag, untrusted heading).
+   *
+   * @return Default MegaTag1 configuration.
    */
   public static PoseEstimateConfig defaultMT1() {
     return new PoseEstimateConfig()
@@ -301,31 +288,29 @@ public class PoseEstimateConfig {
   }
 
   /**
-   * The MegaTag2 defaults. The library uses these when you do not provide an MT2 configuration.
-   * There are no acceptance gates. Gyro-fused MT2 is robust, and structural validation still
-   * applies. Heading is not fused. XY standard deviation = 0.3 * tagDistanceMeters /
-   * sqrt(fieldedTagCount), with a minimum of 0.0001 m. These are untuned initial values. Tune them
-   * on your robot. Start from this configuration and chain changes.
+   * Default MegaTag2 configuration (no acceptance gates, untrusted heading).
+   *
+   * @return Default MegaTag2 configuration.
    */
   public static PoseEstimateConfig defaultMT2() {
     return new PoseEstimateConfig().withStdDevXY(0.3);
   }
 
   /**
-   * Accepts every estimate that decoded with a pose and a timestamp. Uses a fixed 0.5 m XY standard
-   * deviation. Heading is untrusted.
+   * Accepts all structurally valid estimates with fixed 0.5 m XY and untrusted heading.
+   *
+   * @return Unfiltered configuration.
    */
   public static PoseEstimateConfig noFiltering() {
     return noFiltering(0.5, UNTRUSTED);
   }
 
   /**
-   * Accepts every estimate that decoded with a pose and a timestamp. Uses the fixed standard
-   * deviations that you select.
+   * Accepts all structurally valid estimates with fixed standard deviations.
    *
-   * @param xyStdDevMeters Fixed XY standard deviation in meters
-   * @param thetaStdDevRadians Fixed heading standard deviation in radians. Pass {@link #UNTRUSTED}
-   *     to exclude vision heading from fusion
+   * @param xyStdDevMeters Fixed XY standard deviation in meters.
+   * @param thetaStdDevRadians Fixed heading standard deviation in radians.
+   * @return Unfiltered configuration.
    */
   public static PoseEstimateConfig noFiltering(double xyStdDevMeters, double thetaStdDevRadians) {
     return new PoseEstimateConfig()
@@ -347,15 +332,24 @@ public class PoseEstimateConfig {
   private double maxThetaStdDev = UNTRUSTED;
 
   /**
-   * Sets the base XY standard deviation in meters. When distance scaling is active, this value is
-   * per meter of average tag distance.
+   * Sets base XY standard deviation in meters.
+   *
+   * @param baseMeters Base XY standard deviation in meters.
+   * @return This config for chaining.
    */
   public PoseEstimateConfig withStdDevXY(double baseMeters) {
     this.xyStdDev = Limelight.clampArg(baseMeters, MIN_XY_STD_DEV, UNTRUSTED, UNTRUSTED);
     return this;
   }
 
-  /** Sets the base XY standard deviation. Clamps the computed value to [min, max] meters. */
+  /**
+   * Sets base XY standard deviation clamped to [minMeters, maxMeters].
+   *
+   * @param baseMeters Base XY standard deviation in meters.
+   * @param minMeters Minimum clamped XY standard deviation in meters.
+   * @param maxMeters Maximum clamped XY standard deviation in meters.
+   * @return This config for chaining.
+   */
   public PoseEstimateConfig withStdDevXY(double baseMeters, double minMeters, double maxMeters) {
     withStdDevXY(baseMeters);
     double lo = Limelight.clampArg(minMeters, MIN_XY_STD_DEV, UNTRUSTED, MIN_XY_STD_DEV);
@@ -366,9 +360,10 @@ public class PoseEstimateConfig {
   }
 
   /**
-   * Sets the base heading standard deviation in radians. The default excludes vision heading from
-   * fusion. Lower this value only to fuse vision heading. The minimum is {@link #MIN_THETA_STD_DEV}
-   * radians.
+   * Sets base heading standard deviation in radians (minimum {@link #MIN_THETA_STD_DEV}).
+   *
+   * @param baseRadians Base heading standard deviation in radians.
+   * @return This config for chaining.
    */
   public PoseEstimateConfig withStdDevTheta(double baseRadians) {
     this.thetaStdDev = Limelight.clampArg(baseRadians, MIN_THETA_STD_DEV, UNTRUSTED, UNTRUSTED);
@@ -376,8 +371,12 @@ public class PoseEstimateConfig {
   }
 
   /**
-   * Sets the base heading standard deviation. Clamps the computed value to [min, max] radians. The
-   * minimum is {@link #MIN_THETA_STD_DEV} radians.
+   * Sets base heading standard deviation clamped to [minRadians, maxRadians].
+   *
+   * @param baseRadians Base heading standard deviation in radians.
+   * @param minRadians Minimum clamped heading standard deviation in radians.
+   * @param maxRadians Maximum clamped heading standard deviation in radians.
+   * @return This config for chaining.
    */
   public PoseEstimateConfig withStdDevTheta(
       double baseRadians, double minRadians, double maxRadians) {
@@ -390,8 +389,10 @@ public class PoseEstimateConfig {
   }
 
   /**
-   * Scales the standard deviations by avgTagDistance^exponent. 1 = linear (default). 2 = quadratic.
-   * 0 = no distance scaling.
+   * Scales standard deviations by avgTagDistance^exponent (0 disables).
+   *
+   * @param exponent Distance scaling exponent.
+   * @return This config for chaining.
    */
   public PoseEstimateConfig withStdDevDistanceScaling(double exponent) {
     this.distanceExponent = Limelight.clampArg(exponent, 0, 10, 1);
@@ -399,9 +400,12 @@ public class PoseEstimateConfig {
   }
 
   /**
-   * Same as {@link #withStdDevDistanceScaling(double)}. Clamps the tag distance to [min, max]
-   * meters before the exponent applies. Tags closer than min scale as if at min. Tags farther than
-   * max scale as if at max.
+   * Scales standard deviations by clamped avgTagDistance^exponent.
+   *
+   * @param exponent Distance scaling exponent.
+   * @param minMeters Minimum clamped distance in meters.
+   * @param maxMeters Maximum clamped distance in meters.
+   * @return This config for chaining.
    */
   public PoseEstimateConfig withStdDevDistanceScaling(
       double exponent, double minMeters, double maxMeters) {
@@ -414,15 +418,17 @@ public class PoseEstimateConfig {
   }
 
   /**
-   * Divides the standard deviations by fieldedTagCount^exponent. The default 0.5 divides by the
-   * square root of the fielded tag count. 0 disables this.
+   * Divides standard deviations by fieldedTagCount^exponent (default 0.5).
+   *
+   * @param exponent Tag-count divisor exponent.
+   * @return This config for chaining.
    */
   public PoseEstimateConfig withStdDevTagCountDivision(double exponent) {
     this.tagCountExponent = Limelight.clampArg(exponent, 0, 10, 0.5);
     return this;
   }
 
-  private Vector<N3> compute(PoseEstimate estimate) {
+  private Vector<N3> compute(PoseEstimate.Builder estimate) {
     double scale = 1.0;
     if (distanceExponent != 0) {
       if (!Double.isFinite(estimate.avgTagDistanceMeters) || estimate.avgTagDistanceMeters <= 0) {

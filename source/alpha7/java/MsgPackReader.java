@@ -307,7 +307,7 @@ final class MsgPackReader {
       skipValues(b & 0x0F); // fixarray
       return;
     }
-    if (b >= 0x80 && b <= 0x8F) {
+    if (b <= 0x8F) {
       skipValues(2 * (b & 0x0F)); // fixmap
       return;
     }

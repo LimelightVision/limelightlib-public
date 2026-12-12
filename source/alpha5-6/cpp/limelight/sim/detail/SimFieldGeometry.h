@@ -25,6 +25,7 @@
 #include "wpi/math/geometry/Transform3d.hpp"
 #include "wpi/math/geometry/Translation3d.hpp"
 #include "wpi/units/length.hpp"
+#include "wpi/util/Base64.hpp"
 
 namespace limelight::sim::detail {
 
@@ -52,7 +53,6 @@ class SimFieldGeometry {
 
   struct Mesh {
     std::string name;
-    int rgb = 0x9A9A9A;
     bool occludes = true;
     std::vector<double> vertices;
     std::vector<int> triangles;
@@ -65,7 +65,7 @@ class SimFieldGeometry {
   std::vector<Mesh> meshes;
   std::vector<std::string> warnings;
 
-  static SimFieldGeometry Parse(const JsonValue::Object& map) {
+  static SimFieldGeometry Parse(const JsonObject& map) {
     SimFieldGeometry geometry;
     std::string encoded = JsonString(map, "glbBase64", "");
     if (encoded.empty()) {
@@ -118,7 +118,7 @@ class SimFieldGeometry {
           std::string_view text{
               reinterpret_cast<const char*>(bytes.data() + start), length};
           jsonRoot = ParseJson(text);
-          if (!jsonRoot.IsObject()) {
+          if (!jsonRoot.is_object()) {
             warnings.push_back("glTF JSON chunk is not an object");
             return;
           }
@@ -133,27 +133,28 @@ class SimFieldGeometry {
         warnings.push_back("glTF file has no JSON chunk");
         return;
       }
-      const JsonValue::Object& json = jsonRoot.AsObject();
+      const JsonObject& json = jsonRoot.get_object();
       if (!List(json, "extensionsRequired").empty()) {
         warnings.push_back("glTF file requires unsupported extensions");
         return;
       }
-      const JsonValue::Array& nodes = List(json, "nodes");
-      const JsonValue::Array& meshList = List(json, "meshes");
-      const JsonValue::Array& accessors = List(json, "accessors");
-      const JsonValue::Array& views = List(json, "bufferViews");
-      const JsonValue::Array& materials = List(json, "materials");
-      const JsonValue::Array& scenes = List(json, "scenes");
+      const JsonArray& nodes = List(json, "nodes");
+      const JsonArray& meshList = List(json, "meshes");
+      const JsonArray& accessors = List(json, "accessors");
+      const JsonArray& views = List(json, "bufferViews");
+      const JsonArray& materials = List(json, "materials");
+      const JsonArray& scenes = List(json, "scenes");
 
+      int remaining = 1024;
       if (!scenes.empty()) {
-        int sceneIndex = static_cast<int>(JsonNumber(json, "scene", 0));
+        int sceneIndex = JsonInt(json, "scene", 0);
         if (sceneIndex >= 0 &&
             static_cast<size_t>(sceneIndex) < scenes.size() &&
-            scenes[sceneIndex].IsObject()) {
-          const JsonValue::Object& scene = scenes[sceneIndex].AsObject();
+            scenes[sceneIndex].is_object()) {
+          const JsonObject& scene = scenes[sceneIndex].get_object();
           for (double rootIdx : JsonNumbers(scene, "nodes")) {
-            Visit(nodes, static_cast<int>(rootIdx), Identity(), meshList,
-                  accessors, views, materials, bin, hasBin, 0);
+            Visit(nodes, SafeInt(rootIdx), Identity(), meshList, accessors,
+                  views, materials, bin, hasBin, 0, remaining);
           }
           return;
         }
@@ -161,17 +162,17 @@ class SimFieldGeometry {
 
       std::set<int> children;
       for (const JsonValue& nodeVal : nodes) {
-        if (!nodeVal.IsObject()) {
+        if (!nodeVal.is_object()) {
           continue;
         }
-        for (double child : JsonNumbers(nodeVal.AsObject(), "children")) {
-          children.insert(static_cast<int>(child));
+        for (double child : JsonNumbers(nodeVal.get_object(), "children")) {
+          children.insert(SafeInt(child));
         }
       }
       for (size_t i = 0; i < nodes.size(); ++i) {
         if (!children.contains(static_cast<int>(i))) {
           Visit(nodes, static_cast<int>(i), Identity(), meshList, accessors,
-                views, materials, bin, hasBin, 0);
+                views, materials, bin, hasBin, 0, remaining);
         }
       }
     } catch (const std::exception& ex) {
@@ -179,28 +180,6 @@ class SimFieldGeometry {
                          ex.what());
       meshes.clear();
     }
-  }
-
-  double GroundHeight(double x, double y, double fromZ) const {
-    std::array<double, 3> p{x, y, fromZ};
-    std::array<double, 3> d{0.0, 0.0, -(fromZ + 0.5)};
-    double best = 0.0;
-    for (const Mesh& mesh : meshes) {
-      if (!SegmentTouchesBox(p, d, mesh.min, mesh.max)) {
-        continue;
-      }
-      const auto& v = mesh.vertices;
-      const auto& t = mesh.triangles;
-      for (size_t i = 0; i + 2 < t.size(); i += 3) {
-        double hit = HitTriangle(p, d, v, static_cast<size_t>(3 * t[i]),
-                                 static_cast<size_t>(3 * t[i + 1]),
-                                 static_cast<size_t>(3 * t[i + 2]));
-        if (hit >= 0.0 && hit <= 1.0) {
-          best = std::max(best, p[2] + hit * d[2]);
-        }
-      }
-    }
-    return best;
   }
 
   bool Blocks(const wpi::math::Translation3d& from,
@@ -285,25 +264,6 @@ class SimFieldGeometry {
   static constexpr uint32_t kChunkJson = 0x4E4F534Au;
   static constexpr uint32_t kChunkBin = 0x004E4942u;
 
-  static int Base64Value(unsigned char c) {
-    if (c >= 'A' && c <= 'Z') {
-      return c - 'A';
-    }
-    if (c >= 'a' && c <= 'z') {
-      return c - 'a' + 26;
-    }
-    if (c >= '0' && c <= '9') {
-      return c - '0' + 52;
-    }
-    if (c == '+') {
-      return 62;
-    }
-    if (c == '/') {
-      return 63;
-    }
-    return -1;
-  }
-
   static bool DecodeBase64(std::string_view input, std::vector<uint8_t>& out) {
     std::string cleaned;
     cleaned.reserve(input.size());
@@ -316,34 +276,11 @@ class SimFieldGeometry {
       cleaned.push_back('=');
     }
     out.clear();
-    out.reserve((cleaned.size() / 4) * 3);
-    for (size_t i = 0; i < cleaned.size(); i += 4) {
-      int a = Base64Value(static_cast<unsigned char>(cleaned[i]));
-      int b = Base64Value(static_cast<unsigned char>(cleaned[i + 1]));
-      bool padC = cleaned[i + 2] == '=';
-      bool padD = cleaned[i + 3] == '=';
-      int c =
-          padC ? 0 : Base64Value(static_cast<unsigned char>(cleaned[i + 2]));
-      int d =
-          padD ? 0 : Base64Value(static_cast<unsigned char>(cleaned[i + 3]));
-      if (a < 0 || b < 0 || c < 0 || d < 0 || (padC && !padD)) {
-        return false;
-      }
-      if ((padC || padD) && i + 4 < cleaned.size()) {
-        return false;
-      }
-      uint32_t triple =
-          (static_cast<uint32_t>(a) << 18) | (static_cast<uint32_t>(b) << 12) |
-          (static_cast<uint32_t>(c) << 6) | static_cast<uint32_t>(d);
-      out.push_back(static_cast<uint8_t>((triple >> 16) & 0xFFu));
-      if (!padC) {
-        out.push_back(static_cast<uint8_t>((triple >> 8) & 0xFFu));
-      }
-      if (!padD) {
-        out.push_back(static_cast<uint8_t>(triple & 0xFFu));
-      }
+    if (cleaned.empty()) {
+      return true;
     }
-    return true;
+    size_t consumed = wpi::util::Base64Decode(cleaned, &out);
+    return consumed == cleaned.size();
   }
 
   static uint16_t ReadU16(std::span<const uint8_t> buf, size_t offset) {
@@ -372,11 +309,10 @@ class SimFieldGeometry {
     return out;
   }
 
-  static const JsonValue::Array& List(const JsonValue::Object& obj,
-                                      std::string_view key) {
-    static const JsonValue::Array kEmpty;
+  static const JsonArray& List(const JsonObject& obj, std::string_view key) {
+    static const JsonArray kEmpty;
     const JsonValue* v = JsonFind(obj, key);
-    return (v != nullptr && v->IsArray()) ? v->AsArray() : kEmpty;
+    return (v != nullptr && v->is_array()) ? v->get_array() : kEmpty;
   }
 
   static std::array<double, 16> Identity() {
@@ -398,7 +334,7 @@ class SimFieldGeometry {
     return out;
   }
 
-  static std::array<double, 16> LocalMatrix(const JsonValue::Object& node) {
+  static std::array<double, 16> LocalMatrix(const JsonObject& node) {
     std::vector<double> matrix = JsonNumbers(node, "matrix");
     if (matrix.size() == 16) {
       std::array<double, 16> out{};
@@ -447,58 +383,51 @@ class SimFieldGeometry {
     return m;
   }
 
-  static int Channel(double linear) {
-    double clamped = std::clamp(linear, 0.0, 1.0);
-    return static_cast<int>(std::llround(std::pow(clamped, 1.0 / 2.2) * 255.0));
-  }
-
-  void Visit(const JsonValue::Array& nodes, int index,
-             const std::array<double, 16>& parent,
-             const JsonValue::Array& meshList,
-             const JsonValue::Array& accessors, const JsonValue::Array& views,
-             const JsonValue::Array& materials, std::span<const uint8_t> bin,
-             bool hasBin, int depth) {
-    if (depth > 32 || index < 0 || static_cast<size_t>(index) >= nodes.size() ||
-        !nodes[index].IsObject()) {
+  void Visit(const JsonArray& nodes, int index,
+             const std::array<double, 16>& parent, const JsonArray& meshList,
+             const JsonArray& accessors, const JsonArray& views,
+             const JsonArray& materials, std::span<const uint8_t> bin,
+             bool hasBin, int depth, int& remaining) {
+    if (depth > 32 || remaining-- <= 0 || index < 0 ||
+        static_cast<size_t>(index) >= nodes.size() ||
+        !nodes[index].is_object()) {
       return;
     }
-    const JsonValue::Object& node = nodes[index].AsObject();
+    const JsonObject& node = nodes[index].get_object();
     std::array<double, 16> world = Multiply(parent, LocalMatrix(node));
-    int meshIndex = static_cast<int>(JsonNumber(node, "mesh", -1));
+    int meshIndex = JsonInt(node, "mesh", -1);
     if (meshIndex >= 0 && static_cast<size_t>(meshIndex) < meshList.size() &&
-        meshList[meshIndex].IsObject()) {
-      const JsonValue::Object& mesh = meshList[meshIndex].AsObject();
+        meshList[meshIndex].is_object()) {
+      const JsonObject& mesh = meshList[meshIndex].get_object();
       std::string defaultName =
           JsonString(node, "name", "mesh" + std::to_string(meshIndex));
       std::string name = JsonString(mesh, "name", defaultName);
       for (const JsonValue& primVal : List(mesh, "primitives")) {
-        if (primVal.IsObject()) {
-          AddPrimitive(name, primVal.AsObject(), world, accessors, views,
+        if (primVal.is_object()) {
+          AddPrimitive(name, primVal.get_object(), world, accessors, views,
                        materials, bin, hasBin);
         }
       }
     }
     for (double child : JsonNumbers(node, "children")) {
-      Visit(nodes, static_cast<int>(child), world, meshList, accessors, views,
-            materials, bin, hasBin, depth + 1);
+      Visit(nodes, SafeInt(child), world, meshList, accessors, views, materials,
+            bin, hasBin, depth + 1, remaining);
     }
   }
 
-  void AddPrimitive(const std::string& name, const JsonValue::Object& primitive,
+  void AddPrimitive(const std::string& name, const JsonObject& primitive,
                     const std::array<double, 16>& world,
-                    const JsonValue::Array& accessors,
-                    const JsonValue::Array& views,
-                    const JsonValue::Array& materials,
-                    std::span<const uint8_t> bin, bool hasBin) {
+                    const JsonArray& accessors, const JsonArray& views,
+                    const JsonArray& materials, std::span<const uint8_t> bin,
+                    bool hasBin) {
     if (JsonNumber(primitive, "mode", 4.0) != 4.0) {
       return;
     }
     const JsonValue* attrVal = JsonFind(primitive, "attributes");
-    if (attrVal == nullptr || !attrVal->IsObject()) {
+    if (attrVal == nullptr || !attrVal->is_object()) {
       return;
     }
-    int positionIndex =
-        static_cast<int>(JsonNumber(attrVal->AsObject(), "POSITION", -1));
+    int positionIndex = JsonInt(attrVal->get_object(), "POSITION", -1);
     if (positionIndex < 0 || !hasBin) {
       return;
     }
@@ -530,7 +459,7 @@ class SimFieldGeometry {
     }
 
     std::vector<int> triangles;
-    int indicesIndex = static_cast<int>(JsonNumber(primitive, "indices", -1));
+    int indicesIndex = JsonInt(primitive, "indices", -1);
     if (indicesIndex >= 0) {
       triangles = Ints(accessors, views, bin, indicesIndex);
     } else {
@@ -548,23 +477,18 @@ class SimFieldGeometry {
       }
     }
 
-    int rgb = 0x9A9A9A;
     bool occludes = true;
-    int materialIndex = static_cast<int>(JsonNumber(primitive, "material", -1));
+    int materialIndex = JsonInt(primitive, "material", -1);
     if (materialIndex >= 0 &&
         static_cast<size_t>(materialIndex) < materials.size() &&
-        materials[materialIndex].IsObject()) {
-      const JsonValue::Object& material = materials[materialIndex].AsObject();
+        materials[materialIndex].is_object()) {
+      const JsonObject& material = materials[materialIndex].get_object();
       std::string alphaMode = JsonString(material, "alphaMode", "OPAQUE");
       double alpha = 1.0;
       const JsonValue* pbrVal = JsonFind(material, "pbrMetallicRoughness");
-      if (pbrVal != nullptr && pbrVal->IsObject()) {
+      if (pbrVal != nullptr && pbrVal->is_object()) {
         std::vector<double> color =
-            JsonNumbers(pbrVal->AsObject(), "baseColorFactor");
-        if (color.size() >= 3) {
-          rgb = (Channel(color[0]) << 16) | (Channel(color[1]) << 8) |
-                Channel(color[2]);
-        }
+            JsonNumbers(pbrVal->get_object(), "baseColorFactor");
         if (color.size() >= 4) {
           alpha = color[3];
         }
@@ -573,108 +497,123 @@ class SimFieldGeometry {
     }
 
     if (!triangles.empty()) {
-      meshes.push_back(Mesh{name, rgb, occludes, std::move(vertices),
+      meshes.push_back(Mesh{name, occludes, std::move(vertices),
                             std::move(triangles), minBounds, maxBounds});
     }
   }
 
-  std::vector<float> Floats(const JsonValue::Array& accessors,
-                            const JsonValue::Array& views,
+  static bool JsonSize(const JsonObject& obj, std::string_view key, size_t max,
+                       size_t& out) {
+    double v = JsonNumber(obj, key, 0);
+    if (!std::isfinite(v) || v < 0.0 || v > static_cast<double>(max)) {
+      return false;
+    }
+    out = static_cast<size_t>(v);
+    return true;
+  }
+
+  std::vector<float> Floats(const JsonArray& accessors, const JsonArray& views,
                             std::span<const uint8_t> bin, int index) {
     if (index < 0 || static_cast<size_t>(index) >= accessors.size() ||
-        !accessors[index].IsObject()) {
+        !accessors[index].is_object()) {
       return {};
     }
-    const JsonValue::Object& accessor = accessors[index].AsObject();
+    const JsonObject& accessor = accessors[index].get_object();
     if (JsonFind(accessor, "sparse") != nullptr) {
       warnings.push_back("glTF sparse position accessors are not supported");
       return {};
     }
-    int viewIndex = static_cast<int>(JsonNumber(accessor, "bufferView", -1));
+    int viewIndex = JsonInt(accessor, "bufferView", -1);
     if (viewIndex < 0 || static_cast<size_t>(viewIndex) >= views.size() ||
-        !views[viewIndex].IsObject()) {
+        !views[viewIndex].is_object()) {
       return {};
     }
-    int componentType =
-        static_cast<int>(JsonNumber(accessor, "componentType", 5126));
-    if (componentType != 5126 ||
+    if (JsonInt(accessor, "componentType", 5126) != 5126 ||
         JsonString(accessor, "type", "VEC3") != "VEC3") {
       warnings.push_back("glTF position accessor must be FLOAT VEC3");
       return {};
     }
-    const JsonValue::Object& view = views[viewIndex].AsObject();
-    int count = static_cast<int>(JsonNumber(accessor, "count", 0));
-    if (count <= 0) {
-      return {};
-    }
-    constexpr int kComponents = 3;
-    int64_t start = static_cast<int64_t>(JsonNumber(view, "byteOffset", 0)) +
-                    static_cast<int64_t>(JsonNumber(accessor, "byteOffset", 0));
-    int64_t rawStride = static_cast<int64_t>(JsonNumber(view, "byteStride", 0));
-    int64_t stride = rawStride > 0 ? rawStride : 4 * kComponents;
-    if (start < 0 || stride < 4 * kComponents ||
-        start + static_cast<int64_t>(count - 1) * stride + 4 * kComponents >
-            static_cast<int64_t>(bin.size())) {
+    const JsonObject& view = views[viewIndex].get_object();
+    constexpr size_t kComponents = 3;
+    constexpr size_t kElemBytes = 4 * kComponents;
+    size_t count = 0;
+    size_t viewOff = 0;
+    size_t accOff = 0;
+    size_t rawStride = 0;
+    if (!JsonSize(accessor, "count", bin.size(), count) ||
+        !JsonSize(view, "byteOffset", bin.size(), viewOff) ||
+        !JsonSize(accessor, "byteOffset", bin.size(), accOff) ||
+        !JsonSize(view, "byteStride", bin.size(), rawStride)) {
       warnings.push_back("glTF position accessor exceeds buffer bounds");
       return {};
     }
-    std::vector<float> out(static_cast<size_t>(count) * kComponents);
-    for (int i = 0; i < count; ++i) {
-      for (int c = 0; c < kComponents; ++c) {
-        size_t off = static_cast<size_t>(start + i * stride + 4 * c);
-        out[static_cast<size_t>(i * kComponents + c)] = ReadF32(bin, off);
+    if (count == 0) {
+      return {};
+    }
+    size_t stride = rawStride > 0 ? rawStride : kElemBytes;
+    if (bin.size() < kElemBytes || stride < kElemBytes ||
+        viewOff > bin.size() - accOff ||
+        viewOff + accOff > bin.size() - kElemBytes ||
+        count - 1 > (bin.size() - viewOff - accOff - kElemBytes) / stride) {
+      warnings.push_back("glTF position accessor exceeds buffer bounds");
+      return {};
+    }
+    size_t start = viewOff + accOff;
+    std::vector<float> out(count * kComponents);
+    for (size_t i = 0; i < count; ++i) {
+      for (size_t c = 0; c < kComponents; ++c) {
+        out[i * kComponents + c] = ReadF32(bin, start + i * stride + 4 * c);
       }
     }
     return out;
   }
 
-  std::vector<int> Ints(const JsonValue::Array& accessors,
-                        const JsonValue::Array& views,
+  std::vector<int> Ints(const JsonArray& accessors, const JsonArray& views,
                         std::span<const uint8_t> bin, int index) {
     if (index < 0 || static_cast<size_t>(index) >= accessors.size() ||
-        !accessors[index].IsObject()) {
+        !accessors[index].is_object()) {
       return {};
     }
-    const JsonValue::Object& accessor = accessors[index].AsObject();
+    const JsonObject& accessor = accessors[index].get_object();
     if (JsonFind(accessor, "sparse") != nullptr) {
       warnings.push_back("glTF sparse index accessors are not supported");
       return {};
     }
-    int viewIndex = static_cast<int>(JsonNumber(accessor, "bufferView", -1));
+    int viewIndex = JsonInt(accessor, "bufferView", -1);
     if (viewIndex < 0 || static_cast<size_t>(viewIndex) >= views.size() ||
-        !views[viewIndex].IsObject()) {
+        !views[viewIndex].is_object()) {
       return {};
     }
-    const JsonValue::Object& view = views[viewIndex].AsObject();
-    int count = static_cast<int>(JsonNumber(accessor, "count", 0));
-    if (count <= 0) {
-      return {};
-    }
-    int componentType =
-        static_cast<int>(JsonNumber(accessor, "componentType", 5123));
-    int64_t elemSize = 2;
-    if (componentType == 5121) {
-      elemSize = 1;
-    } else if (componentType == 5125) {
-      elemSize = 4;
-    }
-    int64_t start = static_cast<int64_t>(JsonNumber(view, "byteOffset", 0)) +
-                    static_cast<int64_t>(JsonNumber(accessor, "byteOffset", 0));
-    if (start < 0 || start + static_cast<int64_t>(count) * elemSize >
-                         static_cast<int64_t>(bin.size())) {
+    const JsonObject& view = views[viewIndex].get_object();
+    int componentType = JsonInt(accessor, "componentType", 5123);
+    size_t elemSize =
+        componentType == 5121 ? 1 : (componentType == 5125 ? 4 : 2);
+    size_t count = 0;
+    size_t viewOff = 0;
+    size_t accOff = 0;
+    if (!JsonSize(accessor, "count", bin.size(), count) ||
+        !JsonSize(view, "byteOffset", bin.size(), viewOff) ||
+        !JsonSize(accessor, "byteOffset", bin.size(), accOff)) {
       warnings.push_back("glTF index accessor exceeds buffer bounds");
       return {};
     }
-    std::vector<int> out(static_cast<size_t>(count));
-    for (int i = 0; i < count; ++i) {
-      size_t off = static_cast<size_t>(start + i * elemSize);
-      if (componentType == 5121) {
-        out[i] = static_cast<int>(bin[off]);
-      } else if (componentType == 5125) {
-        out[i] = static_cast<int>(ReadI32(bin, off));
-      } else {
-        out[i] = static_cast<int>(ReadU16(bin, off));
-      }
+    if (count == 0) {
+      return {};
+    }
+    if (viewOff > bin.size() - accOff ||
+        count > (bin.size() - viewOff - accOff) / elemSize) {
+      warnings.push_back("glTF index accessor exceeds buffer bounds");
+      return {};
+    }
+    size_t start = viewOff + accOff;
+    std::vector<int> out(count);
+    for (size_t i = 0; i < count; ++i) {
+      size_t off = start + i * elemSize;
+      out[i] =
+          componentType == 5121
+              ? static_cast<int>(bin[off])
+              : (componentType == 5125 ? static_cast<int>(ReadI32(bin, off))
+                                       : static_cast<int>(ReadU16(bin, off)));
     }
     return out;
   }

@@ -204,7 +204,11 @@ final class Json {
       throw error("unexpected character '" + text.charAt(pos) + "'");
     }
     try {
-      return Double.parseDouble(text.substring(start, pos));
+      double value = Double.parseDouble(text.substring(start, pos));
+      if (!Double.isFinite(value)) {
+        throw error("bad number");
+      }
+      return value;
     } catch (NumberFormatException ex) {
       throw error("bad number");
     }

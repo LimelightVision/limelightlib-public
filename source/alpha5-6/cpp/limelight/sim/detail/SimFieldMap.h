@@ -28,29 +28,27 @@ struct SimFieldMap {
   std::vector<Tag> tags;
   double fieldLengthMeters = 16.541;
   double fieldWidthMeters = 8.069;
-  std::string fieldImageBase64;
   SimFieldGeometry geometry;
 
   static SimFieldMap Parse(std::string_view contents) {
     JsonValue root = ParseJson(contents);
-    if (!root.IsObject()) {
+    if (!root.is_object()) {
       throw std::invalid_argument("field map root must be an object");
     }
-    const JsonValue::Object& m = root.AsObject();
+    const JsonObject& m = root.get_object();
     SimFieldMap out;
     out.fieldLengthMeters = JsonNumber(m, "fieldlength", 16.541);
     out.fieldWidthMeters = JsonNumber(m, "fieldwidth", 8.069);
-    out.fieldImageBase64 = JsonString(m, "pngBase64", "");
     out.geometry = SimFieldGeometry::Parse(m);
     const JsonValue* fiducials = JsonFind(m, "fiducials");
-    if (fiducials == nullptr || !fiducials->IsArray()) {
+    if (fiducials == nullptr || !fiducials->is_array()) {
       throw std::invalid_argument("field map has no fiducials array");
     }
-    for (const JsonValue& item : fiducials->AsArray()) {
-      if (!item.IsObject()) {
+    for (const JsonValue& item : fiducials->get_array()) {
+      if (!item.is_object()) {
         continue;
       }
-      const JsonValue::Object& t = item.AsObject();
+      const JsonObject& t = item.get_object();
       std::vector<double> transform = JsonNumbers(t, "transform");
       if (transform.size() != 16) {
         continue;
@@ -65,7 +63,7 @@ struct SimFieldMap {
       if (poi.size() != 3) {
         poi.clear();
       }
-      out.tags.push_back(Tag{static_cast<int>(JsonNumber(t, "id", -1)),
+      out.tags.push_back(Tag{JsonInt(t, "id", -1),
                              JsonString(t, "family", "apriltag3_36h11_classic"),
                              JsonNumber(t, "size", 165.1) / 1000.0, pose,
                              std::move(poi)});
