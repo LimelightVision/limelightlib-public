@@ -110,7 +110,7 @@ public class PoseEstimateConfig {
    * @return This config for chaining.
    */
   public PoseEstimateConfig withMaxSingleTagAmbiguity(double maxSingleTagAmbiguity) {
-    this.maxSingleTagAmbiguity = Limelight.clampArg(maxSingleTagAmbiguity, 0, 1, 1);
+    this.maxSingleTagAmbiguity = Math.clamp(maxSingleTagAmbiguity, 0.0, 1.0);
     return this;
   }
 
@@ -121,7 +121,7 @@ public class PoseEstimateConfig {
    * @return This config for chaining.
    */
   public PoseEstimateConfig withMaxSingleTagDistance(double maxSingleTagDistanceMeters) {
-    this.maxSingleTagDistance = Limelight.clampArg(maxSingleTagDistanceMeters, 0, Double.MAX_VALUE);
+    this.maxSingleTagDistance = Math.clamp(maxSingleTagDistanceMeters, 0.0, Double.MAX_VALUE);
     return this;
   }
 
@@ -132,7 +132,7 @@ public class PoseEstimateConfig {
    * @return This config for chaining.
    */
   public PoseEstimateConfig withMaxAvgTagDistance(double maxAvgTagDistanceMeters) {
-    this.maxAvgTagDistance = Limelight.clampArg(maxAvgTagDistanceMeters, 0, Double.MAX_VALUE);
+    this.maxAvgTagDistance = Math.clamp(maxAvgTagDistanceMeters, 0.0, Double.MAX_VALUE);
     return this;
   }
 
@@ -143,7 +143,7 @@ public class PoseEstimateConfig {
    * @return This config for chaining.
    */
   public PoseEstimateConfig withMinAvgTagArea(double minAvgTagArea) {
-    this.minAvgTagArea = Limelight.clampArg(minAvgTagArea, 0, 100);
+    this.minAvgTagArea = Math.clamp(minAvgTagArea, 0.0, 100.0);
     return this;
   }
 
@@ -158,8 +158,8 @@ public class PoseEstimateConfig {
    * @return This config for chaining.
    */
   public PoseEstimateConfig withFieldBounds(double fieldLengthMeters, double fieldWidthMeters) {
-    this.fieldLengthMeters = Limelight.clampArg(fieldLengthMeters, 0, Double.MAX_VALUE);
-    this.fieldWidthMeters = Limelight.clampArg(fieldWidthMeters, 0, Double.MAX_VALUE);
+    this.fieldLengthMeters = Math.clamp(fieldLengthMeters, 0.0, Double.MAX_VALUE);
+    this.fieldWidthMeters = Math.clamp(fieldWidthMeters, 0.0, Double.MAX_VALUE);
     return this;
   }
 
@@ -170,8 +170,7 @@ public class PoseEstimateConfig {
    * @return This config for chaining.
    */
   public PoseEstimateConfig withFieldBoundsMargin(double marginMeters) {
-    this.fieldBoundsMarginMeters =
-        Double.isNaN(marginMeters) ? 0 : clamp(marginMeters, -Double.MAX_VALUE, Double.MAX_VALUE);
+    this.fieldBoundsMarginMeters = Math.clamp(marginMeters, -Double.MAX_VALUE, Double.MAX_VALUE);
     return this;
   }
 
@@ -250,18 +249,14 @@ public class PoseEstimateConfig {
     }
     StringBuilder sb = new StringBuilder();
     for (int i = 0; i < Limelight.REJECTION_FLAGS.length; i++) {
-      appendFlag(sb, flags, Limelight.REJECTION_FLAGS[i], Limelight.REJECTION_NAMES[i]);
+      if ((flags & Limelight.REJECTION_FLAGS[i]) != 0) {
+        if (sb.length() > 0) {
+          sb.append('|');
+        }
+        sb.append(Limelight.REJECTION_NAMES[i]);
+      }
     }
     return sb.toString();
-  }
-
-  private static void appendFlag(StringBuilder sb, int flags, int flag, String name) {
-    if ((flags & flag) != 0) {
-      if (sb.length() > 0) {
-        sb.append('|');
-      }
-      sb.append(name);
-    }
   }
 
   // ---- Fusion standard deviations ----
@@ -338,7 +333,7 @@ public class PoseEstimateConfig {
    * @return This config for chaining.
    */
   public PoseEstimateConfig withStdDevXY(double baseMeters) {
-    this.xyStdDev = Limelight.clampArg(baseMeters, MIN_XY_STD_DEV, UNTRUSTED, UNTRUSTED);
+    this.xyStdDev = Math.clamp(baseMeters, MIN_XY_STD_DEV, UNTRUSTED);
     return this;
   }
 
@@ -352,8 +347,8 @@ public class PoseEstimateConfig {
    */
   public PoseEstimateConfig withStdDevXY(double baseMeters, double minMeters, double maxMeters) {
     withStdDevXY(baseMeters);
-    double lo = Limelight.clampArg(minMeters, MIN_XY_STD_DEV, UNTRUSTED, MIN_XY_STD_DEV);
-    double hi = Limelight.clampArg(maxMeters, MIN_XY_STD_DEV, UNTRUSTED, UNTRUSTED);
+    double lo = Math.clamp(minMeters, MIN_XY_STD_DEV, UNTRUSTED);
+    double hi = Math.clamp(maxMeters, MIN_XY_STD_DEV, UNTRUSTED);
     this.minXYStdDev = Math.min(lo, hi);
     this.maxXYStdDev = Math.max(lo, hi);
     return this;
@@ -366,7 +361,7 @@ public class PoseEstimateConfig {
    * @return This config for chaining.
    */
   public PoseEstimateConfig withStdDevTheta(double baseRadians) {
-    this.thetaStdDev = Limelight.clampArg(baseRadians, MIN_THETA_STD_DEV, UNTRUSTED, UNTRUSTED);
+    this.thetaStdDev = Math.clamp(baseRadians, MIN_THETA_STD_DEV, UNTRUSTED);
     return this;
   }
 
@@ -381,8 +376,8 @@ public class PoseEstimateConfig {
   public PoseEstimateConfig withStdDevTheta(
       double baseRadians, double minRadians, double maxRadians) {
     withStdDevTheta(baseRadians);
-    double lo = Limelight.clampArg(minRadians, MIN_THETA_STD_DEV, UNTRUSTED, MIN_THETA_STD_DEV);
-    double hi = Limelight.clampArg(maxRadians, MIN_THETA_STD_DEV, UNTRUSTED, UNTRUSTED);
+    double lo = Math.clamp(minRadians, MIN_THETA_STD_DEV, UNTRUSTED);
+    double hi = Math.clamp(maxRadians, MIN_THETA_STD_DEV, UNTRUSTED);
     this.minThetaStdDev = Math.min(lo, hi);
     this.maxThetaStdDev = Math.max(lo, hi);
     return this;
@@ -395,7 +390,7 @@ public class PoseEstimateConfig {
    * @return This config for chaining.
    */
   public PoseEstimateConfig withStdDevDistanceScaling(double exponent) {
-    this.distanceExponent = Limelight.clampArg(exponent, 0, 10, 1);
+    this.distanceExponent = Math.clamp(exponent, 0.0, 10.0);
     return this;
   }
 
@@ -410,8 +405,8 @@ public class PoseEstimateConfig {
   public PoseEstimateConfig withStdDevDistanceScaling(
       double exponent, double minMeters, double maxMeters) {
     withStdDevDistanceScaling(exponent);
-    double lo = Limelight.clampArg(minMeters, 0, Double.MAX_VALUE, 0);
-    double hi = Limelight.clampArg(maxMeters, 0, Double.MAX_VALUE, Double.MAX_VALUE);
+    double lo = Math.clamp(minMeters, 0.0, Double.MAX_VALUE);
+    double hi = Math.clamp(maxMeters, 0.0, Double.MAX_VALUE);
     this.minScalingDistance = Math.min(lo, hi);
     this.maxScalingDistance = Math.max(lo, hi);
     return this;
@@ -424,7 +419,7 @@ public class PoseEstimateConfig {
    * @return This config for chaining.
    */
   public PoseEstimateConfig withStdDevTagCountDivision(double exponent) {
-    this.tagCountExponent = Limelight.clampArg(exponent, 0, 10, 0.5);
+    this.tagCountExponent = Math.clamp(exponent, 0.0, 10.0);
     return this;
   }
 
@@ -435,21 +430,17 @@ public class PoseEstimateConfig {
         return VecBuilder.fill(UNTRUSTED, UNTRUSTED, UNTRUSTED);
       }
       double distance =
-          clamp(estimate.avgTagDistanceMeters, minScalingDistance, maxScalingDistance);
+          Math.clamp(estimate.avgTagDistanceMeters, minScalingDistance, maxScalingDistance);
       scale *= Math.pow(distance, distanceExponent);
     }
     if (tagCountExponent != 0 && estimate.fieldedTagCount > 1) {
       scale /= Math.pow(estimate.fieldedTagCount, tagCountExponent);
     }
-    double xy = clamp(xyStdDev * scale, minXYStdDev, maxXYStdDev);
+    double xy = Math.clamp(xyStdDev * scale, minXYStdDev, maxXYStdDev);
     double theta =
         thetaStdDev >= UNTRUSTED
             ? UNTRUSTED
-            : clamp(thetaStdDev * scale, minThetaStdDev, maxThetaStdDev);
+            : Math.clamp(thetaStdDev * scale, minThetaStdDev, maxThetaStdDev);
     return VecBuilder.fill(xy, xy, theta);
-  }
-
-  private static double clamp(double value, double min, double max) {
-    return Math.max(min, Math.min(max, value));
   }
 }

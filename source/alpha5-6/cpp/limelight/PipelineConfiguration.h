@@ -62,8 +62,7 @@ class PipelineConfiguration {
   LoadStatus GetLoadStatus() const { return m_status; }
 
   /** @return The pipeline configuration file contents, or an empty string when
-   * this instance is not valid. The simulation reads the file through this
-   * accessor. */
+   * this instance is not valid. */
   std::string_view GetContents() const { return m_contents; }
 
   /** @return The configuration's size in bytes, or 0 when invalid */

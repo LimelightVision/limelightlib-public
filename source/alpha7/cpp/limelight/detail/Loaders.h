@@ -7,7 +7,6 @@
 #include <cctype>
 #include <cstddef>
 #include <cstdint>
-#include <cstdio>
 #include <filesystem>
 #include <fstream>
 #include <iterator>
@@ -30,13 +29,8 @@ inline constexpr size_t kMaxPipelineConfigurationOverrideBytes = 4096;
  *  Limelight::MAX_SHARED_MAP_BYTES. */
 inline constexpr size_t kMaxSharedMapBytes = 262144;
 
-// Loader failures print a single line to stdout (flushed, so it shows up in
-// robot service logs) and never throw.
-// Loader warnings go to the Driver Station console like other WPILib
-// warnings.
 inline void WarnLoader(const std::string& message) {
   WPILIB_ReportWarning("Limelight - {}", message);
-  std::fflush(stdout);
 }
 
 inline bool EndsWithIgnoreCase(std::string_view text, std::string_view suffix) {

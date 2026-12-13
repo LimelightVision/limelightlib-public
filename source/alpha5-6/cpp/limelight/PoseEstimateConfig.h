@@ -138,8 +138,6 @@ class PoseEstimateConfig {
   int Evaluate(const PoseEstimate& estimate) const;
   wpi::util::array<double, 3> Compute(const PoseEstimate& estimate) const;
 
-  static double Clamp(double value, double min, double max);
-
   static constexpr double kMinXYStdDev = 0.0001;
 
   int m_minTagCount = 1;

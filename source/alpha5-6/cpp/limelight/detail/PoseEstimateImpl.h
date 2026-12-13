@@ -109,18 +109,18 @@ inline wpi::util::array<double, 3> PoseEstimateConfig::Compute(
       return {UNTRUSTED_XY.value(), UNTRUSTED_XY.value(),
               UNTRUSTED_THETA.value()};
     }
-    double distance = Clamp(estimate.avgTagDistance.value(),
-                            m_minScalingDistance, m_maxScalingDistance);
+    double distance = std::clamp(estimate.avgTagDistance.value(),
+                                 m_minScalingDistance, m_maxScalingDistance);
     scale *= std::pow(distance, m_distanceExponent);
   }
   if (m_tagCountExponent != 0 && estimate.fieldedTagCount > 1) {
     scale /= std::pow(estimate.fieldedTagCount, m_tagCountExponent);
   }
-  double xy = Clamp(m_xyStdDev * scale, m_minXYStdDev, m_maxXYStdDev);
-  double theta =
-      m_thetaStdDev >= UNTRUSTED_THETA.value()
-          ? UNTRUSTED_THETA.value()
-          : Clamp(m_thetaStdDev * scale, m_minThetaStdDev, m_maxThetaStdDev);
+  double xy = std::clamp(m_xyStdDev * scale, m_minXYStdDev, m_maxXYStdDev);
+  double theta = m_thetaStdDev >= UNTRUSTED_THETA.value()
+                     ? UNTRUSTED_THETA.value()
+                     : std::clamp(m_thetaStdDev * scale, m_minThetaStdDev,
+                                  m_maxThetaStdDev);
   return {xy, xy, theta};
 }
 

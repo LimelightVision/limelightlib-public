@@ -385,7 +385,7 @@ public class LimelightResults {
   }
 
   /**
-   * Returns camera pose in robot space (meters, degrees).
+   * Returns camera pose in robot space.
    *
    * @return Camera pose in robot space
    */

@@ -106,7 +106,7 @@ public final class PipelineConfiguration {
 
   /**
    * Returns the pipeline configuration file contents, or an empty string when this instance is not
-   * valid. The simulation reads the file through this accessor.
+   * valid.
    *
    * @return The file contents that will be published
    */

@@ -101,8 +101,7 @@ public final class FieldMap {
   }
 
   /**
-   * Returns the field map file contents, or an empty string when this instance is not valid. The
-   * simulation reads the file through this accessor.
+   * Returns the field map file contents, or an empty string when this instance is not valid.
    *
    * @return The file contents that will be published
    */

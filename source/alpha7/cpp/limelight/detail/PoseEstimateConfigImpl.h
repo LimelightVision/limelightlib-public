@@ -11,7 +11,6 @@
 #include <string>
 
 #include "limelight/PoseEstimateConfig.h"
-#include "limelight/detail/Math.h"
 #include "limelight/detail/RejectionFlags.h"
 
 namespace limelight {
@@ -24,46 +23,44 @@ inline PoseEstimateConfig& PoseEstimateConfig::WithMinTagCount(
 
 inline PoseEstimateConfig& PoseEstimateConfig::WithMaxSingleTagAmbiguity(
     double maxSingleTagAmbiguity) {
-  m_maxSingleTagAmbiguity = detail::ClampArg(maxSingleTagAmbiguity, 0, 1, 1);
+  m_maxSingleTagAmbiguity = std::clamp(maxSingleTagAmbiguity, 0.0, 1.0);
   return *this;
 }
 
 inline PoseEstimateConfig& PoseEstimateConfig::WithMaxSingleTagDistance(
     wpi::units::meter_t maxSingleTagDistance) {
-  m_maxSingleTagDistance = detail::ClampArg(maxSingleTagDistance.value(), 0,
-                                            std::numeric_limits<double>::max());
+  m_maxSingleTagDistance = std::clamp(maxSingleTagDistance.value(), 0.0,
+                                      std::numeric_limits<double>::max());
   return *this;
 }
 
 inline PoseEstimateConfig& PoseEstimateConfig::WithMaxAvgTagDistance(
     wpi::units::meter_t maxAvgTagDistance) {
-  m_maxAvgTagDistance = detail::ClampArg(maxAvgTagDistance.value(), 0,
-                                         std::numeric_limits<double>::max());
+  m_maxAvgTagDistance = std::clamp(maxAvgTagDistance.value(), 0.0,
+                                   std::numeric_limits<double>::max());
   return *this;
 }
 
 inline PoseEstimateConfig& PoseEstimateConfig::WithMinAvgTagArea(
     double minAvgTagArea) {
-  m_minAvgTagArea = detail::ClampArg(minAvgTagArea, 0, 100);
+  m_minAvgTagArea = std::clamp(minAvgTagArea, 0.0, 100.0);
   return *this;
 }
 
 inline PoseEstimateConfig& PoseEstimateConfig::WithFieldBounds(
     wpi::units::meter_t fieldLength, wpi::units::meter_t fieldWidth) {
-  m_fieldLengthMeters = detail::ClampArg(fieldLength.value(), 0,
-                                         std::numeric_limits<double>::max());
-  m_fieldWidthMeters = detail::ClampArg(fieldWidth.value(), 0,
-                                        std::numeric_limits<double>::max());
+  m_fieldLengthMeters =
+      std::clamp(fieldLength.value(), 0.0, std::numeric_limits<double>::max());
+  m_fieldWidthMeters =
+      std::clamp(fieldWidth.value(), 0.0, std::numeric_limits<double>::max());
   return *this;
 }
 
 inline PoseEstimateConfig& PoseEstimateConfig::WithFieldBoundsMargin(
     wpi::units::meter_t margin) {
   m_fieldBoundsMarginMeters =
-      std::isnan(margin.value())
-          ? 0
-          : std::clamp(margin.value(), -std::numeric_limits<double>::max(),
-                       std::numeric_limits<double>::max());
+      std::clamp(margin.value(), -std::numeric_limits<double>::max(),
+                 std::numeric_limits<double>::max());
   return *this;
 }
 
@@ -97,8 +94,7 @@ inline PoseEstimateConfig PoseEstimateConfig::NoFiltering(
 
 inline PoseEstimateConfig& PoseEstimateConfig::WithStdDevXY(
     wpi::units::meter_t base) {
-  m_xyStdDev = detail::ClampArg(base.value(), kMinXYStdDev,
-                                UNTRUSTED_XY.value(), UNTRUSTED_XY.value());
+  m_xyStdDev = std::clamp(base.value(), kMinXYStdDev, UNTRUSTED_XY.value());
   return *this;
 }
 
@@ -106,10 +102,8 @@ inline PoseEstimateConfig& PoseEstimateConfig::WithStdDevXY(
     wpi::units::meter_t base, wpi::units::meter_t min,
     wpi::units::meter_t max) {
   WithStdDevXY(base);
-  double lo = detail::ClampArg(min.value(), kMinXYStdDev, UNTRUSTED_XY.value(),
-                               kMinXYStdDev);
-  double hi = detail::ClampArg(max.value(), kMinXYStdDev, UNTRUSTED_XY.value(),
-                               UNTRUSTED_XY.value());
+  double lo = std::clamp(min.value(), kMinXYStdDev, UNTRUSTED_XY.value());
+  double hi = std::clamp(max.value(), kMinXYStdDev, UNTRUSTED_XY.value());
   m_minXYStdDev = std::min(lo, hi);
   m_maxXYStdDev = std::max(lo, hi);
   return *this;
@@ -117,9 +111,8 @@ inline PoseEstimateConfig& PoseEstimateConfig::WithStdDevXY(
 
 inline PoseEstimateConfig& PoseEstimateConfig::WithStdDevTheta(
     wpi::units::radian_t base) {
-  m_thetaStdDev =
-      detail::ClampArg(base.value(), MIN_THETA_STD_DEV.value(),
-                       UNTRUSTED_THETA.value(), UNTRUSTED_THETA.value());
+  m_thetaStdDev = std::clamp(base.value(), MIN_THETA_STD_DEV.value(),
+                             UNTRUSTED_THETA.value());
   return *this;
 }
 
@@ -127,12 +120,10 @@ inline PoseEstimateConfig& PoseEstimateConfig::WithStdDevTheta(
     wpi::units::radian_t base, wpi::units::radian_t min,
     wpi::units::radian_t max) {
   WithStdDevTheta(base);
-  double lo =
-      detail::ClampArg(min.value(), MIN_THETA_STD_DEV.value(),
-                       UNTRUSTED_THETA.value(), MIN_THETA_STD_DEV.value());
-  double hi =
-      detail::ClampArg(max.value(), MIN_THETA_STD_DEV.value(),
-                       UNTRUSTED_THETA.value(), UNTRUSTED_THETA.value());
+  double lo = std::clamp(min.value(), MIN_THETA_STD_DEV.value(),
+                         UNTRUSTED_THETA.value());
+  double hi = std::clamp(max.value(), MIN_THETA_STD_DEV.value(),
+                         UNTRUSTED_THETA.value());
   m_minThetaStdDev = std::min(lo, hi);
   m_maxThetaStdDev = std::max(lo, hi);
   return *this;
@@ -140,18 +131,15 @@ inline PoseEstimateConfig& PoseEstimateConfig::WithStdDevTheta(
 
 inline PoseEstimateConfig& PoseEstimateConfig::WithStdDevDistanceScaling(
     double exponent) {
-  m_distanceExponent = detail::ClampArg(exponent, 0, 10, 1);
+  m_distanceExponent = std::clamp(exponent, 0.0, 10.0);
   return *this;
 }
 
 inline PoseEstimateConfig& PoseEstimateConfig::WithStdDevDistanceScaling(
     double exponent, wpi::units::meter_t min, wpi::units::meter_t max) {
   WithStdDevDistanceScaling(exponent);
-  double lo =
-      detail::ClampArg(min.value(), 0, std::numeric_limits<double>::max(), 0);
-  double hi =
-      detail::ClampArg(max.value(), 0, std::numeric_limits<double>::max(),
-                       std::numeric_limits<double>::max());
+  double lo = std::clamp(min.value(), 0.0, std::numeric_limits<double>::max());
+  double hi = std::clamp(max.value(), 0.0, std::numeric_limits<double>::max());
   m_minScalingDistance = std::min(lo, hi);
   m_maxScalingDistance = std::max(lo, hi);
   return *this;
@@ -159,15 +147,8 @@ inline PoseEstimateConfig& PoseEstimateConfig::WithStdDevDistanceScaling(
 
 inline PoseEstimateConfig& PoseEstimateConfig::WithStdDevTagCountDivision(
     double exponent) {
-  m_tagCountExponent = detail::ClampArg(exponent, 0, 10, 0.5);
+  m_tagCountExponent = std::clamp(exponent, 0.0, 10.0);
   return *this;
-}
-
-inline double PoseEstimateConfig::Clamp(double value, double min, double max) {
-  if (std::isnan(value)) {
-    return value;
-  }
-  return std::max(min, std::min(max, value));
 }
 
 inline std::string PoseEstimateConfig::DescribeRejection(int flags) {

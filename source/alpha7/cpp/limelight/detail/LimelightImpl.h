@@ -14,7 +14,6 @@
 #include <memory>
 #include <mutex>
 #include <optional>
-#include <ranges>
 #include <span>
 #include <stdexcept>
 #include <string>
@@ -25,7 +24,6 @@
 #include "limelight/Limelight.h"
 #include "limelight/detail/Decode.h"
 #include "limelight/detail/Loaders.h"
-#include "limelight/detail/Math.h"
 #include "limelight/detail/MsgPackReader.h"
 #include "limelight/detail/PoseCountsTelemetry.h"
 #include "limelight/detail/PoseEstimateTypeUtil.h"
@@ -271,39 +269,6 @@ struct Limelight::Impl {
     return detail::UsesMT2(type) ? megaTag2Config : megaTag1Config;
   }
 
-  bool PublishCameraPose(wpi::units::meter_t forward, wpi::units::meter_t left,
-                         wpi::units::meter_t up, wpi::units::degree_t roll,
-                         wpi::units::degree_t pitch, wpi::units::degree_t yaw) {
-    std::array<double, 6> pose{forward.value(), left.value(),  up.value(),
-                               roll.value(),    pitch.value(), yaw.value()};
-    if (!std::ranges::all_of(pose, [](double v) { return std::isfinite(v); })) {
-      return false;
-    }
-    cameraPosePublisher.Set(pose);
-    return true;
-  }
-
-  void SetRobotOrientationInternal(wpi::units::degree_t yaw,
-                                   wpi::units::degrees_per_second_t yawRate,
-                                   wpi::units::degree_t pitch,
-                                   wpi::units::degrees_per_second_t pitchRate,
-                                   wpi::units::degree_t roll,
-                                   wpi::units::degrees_per_second_t rollRate,
-                                   bool flush) {
-    std::array<double, 6> orientation{yaw.value(),   yawRate.value(),
-                                      pitch.value(), pitchRate.value(),
-                                      roll.value(),  rollRate.value()};
-    if (!std::ranges::all_of(orientation,
-                             [](double v) { return std::isfinite(v); })) {
-      return;
-    }
-    ignoreSharedOrientationPublisher.Set(1);
-    robotOrientationPublisher.Set(orientation);
-    if (flush) {
-      FlushNT();
-    }
-  }
-
   void UnpublishTelemetry() {
     for (std::unique_ptr<detail::PoseTelemetry>& telemetry : poseTelemetry) {
       telemetry.reset();
@@ -471,13 +436,7 @@ inline Limelight::Limelight(std::string_view name)
 inline Limelight::Limelight(std::string_view name,
                             const wpi::math::Pose3d& cameraPoseRobotSpace)
     : Limelight(name) {
-  if (m_impl->PublishCameraPose(
-          cameraPoseRobotSpace.X(), cameraPoseRobotSpace.Y(),
-          cameraPoseRobotSpace.Z(), cameraPoseRobotSpace.Rotation().X(),
-          cameraPoseRobotSpace.Rotation().Y(),
-          cameraPoseRobotSpace.Rotation().Z())) {
-    FlushNT();
-  }
+  SetCameraPoseRobotSpaceOverride(cameraPoseRobotSpace, true);
 }
 
 inline Limelight::Limelight(std::string_view name, wpi::units::meter_t forward,
@@ -486,9 +445,7 @@ inline Limelight::Limelight(std::string_view name, wpi::units::meter_t forward,
                             wpi::units::degree_t pitch,
                             wpi::units::degree_t yaw)
     : Limelight(name) {
-  if (m_impl->PublishCameraPose(forward, left, up, roll, pitch, yaw)) {
-    FlushNT();
-  }
+  SetCameraPoseRobotSpaceOverride(forward, left, up, roll, pitch, yaw, true);
 }
 
 inline Limelight::Limelight(Limelight&&) noexcept = default;
@@ -497,9 +454,7 @@ inline Limelight::~Limelight() = default;
 
 inline Limelight& Limelight::WithStaleFrameThreshold(
     wpi::units::second_t seconds) {
-  m_impl->staleFrameSeconds = detail::ClampArg(
-      seconds.value(), 0.01, std::numeric_limits<double>::max(),
-      STALE_FRAME_SECONDS.value());
+  m_impl->staleFrameSeconds = std::max(0.01, seconds.value());
   return *this;
 }
 
@@ -618,14 +573,7 @@ inline int Limelight::GetTargetCount() const {
 
 inline int Limelight::GetCurrentPipelineIndex() const {
   double index = m_impl->LatestResults().pipelineIndex;
-  if (!std::isfinite(index)) {
-    return 0;
-  }
-  if (index < std::numeric_limits<int>::min() ||
-      index > std::numeric_limits<int>::max()) {
-    return -1;
-  }
-  return static_cast<int>(index);
+  return std::isfinite(index) ? static_cast<int>(index) : 0;
 }
 
 inline std::string Limelight::GetCurrentPipelineType() const {
@@ -790,8 +738,7 @@ inline PoseEstimate Limelight::GetPoseEstimate(
 }
 
 inline void Limelight::SetPipelineIndex(int pipelineIndex) {
-  m_impl->pipelinePublisher.Set(
-      static_cast<int>(detail::ClampArg(pipelineIndex, 0, 9)));
+  m_impl->pipelinePublisher.Set(std::clamp(pipelineIndex, 0, 9));
 }
 
 inline void Limelight::SetPipelineConfigurationOverride(
@@ -847,8 +794,7 @@ inline void Limelight::ClearSharedMap() {
 }
 
 inline void Limelight::SetPriorityTagIdOverride(int id) {
-  m_impl->priorityIdPublisher.Set(static_cast<int>(
-      detail::ClampArg(id, -1, std::numeric_limits<int>::max())));
+  m_impl->priorityIdPublisher.Set(std::max(-1, id));
 }
 
 inline void Limelight::ClearPriorityTagIdOverride() {
@@ -861,19 +807,11 @@ inline void Limelight::SetLEDMode(LEDMode mode) {
 
 inline void Limelight::SetCropWindowOverride(double cropXMin, double cropXMax,
                                              double cropYMin, double cropYMax) {
-  bool xInvalid = std::isnan(cropXMin) || std::isnan(cropXMax);
-  bool yInvalid = std::isnan(cropYMin) || std::isnan(cropYMax);
-  double xMin = xInvalid
-                    ? -1.0
-                    : detail::ClampArg(std::min(cropXMin, cropXMax), -1, 1, -1);
-  double xMax =
-      xInvalid ? 1.0 : detail::ClampArg(std::max(cropXMin, cropXMax), -1, 1, 1);
-  double yMin = yInvalid
-                    ? -1.0
-                    : detail::ClampArg(std::min(cropYMin, cropYMax), -1, 1, -1);
-  double yMax =
-      yInvalid ? 1.0 : detail::ClampArg(std::max(cropYMin, cropYMax), -1, 1, 1);
-  std::array<double, 4> crop{xMin, xMax, yMin, yMax};
+  std::array<double, 4> crop{
+      std::clamp(std::min(cropXMin, cropXMax), -1.0, 1.0),
+      std::clamp(std::max(cropXMin, cropXMax), -1.0, 1.0),
+      std::clamp(std::min(cropYMin, cropYMax), -1.0, 1.0),
+      std::clamp(std::max(cropYMin, cropYMax), -1.0, 1.0)};
   m_impl->cropPublisher.Set(crop);
 }
 
@@ -883,8 +821,8 @@ inline void Limelight::ClearCropWindowOverride() {
 }
 
 inline void Limelight::SetKeystoneOverride(double horizontal, double vertical) {
-  std::array<double, 2> keystone{detail::ClampArg(horizontal, -0.95, 0.95, 0),
-                                 detail::ClampArg(vertical, -0.95, 0.95, 0)};
+  std::array<double, 2> keystone{std::clamp(horizontal, -0.95, 0.95),
+                                 std::clamp(vertical, -0.95, 0.95)};
   m_impl->keystonePublisher.Set(keystone);
 }
 
@@ -897,9 +835,6 @@ inline void Limelight::SetFiducial3DOffsetOverride(wpi::units::meter_t forward,
                                                    wpi::units::meter_t left,
                                                    wpi::units::meter_t up) {
   std::array<double, 3> offset{forward.value(), left.value(), up.value()};
-  if (!std::ranges::all_of(offset, [](double v) { return std::isfinite(v); })) {
-    return;
-  }
   m_impl->fiducialOffsetPublisher.Set(offset);
 }
 
@@ -915,7 +850,7 @@ inline void Limelight::ClearFiducial3DOffsetOverride() {
 
 inline void Limelight::SetRobotOrientation(wpi::units::degree_t yaw,
                                            bool flush) {
-  m_impl->SetRobotOrientationInternal(
+  SetRobotOrientation(
       yaw, wpi::units::degrees_per_second_t{0}, wpi::units::degree_t{0},
       wpi::units::degrees_per_second_t{0}, wpi::units::degree_t{0},
       wpi::units::degrees_per_second_t{0}, flush);
@@ -926,8 +861,14 @@ inline void Limelight::SetRobotOrientation(
     wpi::units::degree_t pitch, wpi::units::degrees_per_second_t pitchRate,
     wpi::units::degree_t roll, wpi::units::degrees_per_second_t rollRate,
     bool flush) {
-  m_impl->SetRobotOrientationInternal(yaw, yawRate, pitch, pitchRate, roll,
-                                      rollRate, flush);
+  std::array<double, 6> orientation{yaw.value(),   yawRate.value(),
+                                    pitch.value(), pitchRate.value(),
+                                    roll.value(),  rollRate.value()};
+  m_impl->ignoreSharedOrientationPublisher.Set(1);
+  m_impl->robotOrientationPublisher.Set(orientation);
+  if (flush) {
+    FlushNT();
+  }
 }
 
 inline void Limelight::SetUseSharedOrientation(bool useShared) {
@@ -953,10 +894,6 @@ inline void Limelight::SetSharedRobotOrientation(
   std::array<double, 6> orientation{yaw.value(),   yawRate.value(),
                                     pitch.value(), pitchRate.value(),
                                     roll.value(),  rollRate.value()};
-  if (!std::ranges::all_of(orientation,
-                           [](double v) { return std::isfinite(v); })) {
-    return;
-  }
   wpi::nt::SetDoubleArray(detail::SharedOrientationPublisher(), orientation);
   FlushNT();
 }
@@ -969,8 +906,7 @@ inline void Limelight::SetIMUMode(IMUMode mode) {
 }
 
 inline void Limelight::SetIMUAssistAlpha(double alpha) {
-  m_impl->imuAssistAlphaPublisher.Set(
-      detail::ClampArg(alpha, 0.0001, 1, 0.001));
+  m_impl->imuAssistAlphaPublisher.Set(std::clamp(alpha, 0.0001, 1.0));
 }
 
 inline void Limelight::SetThrottle(int throttle) {
@@ -1006,7 +942,10 @@ inline void Limelight::SetCameraPoseRobotSpaceOverride(
     wpi::units::meter_t forward, wpi::units::meter_t left,
     wpi::units::meter_t up, wpi::units::degree_t roll,
     wpi::units::degree_t pitch, wpi::units::degree_t yaw, bool flush) {
-  if (m_impl->PublishCameraPose(forward, left, up, roll, pitch, yaw) && flush) {
+  std::array<double, 6> pose{forward.value(), left.value(),  up.value(),
+                             roll.value(),    pitch.value(), yaw.value()};
+  m_impl->cameraPosePublisher.Set(pose);
+  if (flush) {
     FlushNT();
   }
 }
@@ -1032,13 +971,11 @@ inline void Limelight::SetPythonScriptData(
 }
 
 inline void Limelight::TriggerSnapshot() {
-  double current = m_impl->snapshotEntry.Get();
-  m_impl->snapshotEntry.Set(std::isfinite(current) ? current + 1 : 1);
+  m_impl->snapshotEntry.Set(m_impl->snapshotEntry.Get() + 1);
 }
 
 inline void Limelight::ResetCounter() {
-  double current = m_impl->resetCounterEntry.Get();
-  m_impl->resetCounterEntry.Set(std::isfinite(current) ? current + 1 : 1);
+  m_impl->resetCounterEntry.Set(m_impl->resetCounterEntry.Get() + 1);
 }
 
 inline void Limelight::SetRewindEnabled(bool enabled) {
@@ -1046,12 +983,10 @@ inline void Limelight::SetRewindEnabled(bool enabled) {
 }
 
 inline void Limelight::TriggerRewindCapture(wpi::units::second_t duration) {
-  std::vector<double> currentArray = m_impl->captureRewindEntry.Get();
-  double counter = (!currentArray.empty() && std::isfinite(currentArray[0]))
-                       ? currentArray[0]
-                       : 0;
+  std::vector<double> current = m_impl->captureRewindEntry.Get();
+  double counter = current.empty() ? 0.0 : current[0];
   std::array<double, 2> capture{counter + 1,
-                                detail::ClampArg(duration.value(), 1, 165)};
+                                std::clamp(duration.value(), 1.0, 165.0)};
   m_impl->captureRewindEntry.Set(capture);
 }
 

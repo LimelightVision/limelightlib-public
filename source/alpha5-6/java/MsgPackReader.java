@@ -28,7 +28,6 @@ final class MsgPackReader {
     return buf[pos++] & 0xFF;
   }
 
-  // Peeks at the next token without consuming it
   boolean nextIsMap() {
     int b = buf[pos] & 0xFF;
     return (b & 0xF0) == 0x80 || b == 0xDE || b == 0xDF;
@@ -96,7 +95,6 @@ final class MsgPackReader {
     }
   }
 
-  // Rewinds to the token that did not match and skips the whole value
   private void skipMismatched() {
     pos--;
     skipValue();

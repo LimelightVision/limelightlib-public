@@ -7,6 +7,7 @@ package com.limelightvision;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Arrays;
 import org.wpilib.datalog.BooleanLogEntry;
 import org.wpilib.datalog.DataLog;
 import org.wpilib.datalog.StringLogEntry;
@@ -98,13 +99,13 @@ public class Limelight implements AutoCloseable {
   /** Systemcore USB port 0 vision instance name. */
   public static final String SYSTEMCORE_USB0 = "limelightsc0";
 
-  /** Name of the vision instance running on Systemcore USB port 1. */
+  /** Systemcore USB port 1 vision instance name. */
   public static final String SYSTEMCORE_USB1 = "limelightsc1";
 
-  /** Name of the vision instance running on Systemcore USB port 2. */
+  /** Systemcore USB port 2 vision instance name. */
   public static final String SYSTEMCORE_USB2 = "limelightsc2";
 
-  /** Name of the vision instance running on Systemcore USB port 3. */
+  /** Systemcore USB port 3 vision instance name. */
   public static final String SYSTEMCORE_USB3 = "limelightsc3";
 
   /** Root telemetry table ({@code limelight_telemetry/<name>/}). */
@@ -137,7 +138,7 @@ public class Limelight implements AutoCloseable {
   private final DoubleEntry resetCounterEntry;
   private final DoubleArrayEntry captureRewindEntry;
 
-  private LimelightResults latestResults = new LimelightResults();
+  private LimelightResults latestResults;
   private volatile long lastDecodedTimestamp = -1;
 
   private volatile double staleFrameSeconds = STALE_FRAME_SECONDS;
@@ -227,17 +228,17 @@ public class Limelight implements AutoCloseable {
    */
   public Limelight(String name, Pose3d cameraPoseRobotSpace) {
     this(name);
-    if (cameraPoseRobotSpace == null) {
-      return;
-    }
-    if (publishCameraPose(
-        cameraPoseRobotSpace.getX(),
-        cameraPoseRobotSpace.getY(),
-        cameraPoseRobotSpace.getZ(),
-        Math.toDegrees(cameraPoseRobotSpace.getRotation().getX()),
-        Math.toDegrees(cameraPoseRobotSpace.getRotation().getY()),
-        Math.toDegrees(cameraPoseRobotSpace.getRotation().getZ()))) {
-      flushNT();
+    if (cameraPoseRobotSpace != null) {
+      cameraPosePublisher.set(
+          new double[] {
+            cameraPoseRobotSpace.getX(),
+            cameraPoseRobotSpace.getY(),
+            cameraPoseRobotSpace.getZ(),
+            Math.toDegrees(cameraPoseRobotSpace.getRotation().getX()),
+            Math.toDegrees(cameraPoseRobotSpace.getRotation().getY()),
+            Math.toDegrees(cameraPoseRobotSpace.getRotation().getZ())
+          });
+      NetworkTableInstance.getDefault().flush();
     }
   }
 
@@ -261,9 +262,9 @@ public class Limelight implements AutoCloseable {
       double pitchDegrees,
       double yawDegrees) {
     this(name);
-    if (publishCameraPose(forward, left, up, rollDegrees, pitchDegrees, yawDegrees)) {
-      flushNT();
-    }
+    cameraPosePublisher.set(
+        new double[] {forward, left, up, rollDegrees, pitchDegrees, yawDegrees});
+    NetworkTableInstance.getDefault().flush();
   }
 
   /**
@@ -273,7 +274,7 @@ public class Limelight implements AutoCloseable {
    * @return This instance for chaining.
    */
   public Limelight withStaleFrameThreshold(double seconds) {
-    this.staleFrameSeconds = clampArg(seconds, 0.01, Double.MAX_VALUE, STALE_FRAME_SECONDS);
+    this.staleFrameSeconds = Math.max(0.01, seconds);
     return this;
   }
 
@@ -734,10 +735,7 @@ public class Limelight implements AutoCloseable {
   }
 
   private PoseEstimateConfig configFor(PoseEstimateType type) {
-    return switch (type) {
-      case MT1_WPIBLUE, MT1_WPIRED, MT1_CENTERED -> megaTag1Config;
-      case MT2_WPIBLUE, MT2_WPIRED, MT2_CENTERED -> megaTag2Config;
-    };
+    return usesMT2(type) ? megaTag2Config : megaTag1Config;
   }
 
   /**
@@ -849,9 +847,7 @@ public class Limelight implements AutoCloseable {
       lastDecodedTimestamp = frame.timestamp;
     }
     if (count != out.length) {
-      LimelightResults[] trimmed = new LimelightResults[count];
-      System.arraycopy(out, 0, trimmed, 0, count);
-      out = trimmed;
+      out = Arrays.copyOf(out, count);
     }
     publishHealthTelemetry();
     return out;
@@ -890,12 +886,7 @@ public class Limelight implements AutoCloseable {
         all[count++] = estimate;
       }
     }
-    if (count == all.length) {
-      return all;
-    }
-    PoseEstimate[] accepted = new PoseEstimate[count];
-    System.arraycopy(all, 0, accepted, 0, count);
-    return accepted;
+    return count == all.length ? all : Arrays.copyOf(all, count);
   }
 
   /**
@@ -1068,8 +1059,6 @@ public class Limelight implements AutoCloseable {
     }
   }
 
-  // Publishes Pose2d structs for AdvantageScope and Field2d arrays for Glass/Elastic.
-
   private static NetworkTable sharedFieldTable() {
     return NetworkTableInstance.getDefault().getTable(TELEMETRY_TABLE + "/Field");
   }
@@ -1108,7 +1097,7 @@ public class Limelight implements AutoCloseable {
    * @param pipelineIndex Pipeline index (0-9).
    */
   public void setPipelineIndex(int pipelineIndex) {
-    pipelinePublisher.set((int) clampArg(pipelineIndex, 0, 9));
+    pipelinePublisher.set(Math.clamp(pipelineIndex, 0, 9));
   }
 
   /**
@@ -1208,9 +1197,6 @@ public class Limelight implements AutoCloseable {
     flushNT();
   }
 
-  // Loader failures print a single line to stdout so they show up in robot
-  // service logs, and never throw.
-  // Loader failures never throw; any exception becomes a warning and an invalid wrapper.
   @SuppressWarnings("PMD.AvoidCatchingGenericException")
   static Path deployPath(String deployRelativePath, String extension, String what) {
     String name =
@@ -1258,7 +1244,7 @@ public class Limelight implements AutoCloseable {
    * @param id Priority AprilTag ID, or -1 to clear.
    */
   public void setPriorityTagIdOverride(int id) {
-    priorityIdPublisher.set((int) clampArg(id, -1, Integer.MAX_VALUE));
+    priorityIdPublisher.set(Math.max(-1, id));
   }
 
   /** Clears the priority AprilTag ID override. */
@@ -1288,10 +1274,10 @@ public class Limelight implements AutoCloseable {
    */
   public void setCropWindowOverride(
       double cropXMin, double cropXMax, double cropYMin, double cropYMax) {
-    double xMin = clampArg(Math.min(cropXMin, cropXMax), -1, 1, -1);
-    double xMax = clampArg(Math.max(cropXMin, cropXMax), -1, 1, 1);
-    double yMin = clampArg(Math.min(cropYMin, cropYMax), -1, 1, -1);
-    double yMax = clampArg(Math.max(cropYMin, cropYMax), -1, 1, 1);
+    double xMin = Math.clamp(Math.min(cropXMin, cropXMax), -1.0, 1.0);
+    double xMax = Math.clamp(Math.max(cropXMin, cropXMax), -1.0, 1.0);
+    double yMin = Math.clamp(Math.min(cropYMin, cropYMax), -1.0, 1.0);
+    double yMax = Math.clamp(Math.max(cropYMin, cropYMax), -1.0, 1.0);
     cropPublisher.set(new double[] {xMin, xMax, yMin, yMax});
   }
 
@@ -1308,7 +1294,7 @@ public class Limelight implements AutoCloseable {
    */
   public void setKeystoneOverride(double horizontal, double vertical) {
     keystonePublisher.set(
-        new double[] {clampArg(horizontal, -0.95, 0.95, 0), clampArg(vertical, -0.95, 0.95, 0)});
+        new double[] {Math.clamp(horizontal, -0.95, 0.95), Math.clamp(vertical, -0.95, 0.95)});
   }
 
   /** Clears the keystone override. */
@@ -1324,9 +1310,6 @@ public class Limelight implements AutoCloseable {
    * @param up Up offset in meters.
    */
   public void setFiducial3DOffsetOverride(double forward, double left, double up) {
-    if (!(Double.isFinite(forward) && Double.isFinite(left) && Double.isFinite(up))) {
-      return;
-    }
     fiducialOffsetPublisher.set(new double[] {forward, left, up});
   }
 
@@ -1355,7 +1338,7 @@ public class Limelight implements AutoCloseable {
    * @param flush True to flush NetworkTables immediately.
    */
   public void setRobotOrientation(double yawDegrees, boolean flush) {
-    setRobotOrientationInternal(yawDegrees, 0, 0, 0, 0, 0, flush);
+    setRobotOrientation(yawDegrees, 0, 0, 0, 0, 0, flush);
   }
 
   /**
@@ -1378,25 +1361,6 @@ public class Limelight implements AutoCloseable {
       double roll,
       double rollRate,
       boolean flush) {
-    setRobotOrientationInternal(yaw, yawRate, pitch, pitchRate, roll, rollRate, flush);
-  }
-
-  private void setRobotOrientationInternal(
-      double yaw,
-      double yawRate,
-      double pitch,
-      double pitchRate,
-      double roll,
-      double rollRate,
-      boolean flush) {
-    if (!(Double.isFinite(yaw)
-        && Double.isFinite(yawRate)
-        && Double.isFinite(pitch)
-        && Double.isFinite(pitchRate)
-        && Double.isFinite(roll)
-        && Double.isFinite(rollRate))) {
-      return;
-    }
     setUseSharedOrientation(false);
     robotOrientationPublisher.set(new double[] {yaw, yawRate, pitch, pitchRate, roll, rollRate});
     if (flush) {
@@ -1452,14 +1416,6 @@ public class Limelight implements AutoCloseable {
    */
   public static void setSharedRobotOrientation(
       double yaw, double yawRate, double pitch, double pitchRate, double roll, double rollRate) {
-    if (!(Double.isFinite(yaw)
-        && Double.isFinite(yawRate)
-        && Double.isFinite(pitch)
-        && Double.isFinite(pitchRate)
-        && Double.isFinite(roll)
-        && Double.isFinite(rollRate))) {
-      return;
-    }
     getSharedOrientationPublisher()
         .set(new double[] {yaw, yawRate, pitch, pitchRate, roll, rollRate});
     flushNT();
@@ -1483,7 +1439,7 @@ public class Limelight implements AutoCloseable {
    * @param alpha Complementary filter alpha (0.0001 to 1).
    */
   public void setIMUAssistAlpha(double alpha) {
-    imuAssistAlphaPublisher.set(clampArg(alpha, 0.0001, 1, 0.001));
+    imuAssistAlphaPublisher.set(Math.clamp(alpha, 0.0001, 1.0));
   }
 
   /**
@@ -1561,13 +1517,14 @@ public class Limelight implements AutoCloseable {
       double pitch,
       double yaw,
       boolean flush) {
-    if (publishCameraPose(forward, left, up, roll, pitch, yaw) && flush) {
+    cameraPosePublisher.set(new double[] {forward, left, up, roll, pitch, yaw});
+    if (flush) {
       flushNT();
     }
   }
 
   /**
-   * Overrides the camera pose in robot space (meters, degrees). All zeros clears the override.
+   * Overrides the camera pose in robot space. All zeros clears the override.
    *
    * @param cameraPoseRobotSpace Camera pose in robot space.
    * @param flush True to flush NetworkTables immediately.
@@ -1592,20 +1549,6 @@ public class Limelight implements AutoCloseable {
     flushNT();
   }
 
-  private boolean publishCameraPose(
-      double forward, double left, double up, double roll, double pitch, double yaw) {
-    if (!(Double.isFinite(forward)
-        && Double.isFinite(left)
-        && Double.isFinite(up)
-        && Double.isFinite(roll)
-        && Double.isFinite(pitch)
-        && Double.isFinite(yaw))) {
-      return false;
-    }
-    cameraPosePublisher.set(new double[] {forward, left, up, roll, pitch, yaw});
-    return true;
-  }
-
   /**
    * Sends numeric data to a running Python SnapScript via llrobot.
    *
@@ -1620,14 +1563,12 @@ public class Limelight implements AutoCloseable {
 
   /** Triggers a rate-limited snapshot capture. */
   public void triggerSnapshot() {
-    double current = snapshotEntry.get();
-    snapshotEntry.set(Double.isFinite(current) ? current + 1 : 1);
+    snapshotEntry.set(snapshotEntry.get() + 1);
   }
 
   /** Resets the object counter of a counter pipeline to zero. */
   public void resetCounter() {
-    double current = resetCounterEntry.get();
-    resetCounterEntry.set(Double.isFinite(current) ? current + 1 : 1);
+    resetCounterEntry.set(resetCounterEntry.get() + 1);
   }
 
   /**
@@ -1645,13 +1586,11 @@ public class Limelight implements AutoCloseable {
    * @param durationSeconds Capture duration in seconds (clamped to 1-165).
    */
   public void triggerRewindCapture(double durationSeconds) {
-    double[] currentArray = captureRewindEntry.get();
-    double counter =
-        (currentArray.length > 0 && Double.isFinite(currentArray[0])) ? currentArray[0] : 0;
-    captureRewindEntry.set(new double[] {counter + 1, clampArg(durationSeconds, 1, 165)});
+    double[] current = captureRewindEntry.get();
+    double counter = current.length > 0 ? current[0] : 0;
+    captureRewindEntry.set(new double[] {counter + 1, Math.clamp(durationSeconds, 1.0, 165.0)});
   }
 
-  // Loader and protocol warnings go to the Driver Station console like other WPILib warnings.
   static void reportWarning(String message) {
     DriverStationErrors.reportWarning(message, false);
   }
@@ -1659,17 +1598,6 @@ public class Limelight implements AutoCloseable {
   /** Flushes the default NetworkTables instance immediately. */
   public static void flushNT() {
     NetworkTableInstance.getDefault().flush();
-  }
-
-  static double clampArg(double value, double min, double max) {
-    return clampArg(value, min, max, min);
-  }
-
-  static double clampArg(double value, double min, double max, double nanFallback) {
-    if (Double.isNaN(value)) {
-      return nanFallback;
-    }
-    return Math.max(min, Math.min(max, value));
   }
 
   // ---- Geometry utilities ----

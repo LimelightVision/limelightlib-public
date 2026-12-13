@@ -29,7 +29,6 @@ class MsgPackReader {
  public:
   explicit MsgPackReader(std::span<const uint8_t> buf) : m_buf{buf} {}
 
-  // Peeks at the next token without consuming it
   bool NextIsMap() const {
     RequireBytes(1);
     int b = m_buf[m_pos];
@@ -73,7 +72,6 @@ class MsgPackReader {
     }
   }
 
-  // Rewinds to the token that did not match and skips the whole value
   void SkipMismatched() {
     m_pos--;
     SkipValue();

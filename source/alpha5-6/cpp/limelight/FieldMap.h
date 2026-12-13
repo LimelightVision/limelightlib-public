@@ -58,8 +58,7 @@ class FieldMap {
   LoadStatus GetLoadStatus() const { return m_status; }
 
   /** @return The field map file contents, or an empty string when this
-   *         instance is not valid. The simulation reads the file through
-   *         this accessor. */
+   *         instance is not valid. */
   std::string_view GetContents() const { return m_contents; }
 
   /** @return The field map's size in bytes, or 0 when invalid */

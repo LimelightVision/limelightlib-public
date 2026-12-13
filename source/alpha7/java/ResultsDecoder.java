@@ -13,202 +13,84 @@ final class ResultsDecoder {
   static void decodeResults(MsgPackReader r, LimelightResults.Builder out) {
     int n = r.expectMapHeader();
     for (int i = 0; i < n; i++) {
-      String key = r.readString();
-      switch (key) {
-        case "v":
-          out.valid = r.readLong() != 0;
-          break;
-        case "ts":
-          out.timestampMillis = r.readDouble();
-          break;
-        case "ts_us":
-          out.timestampMicros = r.readLong();
-          break;
-        case "ts_sys":
-          out.systemTimestampMicros = r.readLong();
-          break;
-        case "ts_nt":
-          out.ntTimestampMicros = r.readLong();
-          break;
-        case "fidx":
-          out.frameIndex = r.readLong();
-          break;
-        case "tl":
-          out.targetingLatencyMillis = r.readDouble();
-          break;
-        case "cl":
-          out.captureLatencyMillis = r.readDouble();
-          break;
-        case "pID":
-          out.pipelineIndex = r.readDouble();
-          break;
-        case "pTYPE":
-          out.pipelineType = r.readString();
-          break;
-        case "focus_metric":
-          out.focusMetric = r.readDouble();
-          break;
-        case "stdev_mt1":
-          out.stdDevsMT1 = r.readPoseArray();
-          break;
-        case "stdev_mt2":
-          out.stdDevsMT2 = r.readPoseArray();
-          break;
-        case "botpose":
-          out.robotPoseMT1 = r.readPoseArray();
-          break;
-        case "botpose_wpired":
-          out.robotPoseMT1WpiRed = r.readPoseArray();
-          break;
-        case "botpose_wpiblue":
-          out.robotPoseMT1WpiBlue = r.readPoseArray();
-          break;
-        case "botpose_orb":
-          out.robotPoseMT2 = r.readPoseArray();
-          break;
-        case "botpose_orb_wpired":
-          out.robotPoseMT2WpiRed = r.readPoseArray();
-          break;
-        case "botpose_orb_wpiblue":
-          out.robotPoseMT2WpiBlue = r.readPoseArray();
-          break;
-        case "botpose_tagcount":
-          out.reportedTagCount = (int) r.readLong();
-          break;
-        case "botpose_span":
-          out.tagSpanMeters = r.readDouble();
-          break;
-        case "botpose_avgdist":
-          out.avgTagDistanceMeters = r.readDouble();
-          break;
-        case "botpose_avgarea":
-          out.avgTagAreaPercent = r.readDouble();
-          break;
-        case "t6c_rs":
-          out.cameraPoseRobotSpace = r.readPoseArray();
-          break;
-        case "PythonOut":
-          out.pythonOutput = r.readDoubleArray();
-          break;
-        case "tx":
-          out.txDegrees = r.readDouble();
-          break;
-        case "ty":
-          out.tyDegrees = r.readDouble();
-          break;
-        case "txnc":
-          out.txDegreesNoCrosshair = r.readDouble();
-          break;
-        case "tync":
-          out.tyDegreesNoCrosshair = r.readDouble();
-          break;
-        case "ta":
-          out.targetAreaPercent = r.readDouble();
-          break;
-        case "tdist":
-          out.targetDistanceMeters = r.readDouble();
-          break;
-        case "Retro":
-          out.retroTargets = decodeRetroTargets(r);
-          break;
-        case "Fiducial":
-          out.fiducialTargets = decodeFiducialTargets(r);
-          break;
-        case "Detector":
-          out.detectorTargets = decodeDetectorTargets(r);
-          break;
-        case "Classifier":
-          out.classifierTargets = decodeClassifierTargets(r);
-          break;
-        case "ClassifierRejected":
-          out.classifierTargetsRejected = decodeClassifierTargets(r);
-          break;
-        case "Barcode":
-          out.barcodeTargets = decodeBarcodeTargets(r);
-          break;
-        case "Counter":
-          out.counterTargets = decodeCounterTargets(r);
-          break;
-        case "OCR":
-          out.ocrTargets = decodeOCRTargets(r);
-          break;
-        case "imu":
-          decodeIMU(r, out.imu);
-          break;
-        case "hw":
-          decodeHardware(r, out.hardware);
-          break;
-        case "rewind":
-          decodeRewind(r, out.rewind);
-          break;
-        case "botorient":
-          decodeBotOrientation(r, out.robotOrientation);
-          break;
-        case "intrinsics":
-          decodeIntrinsics(r, out.intrinsics);
-          break;
-        case "imgsrc":
-          out.imageSource = (int) r.readLong();
-          break;
-        case "hwtype":
-          out.hardwareType = (int) r.readLong();
-          break;
-        case "uirefresh":
-          out.uiRefresh = (int) r.readLong();
-          break;
-        case "ignorent":
-          out.ignoreNT = r.readLong() != 0;
-          break;
-        case "ntconnected":
-          out.ntConnected = r.readLong() != 0;
-          break;
-        case "codepipeline":
-          out.pipelineConfigurationOverrideActive = r.readLong() != 0;
-          break;
-        case "codepipelinestate":
-          out.pipelineConfigurationOverrideState = parseOverrideState(r.readString());
-          break;
-        case "codemap":
-          out.sharedMapActive = r.readLong() != 0;
-          break;
-        case "codemapstate":
-          out.sharedMapState = parseSharedMapState(r.readString());
-          break;
-        default:
-          r.skipValue();
-          break;
+      switch (r.readString()) {
+        case "v" -> out.valid = r.readLong() != 0;
+        case "ts" -> out.timestampMillis = r.readDouble();
+        case "ts_us" -> out.timestampMicros = r.readLong();
+        case "ts_sys" -> out.systemTimestampMicros = r.readLong();
+        case "ts_nt" -> out.ntTimestampMicros = r.readLong();
+        case "fidx" -> out.frameIndex = r.readLong();
+        case "tl" -> out.targetingLatencyMillis = r.readDouble();
+        case "cl" -> out.captureLatencyMillis = r.readDouble();
+        case "pID" -> out.pipelineIndex = r.readDouble();
+        case "pTYPE" -> out.pipelineType = r.readString();
+        case "focus_metric" -> out.focusMetric = r.readDouble();
+        case "stdev_mt1" -> out.stdDevsMT1 = r.readPoseArray();
+        case "stdev_mt2" -> out.stdDevsMT2 = r.readPoseArray();
+        case "botpose" -> out.robotPoseMT1 = r.readPoseArray();
+        case "botpose_wpired" -> out.robotPoseMT1WpiRed = r.readPoseArray();
+        case "botpose_wpiblue" -> out.robotPoseMT1WpiBlue = r.readPoseArray();
+        case "botpose_orb" -> out.robotPoseMT2 = r.readPoseArray();
+        case "botpose_orb_wpired" -> out.robotPoseMT2WpiRed = r.readPoseArray();
+        case "botpose_orb_wpiblue" -> out.robotPoseMT2WpiBlue = r.readPoseArray();
+        case "botpose_tagcount" -> out.reportedTagCount = (int) r.readLong();
+        case "botpose_span" -> out.tagSpanMeters = r.readDouble();
+        case "botpose_avgdist" -> out.avgTagDistanceMeters = r.readDouble();
+        case "botpose_avgarea" -> out.avgTagAreaPercent = r.readDouble();
+        case "t6c_rs" -> out.cameraPoseRobotSpace = r.readPoseArray();
+        case "PythonOut" -> out.pythonOutput = r.readDoubleArray();
+        case "tx" -> out.txDegrees = r.readDouble();
+        case "ty" -> out.tyDegrees = r.readDouble();
+        case "txnc" -> out.txDegreesNoCrosshair = r.readDouble();
+        case "tync" -> out.tyDegreesNoCrosshair = r.readDouble();
+        case "ta" -> out.targetAreaPercent = r.readDouble();
+        case "tdist" -> out.targetDistanceMeters = r.readDouble();
+        case "Retro" -> out.retroTargets = decodeRetroTargets(r);
+        case "Fiducial" -> out.fiducialTargets = decodeFiducialTargets(r);
+        case "Detector" -> out.detectorTargets = decodeDetectorTargets(r);
+        case "Classifier" -> out.classifierTargets = decodeClassifierTargets(r);
+        case "ClassifierRejected" -> out.classifierTargetsRejected = decodeClassifierTargets(r);
+        case "Barcode" -> out.barcodeTargets = decodeBarcodeTargets(r);
+        case "Counter" -> out.counterTargets = decodeCounterTargets(r);
+        case "OCR" -> out.ocrTargets = decodeOCRTargets(r);
+        case "imu" -> decodeIMU(r, out.imu);
+        case "hw" -> decodeHardware(r, out.hardware);
+        case "rewind" -> decodeRewind(r, out.rewind);
+        case "botorient" -> decodeBotOrientation(r, out.robotOrientation);
+        case "intrinsics" -> decodeIntrinsics(r, out.intrinsics);
+        case "imgsrc" -> out.imageSource = (int) r.readLong();
+        case "hwtype" -> out.hardwareType = (int) r.readLong();
+        case "uirefresh" -> out.uiRefresh = (int) r.readLong();
+        case "ignorent" -> out.ignoreNT = r.readLong() != 0;
+        case "ntconnected" -> out.ntConnected = r.readLong() != 0;
+        case "codepipeline" -> out.pipelineConfigurationOverrideActive = r.readLong() != 0;
+        case "codepipelinestate" ->
+            out.pipelineConfigurationOverrideState = parseOverrideState(r.readString());
+        case "codemap" -> out.sharedMapActive = r.readLong() != 0;
+        case "codemapstate" -> out.sharedMapState = parseSharedMapState(r.readString());
+        default -> r.skipValue();
       }
     }
   }
 
   private static PipelineConfigurationOverrideState parseOverrideState(String s) {
-    switch (s) {
-      case "off":
-        return PipelineConfigurationOverrideState.OFF;
-      case "active":
-        return PipelineConfigurationOverrideState.ACTIVE;
-      case "forcedOff":
-        return PipelineConfigurationOverrideState.FORCED_OFF;
-      case "noString":
-        return PipelineConfigurationOverrideState.NO_STRING;
-      case "parseError":
-        return PipelineConfigurationOverrideState.PARSE_ERROR;
-      default:
-        return PipelineConfigurationOverrideState.UNKNOWN;
-    }
+    return switch (s) {
+      case "off" -> PipelineConfigurationOverrideState.OFF;
+      case "active" -> PipelineConfigurationOverrideState.ACTIVE;
+      case "forcedOff" -> PipelineConfigurationOverrideState.FORCED_OFF;
+      case "noString" -> PipelineConfigurationOverrideState.NO_STRING;
+      case "parseError" -> PipelineConfigurationOverrideState.PARSE_ERROR;
+      default -> PipelineConfigurationOverrideState.UNKNOWN;
+    };
   }
 
   private static SharedMapState parseSharedMapState(String s) {
-    switch (s) {
-      case "off":
-        return SharedMapState.OFF;
-      case "active":
-        return SharedMapState.ACTIVE;
-      case "parseError":
-        return SharedMapState.PARSE_ERROR;
-      default:
-        return SharedMapState.UNKNOWN;
-    }
+    return switch (s) {
+      case "off" -> SharedMapState.OFF;
+      case "active" -> SharedMapState.ACTIVE;
+      case "parseError" -> SharedMapState.PARSE_ERROR;
+      default -> SharedMapState.UNKNOWN;
+    };
   }
 
   private static RetroTarget[] decodeRetroTargets(MsgPackReader r) {
@@ -217,7 +99,7 @@ final class ResultsDecoder {
     int count = 0;
     for (int i = 0; i < n; i++) {
       if (!r.nextIsMap()) {
-        r.skipValue(); // not a target map, skip the element
+        r.skipValue();
         continue;
       }
       RetroTarget t = new RetroTarget();
@@ -228,24 +110,12 @@ final class ResultsDecoder {
           continue;
         }
         switch (key) {
-          case "t6c_ts":
-            t.cameraPoseTargetSpace = r.readPoseArray();
-            break;
-          case "t6t_cs":
-            t.targetPoseCameraSpace = r.readPoseArray();
-            break;
-          case "t6t_rs":
-            t.targetPoseRobotSpace = r.readPoseArray();
-            break;
-          case "t6r_ts":
-            t.robotPoseTargetSpace = r.readPoseArray();
-            break;
-          case "t6r_fs":
-            t.robotPoseFieldSpace = r.readPoseArray();
-            break;
-          default:
-            r.skipValue();
-            break;
+          case "t6c_ts" -> t.cameraPoseTargetSpace = r.readPoseArray();
+          case "t6t_cs" -> t.targetPoseCameraSpace = r.readPoseArray();
+          case "t6t_rs" -> t.targetPoseRobotSpace = r.readPoseArray();
+          case "t6r_ts" -> t.robotPoseTargetSpace = r.readPoseArray();
+          case "t6r_fs" -> t.robotPoseFieldSpace = r.readPoseArray();
+          default -> r.skipValue();
         }
       }
       out[count++] = t;
@@ -259,7 +129,7 @@ final class ResultsDecoder {
     int count = 0;
     for (int i = 0; i < n; i++) {
       if (!r.nextIsMap()) {
-        r.skipValue(); // not a target map, skip the element
+        r.skipValue();
         continue;
       }
       FiducialTarget t = new FiducialTarget();
@@ -270,51 +140,21 @@ final class ResultsDecoder {
           continue;
         }
         switch (key) {
-          case "fID":
-            t.fiducialId = (int) r.readLong();
-            break;
-          case "fam":
-            t.family = r.readString();
-            break;
-          case "skew":
-            t.skew = r.readDoubleArray();
-            break;
-          case "ambig":
-            t.ambiguity = r.readDouble();
-            break;
-          case "fielded":
-            t.fielded = r.readLong() != 0;
-            break;
-          case "cnoise":
-            t.cornerNoisePixels = r.readDouble();
-            break;
-          case "cnoise_n":
-            t.cornerNoiseFrameCount = (int) r.readLong();
-            break;
-          case "tiltsig":
-            t.tiltSigmaDegrees = r.readDouble();
-            break;
-          case "t6c_ts":
-            t.cameraPoseTargetSpace = r.readPoseArray();
-            break;
-          case "t6t_cs":
-            t.targetPoseCameraSpace = r.readPoseArray();
-            break;
-          case "t6t_rs":
-            t.targetPoseRobotSpace = r.readPoseArray();
-            break;
-          case "t6r_ts":
-            t.robotPoseTargetSpace = r.readPoseArray();
-            break;
-          case "t6r_fs":
-            t.robotPoseFieldSpace = r.readPoseArray();
-            break;
-          case "t6r_fs_orb":
-            t.robotPoseFieldSpaceMT2 = r.readPoseArray();
-            break;
-          default:
-            r.skipValue();
-            break;
+          case "fID" -> t.fiducialId = (int) r.readLong();
+          case "fam" -> t.family = r.readString();
+          case "skew" -> t.skew = r.readDoubleArray();
+          case "ambig" -> t.ambiguity = r.readDouble();
+          case "fielded" -> t.fielded = r.readLong() != 0;
+          case "cnoise" -> t.cornerNoisePixels = r.readDouble();
+          case "cnoise_n" -> t.cornerNoiseFrameCount = (int) r.readLong();
+          case "tiltsig" -> t.tiltSigmaDegrees = r.readDouble();
+          case "t6c_ts" -> t.cameraPoseTargetSpace = r.readPoseArray();
+          case "t6t_cs" -> t.targetPoseCameraSpace = r.readPoseArray();
+          case "t6t_rs" -> t.targetPoseRobotSpace = r.readPoseArray();
+          case "t6r_ts" -> t.robotPoseTargetSpace = r.readPoseArray();
+          case "t6r_fs" -> t.robotPoseFieldSpace = r.readPoseArray();
+          case "t6r_fs_orb" -> t.robotPoseFieldSpaceMT2 = r.readPoseArray();
+          default -> r.skipValue();
         }
       }
       out[count++] = t;
@@ -328,7 +168,7 @@ final class ResultsDecoder {
     int count = 0;
     for (int i = 0; i < n; i++) {
       if (!r.nextIsMap()) {
-        r.skipValue(); // not a target map, skip the element
+        r.skipValue();
         continue;
       }
       DetectorTarget t = new DetectorTarget();
@@ -339,21 +179,11 @@ final class ResultsDecoder {
           continue;
         }
         switch (key) {
-          case "classID":
-            t.classId = (int) r.readLong();
-            break;
-          case "class":
-            t.className = r.readString();
-            break;
-          case "conf":
-            t.confidence = r.readDouble();
-            break;
-          case "tID":
-            t.trackId = (int) r.readLong();
-            break;
-          default:
-            r.skipValue();
-            break;
+          case "classID" -> t.classId = (int) r.readLong();
+          case "class" -> t.className = r.readString();
+          case "conf" -> t.confidence = r.readDouble();
+          case "tID" -> t.trackId = (int) r.readLong();
+          default -> r.skipValue();
         }
       }
       out[count++] = t;
@@ -367,26 +197,17 @@ final class ResultsDecoder {
     int count = 0;
     for (int i = 0; i < n; i++) {
       if (!r.nextIsMap()) {
-        r.skipValue(); // not a target map, skip the element
+        r.skipValue();
         continue;
       }
       ClassifierTarget t = new ClassifierTarget();
       int fields = r.readMapHeader();
       for (int f = 0; f < fields; f++) {
-        String key = r.readString();
-        switch (key) {
-          case "classID":
-            t.classId = (int) r.readLong();
-            break;
-          case "class":
-            t.className = r.readString();
-            break;
-          case "conf":
-            t.confidence = r.readDouble();
-            break;
-          default:
-            r.skipValue();
-            break;
+        switch (r.readString()) {
+          case "classID" -> t.classId = (int) r.readLong();
+          case "class" -> t.className = r.readString();
+          case "conf" -> t.confidence = r.readDouble();
+          default -> r.skipValue();
         }
       }
       out[count++] = t;
@@ -400,7 +221,7 @@ final class ResultsDecoder {
     int count = 0;
     for (int i = 0; i < n; i++) {
       if (!r.nextIsMap()) {
-        r.skipValue(); // not a target map, skip the element
+        r.skipValue();
         continue;
       }
       BarcodeTarget t = new BarcodeTarget();
@@ -411,15 +232,9 @@ final class ResultsDecoder {
           continue;
         }
         switch (key) {
-          case "fam":
-            t.family = r.readString();
-            break;
-          case "data":
-            t.data = r.readString();
-            break;
-          default:
-            r.skipValue();
-            break;
+          case "fam" -> t.family = r.readString();
+          case "data" -> t.data = r.readString();
+          default -> r.skipValue();
         }
       }
       out[count++] = t;
@@ -433,26 +248,17 @@ final class ResultsDecoder {
     int count = 0;
     for (int i = 0; i < n; i++) {
       if (!r.nextIsMap()) {
-        r.skipValue(); // not a target map, skip the element
+        r.skipValue();
         continue;
       }
       CounterTarget t = new CounterTarget();
       int fields = r.readMapHeader();
       for (int f = 0; f < fields; f++) {
-        String key = r.readString();
-        switch (key) {
-          case "classID":
-            t.classId = (int) r.readLong();
-            break;
-          case "class":
-            t.className = r.readString();
-            break;
-          case "count":
-            t.count = (int) r.readLong();
-            break;
-          default:
-            r.skipValue();
-            break;
+        switch (r.readString()) {
+          case "classID" -> t.classId = (int) r.readLong();
+          case "class" -> t.className = r.readString();
+          case "count" -> t.count = (int) r.readLong();
+          default -> r.skipValue();
         }
       }
       out[count++] = t;
@@ -466,59 +272,28 @@ final class ResultsDecoder {
     int count = 0;
     for (int i = 0; i < n; i++) {
       if (!r.nextIsMap()) {
-        r.skipValue(); // not a target map, skip the element
+        r.skipValue();
         continue;
       }
       OCRTarget t = new OCRTarget();
       int fields = r.readMapHeader();
       for (int f = 0; f < fields; f++) {
-        String key = r.readString();
-        switch (key) {
-          case "valid":
-            t.valid = r.readLong() != 0;
-            break;
-          case "regionId":
-            t.regionId = (int) r.readLong();
-            break;
-          case "text":
-            t.text = r.readString();
-            break;
-          case "confidence":
-            t.confidence = r.readDouble();
-            break;
-          case "numericValue":
-            t.numericValue = r.readDouble();
-            break;
-          case "hasNumericValue":
-            t.hasNumericValue = r.readLong() != 0;
-            break;
-          case "digitCount":
-            t.digitCount = (int) r.readLong();
-            break;
-          case "unit":
-            t.unit = r.readString();
-            break;
-          case "isCounter":
-            t.isCounter = r.readLong() != 0;
-            break;
-          case "ratePerMin":
-            t.ratePerMin = r.readDouble();
-            break;
-          case "alarmState":
-            t.alarmState = (int) r.readLong();
-            break;
-          case "alarmString":
-            t.alarmString = r.readString();
-            break;
-          case "bbox":
-            t.boundingBox = r.readDoubleArray();
-            break;
-          case "processingTimeMs":
-            t.processingTimeMillis = r.readDouble();
-            break;
-          default:
-            r.skipValue();
-            break;
+        switch (r.readString()) {
+          case "valid" -> t.valid = r.readLong() != 0;
+          case "regionId" -> t.regionId = (int) r.readLong();
+          case "text" -> t.text = r.readString();
+          case "confidence" -> t.confidence = r.readDouble();
+          case "numericValue" -> t.numericValue = r.readDouble();
+          case "hasNumericValue" -> t.hasNumericValue = r.readLong() != 0;
+          case "digitCount" -> t.digitCount = (int) r.readLong();
+          case "unit" -> t.unit = r.readString();
+          case "isCounter" -> t.isCounter = r.readLong() != 0;
+          case "ratePerMin" -> t.ratePerMin = r.readDouble();
+          case "alarmState" -> t.alarmState = (int) r.readLong();
+          case "alarmString" -> t.alarmString = r.readString();
+          case "bbox" -> t.boundingBox = r.readDoubleArray();
+          case "processingTimeMs" -> t.processingTimeMillis = r.readDouble();
+          default -> r.skipValue();
         }
       }
       out[count++] = t;
@@ -529,40 +304,31 @@ final class ResultsDecoder {
   private static void decodeIMU(MsgPackReader r, IMUData imu) {
     int n = r.readMapHeader();
     for (int i = 0; i < n; i++) {
-      String key = r.readString();
-      switch (key) {
-        case "quat":
-          {
-            double[] q = r.readDoubleArray();
-            if (q.length >= 4) {
-              imu.quaternion = q;
-            }
-            break;
+      switch (r.readString()) {
+        case "quat" -> {
+          double[] q = r.readDoubleArray();
+          if (q.length >= 4) {
+            imu.quaternion = q;
           }
-        case "yaw_offset":
-          imu.yawOffsetDegrees = r.readDouble();
-          break;
-        // The "yaw" key carries the same fused yaw as data[0]. The array is the single source.
-        case "data":
-          {
-            double[] d = r.readDoubleArray();
-            if (d.length >= 10) {
-              imu.robotYawDegrees = d[0];
-              imu.rollDegrees = d[1];
-              imu.pitchDegrees = d[2];
-              imu.yawDegrees = d[3];
-              imu.gyroXDegreesPerSecond = d[4];
-              imu.gyroYDegreesPerSecond = d[5];
-              imu.gyroZDegreesPerSecond = d[6];
-              imu.accelX = d[7];
-              imu.accelY = d[8];
-              imu.accelZ = d[9];
-            }
-            break;
+        }
+        case "yaw_offset" -> imu.yawOffsetDegrees = r.readDouble();
+        // The "yaw" key duplicates data[0]; data[] is the single source.
+        case "data" -> {
+          double[] d = r.readDoubleArray();
+          if (d.length >= 10) {
+            imu.robotYawDegrees = d[0];
+            imu.rollDegrees = d[1];
+            imu.pitchDegrees = d[2];
+            imu.yawDegrees = d[3];
+            imu.gyroXDegreesPerSecond = d[4];
+            imu.gyroYDegreesPerSecond = d[5];
+            imu.gyroZDegreesPerSecond = d[6];
+            imu.accelX = d[7];
+            imu.accelY = d[8];
+            imu.accelZ = d[9];
           }
-        default:
-          r.skipValue();
-          break;
+        }
+        default -> r.skipValue();
       }
     }
   }
@@ -570,60 +336,28 @@ final class ResultsDecoder {
   private static void decodeHardware(MsgPackReader r, HardwareData hw) {
     int n = r.readMapHeader();
     for (int i = 0; i < n; i++) {
-      String key = r.readString();
-      switch (key) {
-        case "temp":
-          hw.cpuTempCelsius = r.readDouble();
-          break;
-        case "cpu":
-          hw.cpuUsagePercent = r.readDouble();
-          break;
-        case "ram":
-          hw.ramUsagePercent = r.readDouble();
-          break;
-        case "fps":
-          hw.fps = r.readDouble();
-          break;
-        case "dfree":
-          hw.diskFreeMB = r.readLong();
-          break;
-        case "dtot":
-          hw.diskTotalMB = r.readLong();
-          break;
-        case "cid":
-          hw.cameraId = r.readString();
-          break;
-        case "hailo":
-          {
-            int m = r.readMapHeader();
-            for (int j = 0; j < m; j++) {
-              String hkey = r.readString();
-              switch (hkey) {
-                case "present":
-                  hw.accelPresent = r.readLong() != 0;
-                  break;
-                case "type":
-                  hw.accelType = r.readString();
-                  break;
-                case "temp":
-                  hw.accelTempCelsius = r.readDouble();
-                  break;
-                case "power":
-                  hw.accelPowerWatts = r.readDouble();
-                  break;
-                case "throttle":
-                  hw.accelThrottling = r.readLong() != 0;
-                  break;
-                default:
-                  r.skipValue();
-                  break;
-              }
+      switch (r.readString()) {
+        case "temp" -> hw.cpuTempCelsius = r.readDouble();
+        case "cpu" -> hw.cpuUsagePercent = r.readDouble();
+        case "ram" -> hw.ramUsagePercent = r.readDouble();
+        case "fps" -> hw.fps = r.readDouble();
+        case "dfree" -> hw.diskFreeMB = r.readLong();
+        case "dtot" -> hw.diskTotalMB = r.readLong();
+        case "cid" -> hw.cameraId = r.readString();
+        case "hailo" -> {
+          int m = r.readMapHeader();
+          for (int j = 0; j < m; j++) {
+            switch (r.readString()) {
+              case "present" -> hw.accelPresent = r.readLong() != 0;
+              case "type" -> hw.accelType = r.readString();
+              case "temp" -> hw.accelTempCelsius = r.readDouble();
+              case "power" -> hw.accelPowerWatts = r.readDouble();
+              case "throttle" -> hw.accelThrottling = r.readLong() != 0;
+              default -> r.skipValue();
             }
-            break;
           }
-        default:
-          r.skipValue();
-          break;
+        }
+        default -> r.skipValue();
       }
     }
   }
@@ -631,29 +365,14 @@ final class ResultsDecoder {
   private static void decodeRewind(MsgPackReader r, RewindData rw) {
     int n = r.readMapHeader();
     for (int i = 0; i < n; i++) {
-      String key = r.readString();
-      switch (key) {
-        case "enabled":
-          rw.enabled = r.readLong() != 0;
-          break;
-        case "storedSeconds":
-          rw.storedSeconds = r.readDouble();
-          break;
-        case "frameCount":
-          rw.frameCount = r.readLong();
-          break;
-        case "bufferUsage":
-          rw.bufferUsage = r.readDouble();
-          break;
-        case "flushing":
-          rw.flushing = r.readLong() != 0;
-          break;
-        case "latpen":
-          rw.latencyPenaltyMicros = (int) r.readLong();
-          break;
-        default:
-          r.skipValue();
-          break;
+      switch (r.readString()) {
+        case "enabled" -> rw.enabled = r.readLong() != 0;
+        case "storedSeconds" -> rw.storedSeconds = r.readDouble();
+        case "frameCount" -> rw.frameCount = r.readLong();
+        case "bufferUsage" -> rw.bufferUsage = r.readDouble();
+        case "flushing" -> rw.flushing = r.readLong() != 0;
+        case "latpen" -> rw.latencyPenaltyMicros = (int) r.readLong();
+        default -> r.skipValue();
       }
     }
   }
@@ -661,32 +380,15 @@ final class ResultsDecoder {
   private static void decodeIntrinsics(MsgPackReader r, CameraIntrinsics intrinsics) {
     int n = r.readMapHeader();
     for (int i = 0; i < n; i++) {
-      String key = r.readString();
-      switch (key) {
-        case "customcal":
-          intrinsics.customCalibration = r.readLong() != 0;
-          break;
-        case "hfov":
-          intrinsics.hfovDegrees = r.readDouble();
-          break;
-        case "vfov":
-          intrinsics.vfovDegrees = r.readDouble();
-          break;
-        case "resw":
-          intrinsics.resolutionWidthPixels = r.readDouble();
-          break;
-        case "resh":
-          intrinsics.resolutionHeightPixels = r.readDouble();
-          break;
-        case "cameramatrix":
-          intrinsics.cameraMatrix = r.readDoubleArray();
-          break;
-        case "distcoeffs":
-          intrinsics.distortionCoefficients = r.readDoubleArray();
-          break;
-        default:
-          r.skipValue();
-          break;
+      switch (r.readString()) {
+        case "customcal" -> intrinsics.customCalibration = r.readLong() != 0;
+        case "hfov" -> intrinsics.hfovDegrees = r.readDouble();
+        case "vfov" -> intrinsics.vfovDegrees = r.readDouble();
+        case "resw" -> intrinsics.resolutionWidthPixels = r.readDouble();
+        case "resh" -> intrinsics.resolutionHeightPixels = r.readDouble();
+        case "cameramatrix" -> intrinsics.cameraMatrix = r.readDoubleArray();
+        case "distcoeffs" -> intrinsics.distortionCoefficients = r.readDoubleArray();
+        default -> r.skipValue();
       }
     }
   }
@@ -694,20 +396,11 @@ final class ResultsDecoder {
   private static void decodeBotOrientation(MsgPackReader r, RobotOrientationData bo) {
     int n = r.readMapHeader();
     for (int i = 0; i < n; i++) {
-      String key = r.readString();
-      switch (key) {
-        case "imumode":
-          bo.imuMode = IMUMode.fromNtValue((int) r.readLong());
-          break;
-        case "alpha":
-          bo.alpha = r.readDouble();
-          break;
-        case "interpbotyaw":
-          bo.interpolatedYawDegrees = r.readDouble();
-          break;
-        default:
-          r.skipValue();
-          break;
+      switch (r.readString()) {
+        case "imumode" -> bo.imuMode = IMUMode.fromNtValue((int) r.readLong());
+        case "alpha" -> bo.alpha = r.readDouble();
+        case "interpbotyaw" -> bo.interpolatedYawDegrees = r.readDouble();
+        default -> r.skipValue();
       }
     }
   }
@@ -715,32 +408,18 @@ final class ResultsDecoder {
   private static boolean decodeCommonTargetKey(
       LimelightTarget target, String key, MsgPackReader r) {
     switch (key) {
-      case "tx":
-        target.txDegrees = r.readDouble();
-        return true;
-      case "ty":
-        target.tyDegrees = r.readDouble();
-        return true;
-      case "tx_nocross":
-        target.txDegreesNoCrosshair = r.readDouble();
-        return true;
-      case "ty_nocross":
-        target.tyDegreesNoCrosshair = r.readDouble();
-        return true;
-      case "txp":
-        target.txPixels = r.readDouble();
-        return true;
-      case "typ":
-        target.tyPixels = r.readDouble();
-        return true;
-      case "ta":
-        target.targetAreaPercent = r.readDouble();
-        return true;
-      case "pts":
-        target.corners = r.readPointArray();
-        return true;
-      default:
+      case "tx" -> target.txDegrees = r.readDouble();
+      case "ty" -> target.tyDegrees = r.readDouble();
+      case "tx_nocross" -> target.txDegreesNoCrosshair = r.readDouble();
+      case "ty_nocross" -> target.tyDegreesNoCrosshair = r.readDouble();
+      case "txp" -> target.txPixels = r.readDouble();
+      case "typ" -> target.tyPixels = r.readDouble();
+      case "ta" -> target.targetAreaPercent = r.readDouble();
+      case "pts" -> target.corners = r.readPointArray();
+      default -> {
         return false;
+      }
     }
+    return true;
   }
 }
