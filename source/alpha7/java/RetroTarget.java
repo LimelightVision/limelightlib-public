@@ -11,20 +11,11 @@ public class RetroTarget extends LimelightTarget {
   /** Creates an empty RetroTarget. */
   public RetroTarget() {}
 
-  /** Camera pose in target space [x, y, z, roll, pitch, yaw] (meters, degrees). */
-  public double[] cameraPoseTargetSpace = new double[Limelight.POSE_ARRAY_LENGTH];
-
-  /** Target pose in camera space. */
-  public double[] targetPoseCameraSpace = new double[Limelight.POSE_ARRAY_LENGTH];
-
-  /** Target pose in robot space. */
-  public double[] targetPoseRobotSpace = new double[Limelight.POSE_ARRAY_LENGTH];
-
-  /** Robot pose in target space. */
-  public double[] robotPoseTargetSpace = new double[Limelight.POSE_ARRAY_LENGTH];
-
-  /** Robot pose in field space. */
-  public double[] robotPoseFieldSpace = new double[Limelight.POSE_ARRAY_LENGTH];
+  double[] cameraPoseTargetSpace = new double[Limelight.POSE_ARRAY_LENGTH];
+  double[] targetPoseCameraSpace = new double[Limelight.POSE_ARRAY_LENGTH];
+  double[] targetPoseRobotSpace = new double[Limelight.POSE_ARRAY_LENGTH];
+  double[] robotPoseTargetSpace = new double[Limelight.POSE_ARRAY_LENGTH];
+  double[] robotPoseFieldSpace = new double[Limelight.POSE_ARRAY_LENGTH];
 
   /**
    * Returns camera pose in target space as a Pose3d.

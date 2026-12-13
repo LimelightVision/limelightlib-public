@@ -24,7 +24,7 @@ var searchData=
   ['reject_5ftag_5fdistance_21',['REJECT_TAG_DISTANCE',['../classlimelight_1_1PoseEstimateConfig.html#a0ed92192f6325f9578e2b85d9980b436',1,'limelight::PoseEstimateConfig']]],
   ['rejectionflags_22',['rejectionFlags',['../classlimelight_1_1PoseEstimate.html#aeb6e1822c0b951c1025c6feaa9861655',1,'limelight::PoseEstimate']]],
   ['reportedstddevs_23',['reportedStdDevs',['../classlimelight_1_1PoseEstimate.html#a4cffcbcf67e31c84fd5bbdb9ae41a0b7',1,'limelight::PoseEstimate']]],
-  ['reportedtagcount_24',['reportedtagcount',['../classlimelight_1_1LimelightResults.html#a808eb4643aa14a474c9c40a69e59015b',1,'limelight::LimelightResults::reportedTagCount'],['../classlimelight_1_1PoseEstimate.html#a8dac44f0361d44d504d58b3ce18998ab',1,'limelight::PoseEstimate::reportedTagCount']]],
+  ['reportedtagcount_24',['reportedtagcount',['../classlimelight_1_1PoseEstimate.html#a8dac44f0361d44d504d58b3ce18998ab',1,'limelight::PoseEstimate::reportedTagCount'],['../classlimelight_1_1LimelightResults.html#a808eb4643aa14a474c9c40a69e59015b',1,'limelight::LimelightResults::reportedTagCount']]],
   ['resetcounter_25',['ResetCounter',['../classlimelight_1_1Limelight.html#afe6ec86f85316ba9f5ada7fcff863404',1,'limelight::Limelight']]],
   ['resolutionheightpixels_26',['resolutionHeightPixels',['../structlimelight_1_1CameraIntrinsics.html#a9bc6e1a39a37aa9953bc2b874d691b2e',1,'limelight::CameraIntrinsics']]],
   ['resolutionwidthpixels_27',['resolutionWidthPixels',['../structlimelight_1_1CameraIntrinsics.html#a457172a5be0317a16c2e068117658d18',1,'limelight::CameraIntrinsics']]],
@@ -37,15 +37,6 @@ var searchData=
   ['robotorientation_34',['robotOrientation',['../classlimelight_1_1LimelightResults.html#acec7a09004bb34f1a82ae25fb4835a42',1,'limelight::LimelightResults']]],
   ['robotorientationdata_35',['RobotOrientationData',['../structlimelight_1_1RobotOrientationData.html',1,'limelight']]],
   ['robotorientationdata_2eh_36',['RobotOrientationData.h',['../RobotOrientationData_8h.html',1,'']]],
-  ['robotposefieldspace_37',['robotposefieldspace',['../structlimelight_1_1FiducialTarget.html#a1b9cceb80f6c33e7b85d08439ba4a603',1,'limelight::FiducialTarget::robotPoseFieldSpace'],['../structlimelight_1_1RetroTarget.html#a8a519974100667e5fd1bdcdfc29b15eb',1,'limelight::RetroTarget::robotPoseFieldSpace']]],
-  ['robotposefieldspacemt2_38',['robotPoseFieldSpaceMT2',['../structlimelight_1_1FiducialTarget.html#a2b186276590de2cd47cd70f3018ad413',1,'limelight::FiducialTarget']]],
-  ['robotposemt1_39',['robotPoseMT1',['../classlimelight_1_1LimelightResults.html#a55d318e7d39c92ac5ad71bdd95358953',1,'limelight::LimelightResults']]],
-  ['robotposemt1wpiblue_40',['robotPoseMT1WpiBlue',['../classlimelight_1_1LimelightResults.html#a4cd1e59c2437cab92d1e3aa0a5620da2',1,'limelight::LimelightResults']]],
-  ['robotposemt1wpired_41',['robotPoseMT1WpiRed',['../classlimelight_1_1LimelightResults.html#a92c90c6db469955664115f9980c10eb1',1,'limelight::LimelightResults']]],
-  ['robotposemt2_42',['robotPoseMT2',['../classlimelight_1_1LimelightResults.html#a3ae30b26bc1182282f4f6574bdff96e5',1,'limelight::LimelightResults']]],
-  ['robotposemt2wpiblue_43',['robotPoseMT2WpiBlue',['../classlimelight_1_1LimelightResults.html#a1c6cfd97058fa6ee9a3809f604e8fc94',1,'limelight::LimelightResults']]],
-  ['robotposemt2wpired_44',['robotPoseMT2WpiRed',['../classlimelight_1_1LimelightResults.html#a2b90bdba0edd2917065173c9ace6b73b',1,'limelight::LimelightResults']]],
-  ['robotposetargetspace_45',['robotposetargetspace',['../structlimelight_1_1FiducialTarget.html#ac4fca0466274cdac2db763d30b7efb6f',1,'limelight::FiducialTarget::robotPoseTargetSpace'],['../structlimelight_1_1RetroTarget.html#a0fc365b4efa01ffba48fc444a3bbe23f',1,'limelight::RetroTarget::robotPoseTargetSpace']]],
-  ['robotyaw_46',['robotYaw',['../structlimelight_1_1IMUData.html#a64395357f3c01a79d4d440c186055c5c',1,'limelight::IMUData']]],
-  ['roll_47',['roll',['../structlimelight_1_1IMUData.html#aa2ce4e6802681e07a9e830a8e60065c2',1,'limelight::IMUData']]]
+  ['robotyaw_37',['robotYaw',['../structlimelight_1_1IMUData.html#a64395357f3c01a79d4d440c186055c5c',1,'limelight::IMUData']]],
+  ['roll_38',['roll',['../structlimelight_1_1IMUData.html#aa2ce4e6802681e07a9e830a8e60065c2',1,'limelight::IMUData']]]
 ];

@@ -11,22 +11,14 @@
 #include "wpi/math/geometry/Pose3d.hpp"
 namespace limelight {
 
+namespace detail {
+struct Decoder;
+}  // namespace detail
+
 /**
  * A color/retroreflective target.
  */
 struct RetroTarget : public LimelightTarget {
-  /** Camera pose in target space [x, y, z, roll, pitch, yaw] (meters,
-   *  degrees) */
-  std::array<double, kPoseArrayLength> cameraPoseTargetSpace{};
-  /** Target pose in camera space */
-  std::array<double, kPoseArrayLength> targetPoseCameraSpace{};
-  /** Target pose in robot space */
-  std::array<double, kPoseArrayLength> targetPoseRobotSpace{};
-  /** Robot pose in target space */
-  std::array<double, kPoseArrayLength> robotPoseTargetSpace{};
-  /** Robot pose in field space */
-  std::array<double, kPoseArrayLength> robotPoseFieldSpace{};
-
   /** @return Camera pose in target space as a Pose3d */
   wpi::math::Pose3d GetCameraPoseTargetSpace() const {
     return ToPose3d(cameraPoseTargetSpace);
@@ -51,6 +43,14 @@ struct RetroTarget : public LimelightTarget {
   wpi::math::Pose3d GetRobotPoseFieldSpace() const {
     return ToPose3d(robotPoseFieldSpace);
   }
+
+ private:
+  friend struct detail::Decoder;
+  std::array<double, kPoseArrayLength> cameraPoseTargetSpace{};
+  std::array<double, kPoseArrayLength> targetPoseCameraSpace{};
+  std::array<double, kPoseArrayLength> targetPoseRobotSpace{};
+  std::array<double, kPoseArrayLength> robotPoseTargetSpace{};
+  std::array<double, kPoseArrayLength> robotPoseFieldSpace{};
 };
 
 }  // namespace limelight

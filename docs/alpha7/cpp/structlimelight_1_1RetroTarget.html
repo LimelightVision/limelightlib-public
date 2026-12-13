@@ -25,7 +25,7 @@
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">LimelightLib 2<span id="projectnumber">&#160;2027.1.5-alpha7</span>
+   <div id="projectname">LimelightLib 2<span id="projectnumber">&#160;2027.1.6-alpha7</span>
    </div>
    <div id="projectbrief">Limelight interface for WPILib C++ projects</div>
   </td>
@@ -92,7 +92,7 @@ $(document).ready(function(){initNavTree('structlimelight_1_1RetroTarget.html','
 <div class="header">
   <div class="summary">
 <a href="#pub-methods">Public Member Functions</a> &#124;
-<a href="#pub-attribs">Public Attributes</a> &#124;
+<a href="#friends">Friends</a> &#124;
 <a href="structlimelight_1_1RetroTarget-members.html">List of all members</a>  </div>
   <div class="headertitle"><div class="title">limelight::RetroTarget Struct Reference</div></div>
 </div><!--header-->
@@ -116,23 +116,13 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a9d5791109652fa049691054f3f91bb4c" id="r_a9d5791109652fa049691054f3f91bb4c"><td class="memItemLeft" align="right" valign="top">wpi::math::Pose3d&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structlimelight_1_1RetroTarget.html#a9d5791109652fa049691054f3f91bb4c">GetRobotPoseFieldSpace</a> () const</td></tr>
 <tr class="separator:a9d5791109652fa049691054f3f91bb4c"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
-<tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="pub-attribs" name="pub-attribs"></a>
-Public Attributes</h2></td></tr>
-<tr class="memitem:a391916420b9a2c7d926e3e9c5f530b91" id="r_a391916420b9a2c7d926e3e9c5f530b91"><td class="memItemLeft" align="right" valign="top">std::array&lt; double, <a class="el" href="namespacelimelight.html#a41cd7705b03ad01f93dc4e9ff211c25a">kPoseArrayLength</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structlimelight_1_1RetroTarget.html#a391916420b9a2c7d926e3e9c5f530b91">cameraPoseTargetSpace</a> {}</td></tr>
-<tr class="memdesc:a391916420b9a2c7d926e3e9c5f530b91"><td class="mdescLeft">&#160;</td><td class="mdescRight">Camera pose in target space [x, y, z, roll, pitch, yaw] (meters, degrees)  <br /></td></tr>
-<tr class="separator:a391916420b9a2c7d926e3e9c5f530b91"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:aea0c242c97f00d090c82deaf945df594" id="r_aea0c242c97f00d090c82deaf945df594"><td class="memItemLeft" align="right" valign="top">std::array&lt; double, <a class="el" href="namespacelimelight.html#a41cd7705b03ad01f93dc4e9ff211c25a">kPoseArrayLength</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structlimelight_1_1RetroTarget.html#aea0c242c97f00d090c82deaf945df594">targetPoseCameraSpace</a> {}</td></tr>
-<tr class="memdesc:aea0c242c97f00d090c82deaf945df594"><td class="mdescLeft">&#160;</td><td class="mdescRight">Target pose in camera space.  <br /></td></tr>
-<tr class="separator:aea0c242c97f00d090c82deaf945df594"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a0f16cbc837e4eab0bca608b09d75e6c4" id="r_a0f16cbc837e4eab0bca608b09d75e6c4"><td class="memItemLeft" align="right" valign="top">std::array&lt; double, <a class="el" href="namespacelimelight.html#a41cd7705b03ad01f93dc4e9ff211c25a">kPoseArrayLength</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structlimelight_1_1RetroTarget.html#a0f16cbc837e4eab0bca608b09d75e6c4">targetPoseRobotSpace</a> {}</td></tr>
-<tr class="memdesc:a0f16cbc837e4eab0bca608b09d75e6c4"><td class="mdescLeft">&#160;</td><td class="mdescRight">Target pose in robot space.  <br /></td></tr>
-<tr class="separator:a0f16cbc837e4eab0bca608b09d75e6c4"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a0fc365b4efa01ffba48fc444a3bbe23f" id="r_a0fc365b4efa01ffba48fc444a3bbe23f"><td class="memItemLeft" align="right" valign="top">std::array&lt; double, <a class="el" href="namespacelimelight.html#a41cd7705b03ad01f93dc4e9ff211c25a">kPoseArrayLength</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structlimelight_1_1RetroTarget.html#a0fc365b4efa01ffba48fc444a3bbe23f">robotPoseTargetSpace</a> {}</td></tr>
-<tr class="memdesc:a0fc365b4efa01ffba48fc444a3bbe23f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Robot pose in target space.  <br /></td></tr>
-<tr class="separator:a0fc365b4efa01ffba48fc444a3bbe23f"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a8a519974100667e5fd1bdcdfc29b15eb" id="r_a8a519974100667e5fd1bdcdfc29b15eb"><td class="memItemLeft" align="right" valign="top">std::array&lt; double, <a class="el" href="namespacelimelight.html#a41cd7705b03ad01f93dc4e9ff211c25a">kPoseArrayLength</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structlimelight_1_1RetroTarget.html#a8a519974100667e5fd1bdcdfc29b15eb">robotPoseFieldSpace</a> {}</td></tr>
-<tr class="memdesc:a8a519974100667e5fd1bdcdfc29b15eb"><td class="mdescLeft">&#160;</td><td class="mdescRight">Robot pose in field space.  <br /></td></tr>
-<tr class="separator:a8a519974100667e5fd1bdcdfc29b15eb"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="friends" name="friends"></a>
+Friends</h2></td></tr>
+<tr class="memitem:a024f0f4a52f0025b8e96fa81a10886bb" id="r_a024f0f4a52f0025b8e96fa81a10886bb"><td class="memItemLeft" align="right" valign="top">struct&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structlimelight_1_1RetroTarget.html#a024f0f4a52f0025b8e96fa81a10886bb">detail::Decoder</a></td></tr>
+<tr class="separator:a024f0f4a52f0025b8e96fa81a10886bb"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="inherited" name="inherited"></a>
+Additional Inherited Members</h2></td></tr>
 <tr class="inherit_header pub_attribs_structlimelight_1_1LimelightTarget"><td colspan="2" onclick="javascript:toggleInherit('pub_attribs_structlimelight_1_1LimelightTarget')"><img src="closed.png" alt="-"/>&#160;Public Attributes inherited from <a class="el" href="structlimelight_1_1LimelightTarget.html">limelight::LimelightTarget</a></td></tr>
 <tr class="memitem:aef01b97307d46462d1a23b3e71476e10 inherit pub_attribs_structlimelight_1_1LimelightTarget" id="r_aef01b97307d46462d1a23b3e71476e10"><td class="memItemLeft" align="right" valign="top">wpi::units::degree_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structlimelight_1_1LimelightTarget.html#aef01b97307d46462d1a23b3e71476e10">tx</a> {0.0}</td></tr>
 <tr class="memdesc:aef01b97307d46462d1a23b3e71476e10 inherit pub_attribs_structlimelight_1_1LimelightTarget"><td class="mdescLeft">&#160;</td><td class="mdescRight">Horizontal offset from crosshair to target in degrees.  <br /></td></tr>
@@ -292,84 +282,26 @@ Public Attributes</h2></td></tr>
 
 </div>
 </div>
-<h2 class="groupheader">Member Data Documentation</h2>
-<a id="a391916420b9a2c7d926e3e9c5f530b91" name="a391916420b9a2c7d926e3e9c5f530b91"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a391916420b9a2c7d926e3e9c5f530b91">&#9670;&#160;</a></span>cameraPoseTargetSpace</h2>
+<h2 class="groupheader">Friends And Related Symbol Documentation</h2>
+<a id="a024f0f4a52f0025b8e96fa81a10886bb" name="a024f0f4a52f0025b8e96fa81a10886bb"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a024f0f4a52f0025b8e96fa81a10886bb">&#9670;&#160;</a></span>detail::Decoder</h2>
 
 <div class="memitem">
 <div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">std::array&lt;double, <a class="el" href="namespacelimelight.html#a41cd7705b03ad01f93dc4e9ff211c25a">kPoseArrayLength</a>&gt; limelight::RetroTarget::cameraPoseTargetSpace {}</td>
+          <td class="memname">friend struct detail::Decoder</td>
         </tr>
       </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">friend</span></span>  </td>
+  </tr>
+</table>
 </div><div class="memdoc">
-
-<p>Camera pose in target space [x, y, z, roll, pitch, yaw] (meters, degrees) </p>
-
-</div>
-</div>
-<a id="aea0c242c97f00d090c82deaf945df594" name="aea0c242c97f00d090c82deaf945df594"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#aea0c242c97f00d090c82deaf945df594">&#9670;&#160;</a></span>targetPoseCameraSpace</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">std::array&lt;double, <a class="el" href="namespacelimelight.html#a41cd7705b03ad01f93dc4e9ff211c25a">kPoseArrayLength</a>&gt; limelight::RetroTarget::targetPoseCameraSpace {}</td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-
-<p>Target pose in camera space. </p>
-
-</div>
-</div>
-<a id="a0f16cbc837e4eab0bca608b09d75e6c4" name="a0f16cbc837e4eab0bca608b09d75e6c4"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a0f16cbc837e4eab0bca608b09d75e6c4">&#9670;&#160;</a></span>targetPoseRobotSpace</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">std::array&lt;double, <a class="el" href="namespacelimelight.html#a41cd7705b03ad01f93dc4e9ff211c25a">kPoseArrayLength</a>&gt; limelight::RetroTarget::targetPoseRobotSpace {}</td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-
-<p>Target pose in robot space. </p>
-
-</div>
-</div>
-<a id="a0fc365b4efa01ffba48fc444a3bbe23f" name="a0fc365b4efa01ffba48fc444a3bbe23f"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a0fc365b4efa01ffba48fc444a3bbe23f">&#9670;&#160;</a></span>robotPoseTargetSpace</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">std::array&lt;double, <a class="el" href="namespacelimelight.html#a41cd7705b03ad01f93dc4e9ff211c25a">kPoseArrayLength</a>&gt; limelight::RetroTarget::robotPoseTargetSpace {}</td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-
-<p>Robot pose in target space. </p>
-
-</div>
-</div>
-<a id="a8a519974100667e5fd1bdcdfc29b15eb" name="a8a519974100667e5fd1bdcdfc29b15eb"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a8a519974100667e5fd1bdcdfc29b15eb">&#9670;&#160;</a></span>robotPoseFieldSpace</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">std::array&lt;double, <a class="el" href="namespacelimelight.html#a41cd7705b03ad01f93dc4e9ff211c25a">kPoseArrayLength</a>&gt; limelight::RetroTarget::robotPoseFieldSpace {}</td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-
-<p>Robot pose in field space. </p>
 
 </div>
 </div>

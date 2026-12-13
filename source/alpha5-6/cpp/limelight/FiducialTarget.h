@@ -17,6 +17,10 @@
 #include "wpi/units/length.hpp"
 namespace limelight {
 
+namespace detail {
+struct Decoder;
+}  // namespace detail
+
 /**
  * An AprilTag/fiducial target.
  */
@@ -31,20 +35,6 @@ struct FiducialTarget : public LimelightTarget {
   double ambiguity = 0;
   /** True if this tag contributed to pose estimation. */
   bool fielded = false;
-
-  /** Camera pose in target space [x, y, z, roll, pitch, yaw] (meters,
-   *  degrees) */
-  std::array<double, kPoseArrayLength> cameraPoseTargetSpace{};
-  /** Target pose in camera space */
-  std::array<double, kPoseArrayLength> targetPoseCameraSpace{};
-  /** Target pose in robot space */
-  std::array<double, kPoseArrayLength> targetPoseRobotSpace{};
-  /** Robot pose in target space */
-  std::array<double, kPoseArrayLength> robotPoseTargetSpace{};
-  /** Robot pose in field space (MegaTag1, this tag only) */
-  std::array<double, kPoseArrayLength> robotPoseFieldSpace{};
-  /** Robot pose in field space (MegaTag2, this tag only) */
-  std::array<double, kPoseArrayLength> robotPoseFieldSpaceMT2{};
 
   /** Corner noise in pixels, or -1 if unavailable. */
   double cornerNoisePixels = -1;
@@ -96,6 +86,14 @@ struct FiducialTarget : public LimelightTarget {
   }
 
  private:
+  friend struct detail::Decoder;
+  std::array<double, kPoseArrayLength> cameraPoseTargetSpace{};
+  std::array<double, kPoseArrayLength> targetPoseCameraSpace{};
+  std::array<double, kPoseArrayLength> targetPoseRobotSpace{};
+  std::array<double, kPoseArrayLength> robotPoseTargetSpace{};
+  std::array<double, kPoseArrayLength> robotPoseFieldSpace{};
+  std::array<double, kPoseArrayLength> robotPoseFieldSpaceMT2{};
+
   static double Distance3d(std::span<const double> pose) {
     if (pose.size() < 3) {
       return 0;

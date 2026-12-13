@@ -40,6 +40,10 @@ inline constexpr double NT_TICKS_PER_SECOND = 1.0e9;
 
 class Limelight;
 
+namespace detail {
+struct Decoder;
+}  // namespace detail
+
 /**
  * The complete decoded results for one frame. All fields come from one
  * MessagePack payload.
@@ -77,20 +81,6 @@ class LimelightResults {
    *  (telemetry only). */
   std::array<double, kPoseArrayLength> stdDevsMT2{};
 
-  /** MegaTag1 robot pose in field space [x, y, z, roll, pitch, yaw] (meters,
-   *  degrees) */
-  std::array<double, kPoseArrayLength> robotPoseMT1{};
-  /** MegaTag1 robot pose, WPILib red-alliance coordinate system */
-  std::array<double, kPoseArrayLength> robotPoseMT1WpiRed{};
-  /** MegaTag1 robot pose, WPILib blue-alliance coordinate system */
-  std::array<double, kPoseArrayLength> robotPoseMT1WpiBlue{};
-  /** MegaTag2 robot pose in field space */
-  std::array<double, kPoseArrayLength> robotPoseMT2{};
-  /** MegaTag2 robot pose, WPILib red-alliance coordinate system */
-  std::array<double, kPoseArrayLength> robotPoseMT2WpiRed{};
-  /** MegaTag2 robot pose, WPILib blue-alliance coordinate system */
-  std::array<double, kPoseArrayLength> robotPoseMT2WpiBlue{};
-
   /** Number of AprilTags that contribute to the robot pose estimates */
   int reportedTagCount = 0;
   /** Max distance between contributing tags in meters */
@@ -100,9 +90,6 @@ class LimelightResults {
   /** Average area of contributing tags (percentage of image) */
   double avgTagAreaPercent = 0;
 
-  /** Final camera pose in robot space [x, y, z, roll, pitch, yaw] (meters,
-   *  degrees) */
-  std::array<double, kPoseArrayLength> cameraPoseRobotSpace{};
   /** Data set by a python snapscript via llpython */
   std::vector<double> pythonOutput;
 
@@ -230,6 +217,14 @@ class LimelightResults {
 
  private:
   friend class limelight::Limelight;
+  friend struct detail::Decoder;
+  std::array<double, kPoseArrayLength> robotPoseMT1{};
+  std::array<double, kPoseArrayLength> robotPoseMT1WpiRed{};
+  std::array<double, kPoseArrayLength> robotPoseMT1WpiBlue{};
+  std::array<double, kPoseArrayLength> robotPoseMT2{};
+  std::array<double, kPoseArrayLength> robotPoseMT2WpiRed{};
+  std::array<double, kPoseArrayLength> robotPoseMT2WpiBlue{};
+  std::array<double, kPoseArrayLength> cameraPoseRobotSpace{};
   bool fromLiveSubscriber = false;
 };
 

@@ -26,23 +26,12 @@ public class FiducialTarget extends LimelightTarget {
   /** True if this tag contributed to pose estimation. */
   public boolean fielded;
 
-  /** Camera pose in target space [x, y, z, roll, pitch, yaw] (meters, degrees). */
-  public double[] cameraPoseTargetSpace = new double[Limelight.POSE_ARRAY_LENGTH];
-
-  /** Target pose in camera space. */
-  public double[] targetPoseCameraSpace = new double[Limelight.POSE_ARRAY_LENGTH];
-
-  /** Target pose in robot space. */
-  public double[] targetPoseRobotSpace = new double[Limelight.POSE_ARRAY_LENGTH];
-
-  /** Robot pose in target space. */
-  public double[] robotPoseTargetSpace = new double[Limelight.POSE_ARRAY_LENGTH];
-
-  /** Robot pose in field space (MegaTag1, this tag only). */
-  public double[] robotPoseFieldSpace = new double[Limelight.POSE_ARRAY_LENGTH];
-
-  /** Robot pose in field space (MegaTag2, this tag only). */
-  public double[] robotPoseFieldSpaceMT2 = new double[Limelight.POSE_ARRAY_LENGTH];
+  double[] cameraPoseTargetSpace = new double[Limelight.POSE_ARRAY_LENGTH];
+  double[] targetPoseCameraSpace = new double[Limelight.POSE_ARRAY_LENGTH];
+  double[] targetPoseRobotSpace = new double[Limelight.POSE_ARRAY_LENGTH];
+  double[] robotPoseTargetSpace = new double[Limelight.POSE_ARRAY_LENGTH];
+  double[] robotPoseFieldSpace = new double[Limelight.POSE_ARRAY_LENGTH];
+  double[] robotPoseFieldSpaceMT2 = new double[Limelight.POSE_ARRAY_LENGTH];
 
   /** Corner noise in pixels, or -1 if unavailable. */
   public double cornerNoisePixels = -1;

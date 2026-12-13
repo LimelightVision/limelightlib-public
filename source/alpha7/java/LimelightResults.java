@@ -54,23 +54,12 @@ public class LimelightResults {
    */
   public final double[] stdDevsMT2;
 
-  /** MegaTag1 robot pose in field space [x, y, z, roll, pitch, yaw] (meters, degrees). */
-  public final double[] robotPoseMT1;
-
-  /** MegaTag1 robot pose, WPILib red-alliance coordinate system. */
-  public final double[] robotPoseMT1WpiRed;
-
-  /** MegaTag1 robot pose, WPILib blue-alliance coordinate system. */
-  public final double[] robotPoseMT1WpiBlue;
-
-  /** MegaTag2 robot pose in field space. */
-  public final double[] robotPoseMT2;
-
-  /** MegaTag2 robot pose, WPILib red-alliance coordinate system. */
-  public final double[] robotPoseMT2WpiRed;
-
-  /** MegaTag2 robot pose, WPILib blue-alliance coordinate system. */
-  public final double[] robotPoseMT2WpiBlue;
+  final double[] robotPoseMT1;
+  final double[] robotPoseMT1WpiRed;
+  final double[] robotPoseMT1WpiBlue;
+  final double[] robotPoseMT2;
+  final double[] robotPoseMT2WpiRed;
+  final double[] robotPoseMT2WpiBlue;
 
   /** Number of AprilTags contributing to the botpose estimates. */
   public final int reportedTagCount;
@@ -84,8 +73,7 @@ public class LimelightResults {
   /** Average area of contributing tags (percentage of image). */
   public final double avgTagAreaPercent;
 
-  /** Final camera pose in robot space [x, y, z, roll, pitch, yaw] (meters, degrees). */
-  public final double[] cameraPoseRobotSpace;
+  final double[] cameraPoseRobotSpace;
 
   /** Data set by a python snapscript via llpython. */
   public final double[] pythonOutput;

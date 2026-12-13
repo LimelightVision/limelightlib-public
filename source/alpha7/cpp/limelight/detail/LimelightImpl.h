@@ -49,25 +49,6 @@ static_assert(Limelight::MAX_SHARED_MAP_BYTES == detail::kMaxSharedMapBytes);
 
 namespace detail {
 
-inline const std::array<double, kPoseArrayLength>& PoseArray(
-    const LimelightResults& results, PoseEstimateType type) {
-  switch (type) {
-    case PoseEstimateType::MT1_WPIBLUE:
-      return results.robotPoseMT1WpiBlue;
-    case PoseEstimateType::MT1_WPIRED:
-      return results.robotPoseMT1WpiRed;
-    case PoseEstimateType::MT1_CENTERED:
-      return results.robotPoseMT1;
-    case PoseEstimateType::MT2_WPIBLUE:
-      return results.robotPoseMT2WpiBlue;
-    case PoseEstimateType::MT2_WPIRED:
-      return results.robotPoseMT2WpiRed;
-    case PoseEstimateType::MT2_CENTERED:
-    default:
-      return results.robotPoseMT2;
-  }
-}
-
 inline const std::array<double, kPoseArrayLength>& ReportedStdDevs(
     const LimelightResults& results, PoseEstimateType type) {
   switch (type) {
@@ -216,6 +197,25 @@ struct Limelight::Impl {
     resetCounterEntry = table->GetDoubleTopic("reset_counter_set").GetEntry(0);
     captureRewindEntry =
         table->GetDoubleArrayTopic("capture_rewind").GetEntry({});
+  }
+
+  static const std::array<double, kPoseArrayLength>& PoseArray(
+      const LimelightResults& results, PoseEstimateType type) {
+    switch (type) {
+      case PoseEstimateType::MT1_WPIBLUE:
+        return results.robotPoseMT1WpiBlue;
+      case PoseEstimateType::MT1_WPIRED:
+        return results.robotPoseMT1WpiRed;
+      case PoseEstimateType::MT1_CENTERED:
+        return results.robotPoseMT1;
+      case PoseEstimateType::MT2_WPIBLUE:
+        return results.robotPoseMT2WpiBlue;
+      case PoseEstimateType::MT2_WPIRED:
+        return results.robotPoseMT2WpiRed;
+      case PoseEstimateType::MT2_CENTERED:
+      default:
+        return results.robotPoseMT2;
+    }
   }
 
   static LimelightResults DecodeFrame(std::span<const uint8_t> envelope,
@@ -500,7 +500,7 @@ inline LimelightResults Limelight::Decode(std::span<const uint8_t> envelope) {
   auto start = std::chrono::steady_clock::now();
   try {
     detail::MsgPackReader reader{envelope};
-    detail::DecodeResults(reader, results);
+    detail::Decoder::DecodeResults(reader, results);
   } catch (const std::exception& e) {
     results = LimelightResults{};
     results.error = std::string{"llmsgpack decode error: "} + e.what();
@@ -681,7 +681,7 @@ inline PoseEstimate Limelight::GetPoseEstimate(
     return estimate;
   }
   const std::array<double, kPoseArrayLength>& poseArray =
-      detail::PoseArray(results, type);
+      Impl::PoseArray(results, type);
 
   estimate.frameIndex = results.frameIndex;
   estimate.latency = results.captureLatency + results.targetingLatency;
