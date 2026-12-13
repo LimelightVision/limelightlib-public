@@ -9,10 +9,7 @@ public class CameraIntrinsics {
   /** Creates an empty CameraIntrinsics. */
   public CameraIntrinsics() {}
 
-  /**
-   * True when the camera uses a user-uploaded calibration file. False when the camera uses a
-   * default calibration
-   */
+  /** True if the camera is using a custom calibration. */
   public boolean customCalibration;
 
   /** Horizontal field of view in degrees. */
@@ -21,18 +18,15 @@ public class CameraIntrinsics {
   /** Vertical field of view in degrees. */
   public double vfovDegrees;
 
-  /** Processing-resolution width in pixels (what the camera matrix is scaled to). */
+  /** Processing-resolution width in pixels. */
   public double resolutionWidthPixels;
 
   /** Processing-resolution height in pixels. */
   public double resolutionHeightPixels;
 
-  /**
-   * Row-major 3x3 camera matrix [fx, 0, cx, 0, fy, cy, 0, 0, 1], scaled to the processing
-   * resolution. Empty until the camera publishes
-   */
+  /** Row-major 3x3 camera matrix [fx, 0, cx, 0, fy, cy, 0, 0, 1]. */
   public double[] cameraMatrix = Limelight.EMPTY;
 
-  /** OpenCV distortion coefficients. Empty until the camera publishes */
+  /** OpenCV distortion coefficients. */
   public double[] distortionCoefficients = Limelight.EMPTY;
 }

@@ -21,10 +21,7 @@
 
 namespace limelight::detail {
 
-// Minimal, allocation-light MessagePack reader covering the full msgpack spec
-// (nil, bool, all int/uint widths, float32/64,
-// str, bin, array, map, with skippable ext types). Nil is read leniently as
-// 0 / "" / empty so absent optional data never throws.
+// MessagePack reader for Limelight results envelopes.
 class MsgPackReader {
  public:
   explicit MsgPackReader(std::span<const uint8_t> buf) : m_buf{buf} {}
@@ -35,7 +32,6 @@ class MsgPackReader {
     return (b & 0xF0) == 0x80 || b == 0xDE || b == 0xDF;
   }
 
-  // The envelope root must be a map. Anything else is a decode error.
   int ExpectMapHeader() {
     int b = U8();
     if ((b & 0xF0) == 0x80) {
@@ -51,9 +47,6 @@ class MsgPackReader {
     }
   }
 
-  // The typed readers below are lenient about the value type. A known key
-  // whose value has an unexpected type is skipped and reads as its default
-  // (0, 0.0, "", or empty) so one surprising field never fails the frame.
   int ReadMapHeader() {
     int b = U8();
     if ((b & 0xF0) == 0x80) {
@@ -212,9 +205,8 @@ class MsgPackReader {
     return b <= 0x7F || b >= 0xE0 || (b >= 0xCA && b <= 0xD3);
   }
 
-  // A pose array the camera always sends with six values. Fewer than six
-  // numbers, including a missing or malformed element, reads as six zeros, the
-  // no-pose value. Extra elements beyond six are discarded.
+  // Reads a 6-element pose array; shorter or non-numeric elements read as six
+  // zeros.
   std::array<double, kPoseArrayLength> ReadPoseArray() {
     std::array<double, kPoseArrayLength> out{};
     int n = ReadArrayHeader();
@@ -260,8 +252,6 @@ class MsgPackReader {
   }
 
   void SkipValue() {
-    // A corrupt envelope of nested container headers would otherwise recurse
-    // once per byte and overflow the stack past Decode()'s never-throws catch
     if (++m_skipDepth > kMaxSkipDepth) {
       m_skipDepth--;
       throw std::runtime_error("msgpack nested deeper than " +

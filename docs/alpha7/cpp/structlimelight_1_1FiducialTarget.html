@@ -25,7 +25,7 @@
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">LimelightLib 2<span id="projectnumber">&#160;2027.1.4-alpha7</span>
+   <div id="projectname">LimelightLib 2<span id="projectnumber">&#160;2027.1.5-alpha7</span>
    </div>
    <div id="projectbrief">Limelight interface for WPILib C++ projects</div>
   </td>
@@ -134,7 +134,7 @@ Public Attributes</h2></td></tr>
 <tr class="memdesc:acbce6be86e1ca14d4ac812b0f52bae31"><td class="mdescLeft">&#160;</td><td class="mdescRight">Target skew values.  <br /></td></tr>
 <tr class="separator:acbce6be86e1ca14d4ac812b0f52bae31"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:aaffede0face2fce8655d89de5f6aafc9" id="r_aaffede0face2fce8655d89de5f6aafc9"><td class="memItemLeft" align="right" valign="top">double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structlimelight_1_1FiducialTarget.html#aaffede0face2fce8655d89de5f6aafc9">ambiguity</a> = 0</td></tr>
-<tr class="memdesc:aaffede0face2fce8655d89de5f6aafc9"><td class="mdescLeft">&#160;</td><td class="mdescRight">Pose ambiguity.  <br /></td></tr>
+<tr class="memdesc:aaffede0face2fce8655d89de5f6aafc9"><td class="mdescLeft">&#160;</td><td class="mdescRight">Pose ambiguity (lower is better).  <br /></td></tr>
 <tr class="separator:aaffede0face2fce8655d89de5f6aafc9"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:afbf16c2a0d8914c29916cad2b58d0cff" id="r_afbf16c2a0d8914c29916cad2b58d0cff"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structlimelight_1_1FiducialTarget.html#afbf16c2a0d8914c29916cad2b58d0cff">fielded</a> = false</td></tr>
 <tr class="memdesc:afbf16c2a0d8914c29916cad2b58d0cff"><td class="mdescLeft">&#160;</td><td class="mdescRight">True if this tag contributed to pose estimation.  <br /></td></tr>
@@ -158,13 +158,13 @@ Public Attributes</h2></td></tr>
 <tr class="memdesc:a2b186276590de2cd47cd70f3018ad413"><td class="mdescLeft">&#160;</td><td class="mdescRight">Robot pose in field space (MegaTag2, this tag only)  <br /></td></tr>
 <tr class="separator:a2b186276590de2cd47cd70f3018ad413"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a63e3df6c230cb3dadf9a3e5381c5fa64" id="r_a63e3df6c230cb3dadf9a3e5381c5fa64"><td class="memItemLeft" align="right" valign="top">double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structlimelight_1_1FiducialTarget.html#a63e3df6c230cb3dadf9a3e5381c5fa64">cornerNoisePixels</a> = -1</td></tr>
-<tr class="memdesc:a63e3df6c230cb3dadf9a3e5381c5fa64"><td class="mdescLeft">&#160;</td><td class="mdescRight">Corner noise of this tag in pixels: the standard deviation of the frame-to-frame scatter of its corners, per axis, while the tag holds still in the image.  <br /></td></tr>
+<tr class="memdesc:a63e3df6c230cb3dadf9a3e5381c5fa64"><td class="mdescLeft">&#160;</td><td class="mdescRight">Corner noise in pixels, or -1 if unavailable.  <br /></td></tr>
 <tr class="separator:a63e3df6c230cb3dadf9a3e5381c5fa64"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a6a12d8ea4863834b7e498a76445c137b" id="r_a6a12d8ea4863834b7e498a76445c137b"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structlimelight_1_1FiducialTarget.html#a6a12d8ea4863834b7e498a76445c137b">cornerNoiseFrameCount</a> = 0</td></tr>
 <tr class="memdesc:a6a12d8ea4863834b7e498a76445c137b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Number of frames behind cornerNoisePixels.  <br /></td></tr>
 <tr class="separator:a6a12d8ea4863834b7e498a76445c137b"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a157a3a81b923618d6399671db61930f2" id="r_a157a3a81b923618d6399671db61930f2"><td class="memItemLeft" align="right" valign="top">wpi::units::degree_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structlimelight_1_1FiducialTarget.html#a157a3a81b923618d6399671db61930f2">tiltSigma</a> {-1.0}</td></tr>
-<tr class="memdesc:a157a3a81b923618d6399671db61930f2"><td class="mdescLeft">&#160;</td><td class="mdescRight">Tilt uncertainty of this tag (one standard deviation) that the corner noise implies for the tag's size in the image.  <br /></td></tr>
+<tr class="memdesc:a157a3a81b923618d6399671db61930f2"><td class="mdescLeft">&#160;</td><td class="mdescRight">Tilt uncertainty, or -1 degrees if unavailable.  <br /></td></tr>
 <tr class="separator:a157a3a81b923618d6399671db61930f2"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="inherit_header pub_attribs_structlimelight_1_1LimelightTarget"><td colspan="2" onclick="javascript:toggleInherit('pub_attribs_structlimelight_1_1LimelightTarget')"><img src="closed.png" alt="-"/>&#160;Public Attributes inherited from <a class="el" href="structlimelight_1_1LimelightTarget.html">limelight::LimelightTarget</a></td></tr>
 <tr class="memitem:aef01b97307d46462d1a23b3e71476e10 inherit pub_attribs_structlimelight_1_1LimelightTarget" id="r_aef01b97307d46462d1a23b3e71476e10"><td class="memItemLeft" align="right" valign="top">wpi::units::degree_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structlimelight_1_1LimelightTarget.html#aef01b97307d46462d1a23b3e71476e10">tx</a> {0.0}</td></tr>
@@ -465,8 +465,7 @@ Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p>Pose ambiguity. </p>
-<p>Lower is better. Values above 0.7 are usually not reliable </p>
+<p>Pose ambiguity (lower is better). </p>
 
 </div>
 </div>
@@ -483,7 +482,6 @@ Public Attributes</h2></td></tr>
 </div><div class="memdoc">
 
 <p>True if this tag contributed to pose estimation. </p>
-<p>The tag matched the field map and the ID filters did not exclude it. </p>
 
 </div>
 </div>
@@ -595,8 +593,7 @@ Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p>Corner noise of this tag in pixels: the standard deviation of the frame-to-frame scatter of its corners, per axis, while the tag holds still in the image. </p>
-<p>-1 until the estimate settles. Image motion restarts it. </p>
+<p>Corner noise in pixels, or -1 if unavailable. </p>
 
 </div>
 </div>
@@ -613,7 +610,6 @@ Public Attributes</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Number of frames behind cornerNoisePixels. </p>
-<p>0 when there is no estimate </p>
 
 </div>
 </div>
@@ -629,8 +625,7 @@ Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p>Tilt uncertainty of this tag (one standard deviation) that the corner noise implies for the tag's size in the image. </p>
-<p>-1 degrees if unknown </p>
+<p>Tilt uncertainty, or -1 degrees if unavailable. </p>
 
 </div>
 </div>

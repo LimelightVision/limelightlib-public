@@ -12,24 +12,7 @@
 
 namespace limelight {
 
-/**
- * An immutable, validated pipeline configuration override. It holds the
- * contents of a .vpr file. Create it one time during robot initialization.
- * All file IO and size validation happen at that time. Then publish it at
- * any time with SetPipelineConfigurationOverride(const
- * PipelineConfiguration&).
- * @code
- * // RobotInit
- * using limelight::Limelight;
- * using limelight::PipelineConfiguration;
- * auto aiming = PipelineConfiguration::FromDeployDirectory("aiming");
- * auto intake = PipelineConfiguration::FromDeployDirectory("intake");
- * // mid-match
- * camera.SetPipelineConfigurationOverride(aiming);
- * @endcode
- *
- * A failed load produces an instance where IsValid() is false.
- */
+/** .vpr pipeline override for Limelight::SetPipelineConfigurationOverride(). */
 class PipelineConfiguration {
  public:
   /**
@@ -43,14 +26,8 @@ class PipelineConfiguration {
   static PipelineConfiguration FromString(std::string_view contents);
 
   /**
-   * Reads a .vpr pipeline file from the deploy directory of the robot program
-   * (src/main/deploy in the robot project). If the read fails, this method
-   * prints a warning and returns a configuration that is not valid.
-   *
-   * @param deployRelativePath The pipeline file relative to the deploy
-   *        directory, for example "aiming" or "pipelines/aiming.vpr". ".vpr"
-   * is added when missing
-   * @return The loaded configuration. Check IsValid()
+   * Loads a .vpr file relative to the robot deploy directory (adds .vpr if
+   * omitted).
    */
   static PipelineConfiguration FromDeployDirectory(
       std::string_view deployRelativePath);

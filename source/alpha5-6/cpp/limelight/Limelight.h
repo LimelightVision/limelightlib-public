@@ -89,17 +89,11 @@ class Limelight {
   /** Creates an interface to the camera with the given NetworkTables name. */
   explicit Limelight(std::string_view name);
 
-  /**
-   * Creates an interface and overrides the camera pose in robot space. An
-   * all-zero pose leaves the web UI pose unchanged.
-   */
+  /** Creates an interface and overrides the camera pose in robot space. */
   Limelight(std::string_view name,
             const wpi::math::Pose3d& cameraPoseRobotSpace);
 
-  /**
-   * Creates an interface and overrides the camera pose in robot space (x
-   * forward, y left, z up). An all-zero pose leaves the web UI pose unchanged.
-   */
+  /** Creates an interface and overrides the camera pose in robot space. */
   Limelight(std::string_view name, wpi::units::meter_t forward,
             wpi::units::meter_t left, wpi::units::meter_t up,
             wpi::units::degree_t roll, wpi::units::degree_t pitch,
@@ -215,7 +209,7 @@ class Limelight {
   /** Returns IMU state from the latest frame. */
   IMUData GetIMUData() const;
 
-  /** Returns camera frame rate averaged over 32 frames, or 0 if unavailable. */
+  /** Returns camera frame rate in frames per second. */
   double GetFPS() const;
 
   /** Returns hardware/system telemetry from the latest frame. */
@@ -372,22 +366,20 @@ class Limelight {
   void SetUseSharedOrientation(bool useShared);
 
   /**
-   * Publishes robot yaw for MegaTag2 on the shared table for all cameras and
-   * flushes NetworkTables. Use your field-space robot heading (typically your
-   * pose estimator heading).
+   * Publishes field-space robot yaw for MegaTag2 on the shared table and
+   * flushes NetworkTables.
    */
   static void SetSharedRobotOrientation(wpi::units::degree_t yaw);
 
   /**
-   * Publishes robot heading for MegaTag2 on the shared table for all cameras
-   * and flushes NetworkTables. Use your field-space robot heading (typically
-   * poseEstimator.GetEstimatedPosition().Rotation()).
+   * Publishes field-space robot heading for MegaTag2 on the shared table and
+   * flushes NetworkTables.
    */
   static void SetSharedRobotOrientation(const wpi::math::Rotation2d& yaw);
 
   /**
-   * Publishes full robot orientation for MegaTag2 on the shared table for all
-   * cameras and flushes NetworkTables.
+   * Publishes full robot orientation for MegaTag2 on the shared table and
+   * flushes NetworkTables.
    */
   static void SetSharedRobotOrientation(
       wpi::units::degree_t yaw, wpi::units::degrees_per_second_t yawRate,

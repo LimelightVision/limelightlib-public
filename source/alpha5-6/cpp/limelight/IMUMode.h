@@ -6,28 +6,19 @@
 
 namespace limelight {
 
-/**
- * IMU sources for the robot yaw that MegaTag2 uses. The external orientation
- * comes from Limelight::SetRobotOrientation() or
- * Limelight::SetSharedRobotOrientation(). Only cameras with a built-in IMU use
- * this.
- */
+/** IMU source for MegaTag2 robot yaw. */
 enum class IMUMode {
-  /** Use the external orientation directly */
+  /** External orientation only. */
   EXTERNAL = 0,
-  /** Uses the external orientation. Continuously seeds the internal IMU with
-   *  it */
+  /** External orientation, seeding the internal IMU. */
   EXTERNAL_SEED_INTERNAL = 1,
-  /** Use the internal IMU only */
+  /** Internal IMU only. */
   INTERNAL = 2,
-  /** Internal IMU with a complementary filter. The filter converges on the
-   *  MegaTag1 yaw */
+  /** Internal IMU with MegaTag1 complementary assist. */
   INTERNAL_MT1_ASSIST = 3,
-  /** Internal IMU with a complementary filter. The filter converges on the
-   *  external orientation */
+  /** Internal IMU with external-orientation complementary assist. */
   INTERNAL_EXTERNAL_ASSIST = 4,
-  /** The camera reported a mode this library does not know (never valid to
-   *  set) */
+  /** Unrecognized mode reported by the camera. */
   UNKNOWN = -1
 };
 

@@ -6,10 +6,7 @@
 
 namespace limelight {
 
-/**
- * AprilTag detector downscaling factors. More downscaling improves
- * performance. It can reduce the detection range.
- */
+/** AprilTag detector downscaling override. */
 enum class DownscaleOverride {
   /** Use the downscale configured in the current pipeline */
   PIPELINE_CONTROL = 0,

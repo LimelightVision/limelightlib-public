@@ -23,10 +23,7 @@ public class FiducialTarget extends LimelightTarget {
   /** Pose ambiguity. Lower is better. Values above 0.7 are usually not reliable */
   public double ambiguity;
 
-  /**
-   * True if this tag contributed to pose estimation. The tag matched the field map and the ID
-   * filters did not exclude it.
-   */
+  /** True if this tag contributed to pose estimation. */
   public boolean fielded;
 
   /** Camera pose in target space [x, y, z, roll, pitch, yaw] (meters, degrees). */
@@ -47,20 +44,13 @@ public class FiducialTarget extends LimelightTarget {
   /** Robot pose in field space (MegaTag2, this tag only). */
   public double[] robotPoseFieldSpaceMT2 = new double[Limelight.POSE_ARRAY_LENGTH];
 
-  /**
-   * Corner noise of this tag in pixels: the standard deviation of the frame-to-frame scatter of its
-   * corners, per axis, while the tag holds still in the image. -1 until the estimate settles. Image
-   * motion restarts it.
-   */
+  /** Corner noise in pixels, or -1 if unavailable. */
   public double cornerNoisePixels = -1;
 
-  /** Number of frames behind {@link #cornerNoisePixels}. 0 when there is no estimate. */
+  /** Number of frames behind {@link #cornerNoisePixels}. */
   public int cornerNoiseFrameCount;
 
-  /**
-   * Tilt uncertainty of this tag in degrees (one standard deviation) that the corner noise implies
-   * for the tag's size in the image. -1 if unknown.
-   */
+  /** Tilt uncertainty in degrees, or -1 if unavailable. */
   public double tiltSigmaDegrees = -1;
 
   /**
@@ -118,18 +108,18 @@ public class FiducialTarget extends LimelightTarget {
   }
 
   /**
-   * Returns megaTag1 robot pose in field space from this tag only, as a Pose3d.
+   * Returns MegaTag1 robot pose in field space from this tag only.
    *
-   * @return MegaTag1 robot pose in field space from this tag only, as a Pose3d
+   * @return MegaTag1 robot pose in field space.
    */
   public Pose3d getRobotPoseFieldSpace() {
     return Limelight.toPose3d(robotPoseFieldSpace);
   }
 
   /**
-   * Returns megaTag2 robot pose in field space from this tag only, as a Pose3d.
+   * Returns MegaTag2 robot pose in field space from this tag only.
    *
-   * @return MegaTag2 robot pose in field space from this tag only, as a Pose3d
+   * @return MegaTag2 robot pose in field space.
    */
   public Pose3d getRobotPoseFieldSpaceMT2() {
     return Limelight.toPose3d(robotPoseFieldSpaceMT2);

@@ -7,19 +7,7 @@ package com.limelightvision;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 
-/**
- * An immutable, validated shared field map. It holds the contents of an .fmap file. Create it one
- * time during robot initialization. All file IO and size validation happen at that time. Then
- * publish it at any time with {@link Limelight#setSharedMap(FieldMap)}:
- *
- * {@snippet :
- * // robotInit
- * FieldMap fieldMap = FieldMap.fromDeployDirectory("field");
- * Limelight.setSharedMap(fieldMap);
- * }
- *
- * <p>A failed load produces an instance where {@link #isValid()} is false.
- */
+/** Shared {@code .fmap} field map for {@link Limelight#setSharedMap(FieldMap)}. */
 public final class FieldMap {
   final String contents;
   private final int byteLength;
@@ -54,13 +42,11 @@ public final class FieldMap {
   }
 
   /**
-   * Reads an .fmap field map file from the deploy directory of the robot program ({@code
-   * src/main/deploy} in the robot project). If the read fails, this method prints a warning and
-   * returns a field map that is not valid.
+   * Loads an {@code .fmap} file relative to the robot deploy directory (adds {@code .fmap} if
+   * omitted).
    *
-   * @param deployRelativePath The field map file relative to the deploy directory, for example
-   *     "field" or "maps/field.fmap". ".fmap" is added when missing
-   * @return The loaded field map. Check {@link #isValid}
+   * @param deployRelativePath Relative path in the deploy directory.
+   * @return Loaded field map.
    */
   public static FieldMap fromDeployDirectory(String deployRelativePath) {
     if (deployRelativePath == null || deployRelativePath.isEmpty()) {

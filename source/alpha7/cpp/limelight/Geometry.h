@@ -18,10 +18,7 @@
 
 namespace limelight {
 
-/** Length of every pose array: [x, y, z, roll, pitch, yaw]. The camera always
- *  sends six values, all zero when there is no pose. Pose and standard
- *  deviation arrays default to six zeros, so index access is safe before the
- *  first frame. */
+/** Length of a pose array: [x, y, z, roll, pitch, yaw]. */
 inline constexpr size_t kPoseArrayLength = 6;
 
 /**

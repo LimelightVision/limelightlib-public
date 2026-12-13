@@ -25,7 +25,7 @@
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">LimelightLib 2<span id="projectnumber">&#160;2027.1.4-alpha7</span>
+   <div id="projectname">LimelightLib 2<span id="projectnumber">&#160;2027.1.5-alpha7</span>
    </div>
    <div id="projectbrief">Limelight interface for WPILib C++ projects</div>
   </td>
@@ -116,7 +116,7 @@ Public Member Functions</h2></td></tr>
 <tr class="memdesc:accec0edd10a1b2cb34fac4219855c1f5"><td class="mdescLeft">&#160;</td><td class="mdescRight">Creates an interface and overrides the camera pose in robot space.  <br /></td></tr>
 <tr class="separator:accec0edd10a1b2cb34fac4219855c1f5"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:aeec94419ebbbf11cf3e03a1ea4c64329" id="r_aeec94419ebbbf11cf3e03a1ea4c64329"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classlimelight_1_1Limelight.html#aeec94419ebbbf11cf3e03a1ea4c64329">Limelight</a> (std::string_view name, wpi::units::meter_t forward, wpi::units::meter_t left, wpi::units::meter_t up, wpi::units::degree_t roll, wpi::units::degree_t pitch, wpi::units::degree_t yaw)</td></tr>
-<tr class="memdesc:aeec94419ebbbf11cf3e03a1ea4c64329"><td class="mdescLeft">&#160;</td><td class="mdescRight">Creates an interface and overrides the camera pose in robot space (x forward, y left, z up).  <br /></td></tr>
+<tr class="memdesc:aeec94419ebbbf11cf3e03a1ea4c64329"><td class="mdescLeft">&#160;</td><td class="mdescRight">Creates an interface and overrides the camera pose in robot space.  <br /></td></tr>
 <tr class="separator:aeec94419ebbbf11cf3e03a1ea4c64329"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a573aa5e509e0e0fba39feb0be297b6ba" id="r_a573aa5e509e0e0fba39feb0be297b6ba"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classlimelight_1_1Limelight.html#a573aa5e509e0e0fba39feb0be297b6ba">Limelight</a> (const <a class="el" href="classlimelight_1_1Limelight.html">Limelight</a> &amp;)=delete</td></tr>
 <tr class="separator:a573aa5e509e0e0fba39feb0be297b6ba"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -202,7 +202,7 @@ Public Member Functions</h2></td></tr>
 <tr class="memdesc:a260e78d46a64e3e9ebc8ed6f0bf538bf"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns IMU state from the latest frame.  <br /></td></tr>
 <tr class="separator:a260e78d46a64e3e9ebc8ed6f0bf538bf"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a30a8325d5e2543d0f13cc2d7b29eea8f" id="r_a30a8325d5e2543d0f13cc2d7b29eea8f"><td class="memItemLeft" align="right" valign="top">double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classlimelight_1_1Limelight.html#a30a8325d5e2543d0f13cc2d7b29eea8f">GetFPS</a> () const</td></tr>
-<tr class="memdesc:a30a8325d5e2543d0f13cc2d7b29eea8f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns camera frame rate averaged over 32 frames, or 0 if unavailable.  <br /></td></tr>
+<tr class="memdesc:a30a8325d5e2543d0f13cc2d7b29eea8f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns camera frame rate in frames per second.  <br /></td></tr>
 <tr class="separator:a30a8325d5e2543d0f13cc2d7b29eea8f"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a7161c97a327ad845f12b848e52c38f44" id="r_a7161c97a327ad845f12b848e52c38f44"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structlimelight_1_1HardwareData.html">HardwareData</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classlimelight_1_1Limelight.html#a7161c97a327ad845f12b848e52c38f44">GetHardwareData</a> () const</td></tr>
 <tr class="memdesc:a7161c97a327ad845f12b848e52c38f44"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns hardware/system telemetry from the latest frame.  <br /></td></tr>
@@ -298,13 +298,13 @@ Public Member Functions</h2></td></tr>
 <tr class="memdesc:ae6d4715e64559cad4c55f98d83668b5f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Clears the fiducial 3D offset override.  <br /></td></tr>
 <tr class="separator:ae6d4715e64559cad4c55f98d83668b5f"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:abb63822f656d40bf783466de6922493d" id="r_abb63822f656d40bf783466de6922493d"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classlimelight_1_1Limelight.html#abb63822f656d40bf783466de6922493d">SetRobotOrientation</a> (wpi::units::degree_t yaw, bool flush)</td></tr>
-<tr class="memdesc:abb63822f656d40bf783466de6922493d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sets this camera's individual robot yaw for MegaTag2 and opts it out of <a class="el" href="classlimelight_1_1Limelight.html#a152deddefbea1b3b4e69c05ac699b422" title="Publishes robot yaw for MegaTag2 on the shared table for all cameras and flushes NetworkTables.">SetSharedRobotOrientation()</a>.  <br /></td></tr>
+<tr class="memdesc:abb63822f656d40bf783466de6922493d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sets this camera's individual robot yaw for MegaTag2 and opts it out of <a class="el" href="classlimelight_1_1Limelight.html#a152deddefbea1b3b4e69c05ac699b422" title="Publishes field-space robot yaw for MegaTag2 on the shared table and flushes NetworkTables.">SetSharedRobotOrientation()</a>.  <br /></td></tr>
 <tr class="separator:abb63822f656d40bf783466de6922493d"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a98a36caf4bd903a05097edddeab17eb8" id="r_a98a36caf4bd903a05097edddeab17eb8"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classlimelight_1_1Limelight.html#a98a36caf4bd903a05097edddeab17eb8">SetRobotOrientation</a> (wpi::units::degree_t yaw, wpi::units::degrees_per_second_t yawRate, wpi::units::degree_t pitch, wpi::units::degrees_per_second_t pitchRate, wpi::units::degree_t roll, wpi::units::degrees_per_second_t rollRate, bool flush)</td></tr>
-<tr class="memdesc:a98a36caf4bd903a05097edddeab17eb8"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sets this camera's individual full robot orientation for MegaTag2 and opts it out of <a class="el" href="classlimelight_1_1Limelight.html#a152deddefbea1b3b4e69c05ac699b422" title="Publishes robot yaw for MegaTag2 on the shared table for all cameras and flushes NetworkTables.">SetSharedRobotOrientation()</a>.  <br /></td></tr>
+<tr class="memdesc:a98a36caf4bd903a05097edddeab17eb8"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sets this camera's individual full robot orientation for MegaTag2 and opts it out of <a class="el" href="classlimelight_1_1Limelight.html#a152deddefbea1b3b4e69c05ac699b422" title="Publishes field-space robot yaw for MegaTag2 on the shared table and flushes NetworkTables.">SetSharedRobotOrientation()</a>.  <br /></td></tr>
 <tr class="separator:a98a36caf4bd903a05097edddeab17eb8"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a0cd786a77d7028518cd2f26f3a11a311" id="r_a0cd786a77d7028518cd2f26f3a11a311"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classlimelight_1_1Limelight.html#a0cd786a77d7028518cd2f26f3a11a311">SetUseSharedOrientation</a> (bool useShared)</td></tr>
-<tr class="memdesc:a0cd786a77d7028518cd2f26f3a11a311"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sets whether this camera follows <a class="el" href="classlimelight_1_1Limelight.html#a152deddefbea1b3b4e69c05ac699b422" title="Publishes robot yaw for MegaTag2 on the shared table for all cameras and flushes NetworkTables.">SetSharedRobotOrientation()</a>.  <br /></td></tr>
+<tr class="memdesc:a0cd786a77d7028518cd2f26f3a11a311"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sets whether this camera follows <a class="el" href="classlimelight_1_1Limelight.html#a152deddefbea1b3b4e69c05ac699b422" title="Publishes field-space robot yaw for MegaTag2 on the shared table and flushes NetworkTables.">SetSharedRobotOrientation()</a>.  <br /></td></tr>
 <tr class="separator:a0cd786a77d7028518cd2f26f3a11a311"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a00af3be2fd6e2acf2be73d277d7682e0" id="r_a00af3be2fd6e2acf2be73d277d7682e0"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classlimelight_1_1Limelight.html#a00af3be2fd6e2acf2be73d277d7682e0">SetIMUMode</a> (<a class="el" href="namespacelimelight.html#a455b1b33a8e4588648a5c371331464aa">IMUMode</a> mode)</td></tr>
 <tr class="memdesc:a00af3be2fd6e2acf2be73d277d7682e0"><td class="mdescLeft">&#160;</td><td class="mdescRight">Configures the robot-yaw source for MegaTag2 localization.  <br /></td></tr>
@@ -367,13 +367,13 @@ Static Public Member Functions</h2></td></tr>
 <tr class="memdesc:ac381baa8b860c87f867d26fb2eb9df75"><td class="mdescLeft">&#160;</td><td class="mdescRight">Clears the shared field map and flushes NetworkTables.  <br /></td></tr>
 <tr class="separator:ac381baa8b860c87f867d26fb2eb9df75"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a152deddefbea1b3b4e69c05ac699b422" id="r_a152deddefbea1b3b4e69c05ac699b422"><td class="memItemLeft" align="right" valign="top">static void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classlimelight_1_1Limelight.html#a152deddefbea1b3b4e69c05ac699b422">SetSharedRobotOrientation</a> (wpi::units::degree_t yaw)</td></tr>
-<tr class="memdesc:a152deddefbea1b3b4e69c05ac699b422"><td class="mdescLeft">&#160;</td><td class="mdescRight">Publishes robot yaw for MegaTag2 on the shared table for all cameras and flushes NetworkTables.  <br /></td></tr>
+<tr class="memdesc:a152deddefbea1b3b4e69c05ac699b422"><td class="mdescLeft">&#160;</td><td class="mdescRight">Publishes field-space robot yaw for MegaTag2 on the shared table and flushes NetworkTables.  <br /></td></tr>
 <tr class="separator:a152deddefbea1b3b4e69c05ac699b422"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a511502aa42153967ec8afce2dc08ebfc" id="r_a511502aa42153967ec8afce2dc08ebfc"><td class="memItemLeft" align="right" valign="top">static void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classlimelight_1_1Limelight.html#a511502aa42153967ec8afce2dc08ebfc">SetSharedRobotOrientation</a> (const wpi::math::Rotation2d &amp;yaw)</td></tr>
-<tr class="memdesc:a511502aa42153967ec8afce2dc08ebfc"><td class="mdescLeft">&#160;</td><td class="mdescRight">Publishes robot heading for MegaTag2 on the shared table for all cameras and flushes NetworkTables.  <br /></td></tr>
+<tr class="memdesc:a511502aa42153967ec8afce2dc08ebfc"><td class="mdescLeft">&#160;</td><td class="mdescRight">Publishes field-space robot heading for MegaTag2 on the shared table and flushes NetworkTables.  <br /></td></tr>
 <tr class="separator:a511502aa42153967ec8afce2dc08ebfc"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:aebfa1cc36a7c6ba0ca3a88ca77d792ce" id="r_aebfa1cc36a7c6ba0ca3a88ca77d792ce"><td class="memItemLeft" align="right" valign="top">static void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classlimelight_1_1Limelight.html#aebfa1cc36a7c6ba0ca3a88ca77d792ce">SetSharedRobotOrientation</a> (wpi::units::degree_t yaw, wpi::units::degrees_per_second_t yawRate, wpi::units::degree_t pitch, wpi::units::degrees_per_second_t pitchRate, wpi::units::degree_t roll, wpi::units::degrees_per_second_t rollRate)</td></tr>
-<tr class="memdesc:aebfa1cc36a7c6ba0ca3a88ca77d792ce"><td class="mdescLeft">&#160;</td><td class="mdescRight">Publishes full robot orientation for MegaTag2 on the shared table for all cameras and flushes NetworkTables.  <br /></td></tr>
+<tr class="memdesc:aebfa1cc36a7c6ba0ca3a88ca77d792ce"><td class="mdescLeft">&#160;</td><td class="mdescRight">Publishes full robot orientation for MegaTag2 on the shared table and flushes NetworkTables.  <br /></td></tr>
 <tr class="separator:aebfa1cc36a7c6ba0ca3a88ca77d792ce"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a1bbe5b7c17e91e540aa9965634df1dba" id="r_a1bbe5b7c17e91e540aa9965634df1dba"><td class="memItemLeft" align="right" valign="top">static void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classlimelight_1_1Limelight.html#a1bbe5b7c17e91e540aa9965634df1dba">FlushNT</a> ()</td></tr>
 <tr class="memdesc:a1bbe5b7c17e91e540aa9965634df1dba"><td class="mdescLeft">&#160;</td><td class="mdescRight">Flushes the default NetworkTables instance immediately.  <br /></td></tr>
@@ -487,7 +487,6 @@ Static Public Attributes</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Creates an interface and overrides the camera pose in robot space. </p>
-<p>An all-zero pose leaves the web UI pose unchanged. </p>
 
 </div>
 </div>
@@ -547,8 +546,7 @@ Static Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p>Creates an interface and overrides the camera pose in robot space (x forward, y left, z up). </p>
-<p>An all-zero pose leaves the web UI pose unchanged. </p>
+<p>Creates an interface and overrides the camera pose in robot space. </p>
 
 </div>
 </div>
@@ -1229,7 +1227,7 @@ Static Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p>Returns camera frame rate averaged over 32 frames, or 0 if unavailable. </p>
+<p>Returns camera frame rate in frames per second. </p>
 
 </div>
 </div>
@@ -1988,8 +1986,8 @@ Static Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p>Sets this camera's individual robot yaw for MegaTag2 and opts it out of <a class="el" href="classlimelight_1_1Limelight.html#a152deddefbea1b3b4e69c05ac699b422" title="Publishes robot yaw for MegaTag2 on the shared table for all cameras and flushes NetworkTables.">SetSharedRobotOrientation()</a>. </p>
-<p>Prefer <a class="el" href="classlimelight_1_1Limelight.html#a152deddefbea1b3b4e69c05ac699b422" title="Publishes robot yaw for MegaTag2 on the shared table for all cameras and flushes NetworkTables.">SetSharedRobotOrientation()</a> on most robots. </p>
+<p>Sets this camera's individual robot yaw for MegaTag2 and opts it out of <a class="el" href="classlimelight_1_1Limelight.html#a152deddefbea1b3b4e69c05ac699b422" title="Publishes field-space robot yaw for MegaTag2 on the shared table and flushes NetworkTables.">SetSharedRobotOrientation()</a>. </p>
+<p>Prefer <a class="el" href="classlimelight_1_1Limelight.html#a152deddefbea1b3b4e69c05ac699b422" title="Publishes field-space robot yaw for MegaTag2 on the shared table and flushes NetworkTables.">SetSharedRobotOrientation()</a> on most robots. </p>
 
 </div>
 </div>
@@ -2049,7 +2047,7 @@ Static Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p>Sets this camera's individual full robot orientation for MegaTag2 and opts it out of <a class="el" href="classlimelight_1_1Limelight.html#a152deddefbea1b3b4e69c05ac699b422" title="Publishes robot yaw for MegaTag2 on the shared table for all cameras and flushes NetworkTables.">SetSharedRobotOrientation()</a>. </p>
+<p>Sets this camera's individual full robot orientation for MegaTag2 and opts it out of <a class="el" href="classlimelight_1_1Limelight.html#a152deddefbea1b3b4e69c05ac699b422" title="Publishes field-space robot yaw for MegaTag2 on the shared table and flushes NetworkTables.">SetSharedRobotOrientation()</a>. </p>
 
 </div>
 </div>
@@ -2069,7 +2067,7 @@ Static Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p>Sets whether this camera follows <a class="el" href="classlimelight_1_1Limelight.html#a152deddefbea1b3b4e69c05ac699b422" title="Publishes robot yaw for MegaTag2 on the shared table for all cameras and flushes NetworkTables.">SetSharedRobotOrientation()</a>. </p>
+<p>Sets whether this camera follows <a class="el" href="classlimelight_1_1Limelight.html#a152deddefbea1b3b4e69c05ac699b422" title="Publishes field-space robot yaw for MegaTag2 on the shared table and flushes NetworkTables.">SetSharedRobotOrientation()</a>. </p>
 
 </div>
 </div>
@@ -2097,8 +2095,7 @@ Static Public Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p>Publishes robot yaw for MegaTag2 on the shared table for all cameras and flushes NetworkTables. </p>
-<p>Use your field-space robot heading (typically your pose estimator heading). </p>
+<p>Publishes field-space robot yaw for MegaTag2 on the shared table and flushes NetworkTables. </p>
 
 </div>
 </div>
@@ -2126,8 +2123,7 @@ Static Public Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p>Publishes robot heading for MegaTag2 on the shared table for all cameras and flushes NetworkTables. </p>
-<p>Use your field-space robot heading (typically poseEstimator.GetEstimatedPosition().Rotation()). </p>
+<p>Publishes field-space robot heading for MegaTag2 on the shared table and flushes NetworkTables. </p>
 
 </div>
 </div>
@@ -2189,7 +2185,7 @@ Static Public Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p>Publishes full robot orientation for MegaTag2 on the shared table for all cameras and flushes NetworkTables. </p>
+<p>Publishes full robot orientation for MegaTag2 on the shared table and flushes NetworkTables. </p>
 
 </div>
 </div>

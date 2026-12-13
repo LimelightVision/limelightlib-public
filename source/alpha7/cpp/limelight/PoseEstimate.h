@@ -44,34 +44,21 @@ class PoseEstimate {
   wpi::units::meter_t avgTagDistance{0.0};
   /** Average area of contributing tags (percentage of image) */
   double avgTagAreaPercent = 0;
-  /**
-   * Fusion-ready standard deviations [x meters, y meters, theta radians]. The
-   * PoseEstimateConfig of this camera computes them from tag distance and tag
-   * count. Pass this value as the third argument to AddVisionMeasurement.
-   */
+  /** Fusion-ready standard deviations [x meters, y meters, theta radians]. */
   wpi::util::array<double, 3> stdDevs{
       PoseEstimateConfig::UNTRUSTED_XY.value(),
       PoseEstimateConfig::UNTRUSTED_XY.value(),
       PoseEstimateConfig::UNTRUSTED_THETA.value()};
-  /**
-   * Standard deviations [x, y, z, roll, pitch, yaw] reported by the camera. The
-   * camera averages them over a long window. Use them for telemetry only. Do
-   * not give them to a pose estimator. Use stdDevs instead.
-   */
+  /** Camera-reported standard deviations [x, y, z, roll, pitch, yaw]
+   *  (telemetry only). */
   std::array<double, kPoseArrayLength> reportedStdDevs{};
-  /** The fiducials visible in this frame */
+  /** Visible fiducials in this frame. */
   std::vector<FiducialTarget> rawFiducials;
-  /** Which pose estimate output this is (origin + algorithm) */
+  /** Estimate algorithm and field origin. */
   PoseEstimateType type = PoseEstimateType::MT1_WPIBLUE;
-  /**
-   * Frame index reported by the source camera. Resets if the camera restarts.
-   */
+  /** Frame index reported by the camera. */
   int64_t frameIndex = -1;
-  /**
-   * OR of the PoseEstimateConfig REJECT_* flags for every check this estimate
-   * failed. 0 = accepted. Decode with PoseEstimateConfig::DescribeRejection.
-   * The flags reflect the filter configured for the algorithm of this estimate.
-   */
+  /** OR of PoseEstimateConfig::REJECT_* flags (0 = accepted). */
   int rejectionFlags = 0;
 
   /**
@@ -88,8 +75,7 @@ class PoseEstimate {
   }
 
   /** @return True if at least one fielded tag produced this estimate and no
-   *          check rejected it. This does not show current camera health. It
-   *          does not show whether the frame was already read. */
+   *          check rejected it. */
   bool IsValid() const { return fieldedTagCount > 0 && rejectionFlags == 0; }
 
   std::string ToString() const;

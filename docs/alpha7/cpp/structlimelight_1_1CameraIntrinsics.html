@@ -25,7 +25,7 @@
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">LimelightLib 2<span id="projectnumber">&#160;2027.1.4-alpha7</span>
+   <div id="projectname">LimelightLib 2<span id="projectnumber">&#160;2027.1.5-alpha7</span>
    </div>
    <div id="projectbrief">Limelight interface for WPILib C++ projects</div>
   </td>
@@ -105,7 +105,7 @@ $(document).ready(function(){initNavTree('structlimelight_1_1CameraIntrinsics.ht
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="pub-attribs" name="pub-attribs"></a>
 Public Attributes</h2></td></tr>
 <tr class="memitem:a7d2c40d3b19c2be9066a96ceebf80768" id="r_a7d2c40d3b19c2be9066a96ceebf80768"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structlimelight_1_1CameraIntrinsics.html#a7d2c40d3b19c2be9066a96ceebf80768">customCalibration</a> = false</td></tr>
-<tr class="memdesc:a7d2c40d3b19c2be9066a96ceebf80768"><td class="mdescLeft">&#160;</td><td class="mdescRight">True when the camera uses a user-uploaded calibration file.  <br /></td></tr>
+<tr class="memdesc:a7d2c40d3b19c2be9066a96ceebf80768"><td class="mdescLeft">&#160;</td><td class="mdescRight">True if the camera is using a custom calibration.  <br /></td></tr>
 <tr class="separator:a7d2c40d3b19c2be9066a96ceebf80768"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ad217c451ceb68ad045f553399e054e2b" id="r_ad217c451ceb68ad045f553399e054e2b"><td class="memItemLeft" align="right" valign="top">wpi::units::degree_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structlimelight_1_1CameraIntrinsics.html#ad217c451ceb68ad045f553399e054e2b">hfov</a> {0.0}</td></tr>
 <tr class="memdesc:ad217c451ceb68ad045f553399e054e2b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Horizontal field of view in degrees.  <br /></td></tr>
@@ -120,7 +120,7 @@ Public Attributes</h2></td></tr>
 <tr class="memdesc:a9bc6e1a39a37aa9953bc2b874d691b2e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Processing-resolution height in pixels.  <br /></td></tr>
 <tr class="separator:a9bc6e1a39a37aa9953bc2b874d691b2e"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ac82dd75d6378d7c863c0fb0b2f9d39e1" id="r_ac82dd75d6378d7c863c0fb0b2f9d39e1"><td class="memItemLeft" align="right" valign="top">std::vector&lt; double &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structlimelight_1_1CameraIntrinsics.html#ac82dd75d6378d7c863c0fb0b2f9d39e1">cameraMatrix</a></td></tr>
-<tr class="memdesc:ac82dd75d6378d7c863c0fb0b2f9d39e1"><td class="mdescLeft">&#160;</td><td class="mdescRight">Row-major 3x3 camera matrix [fx, 0, cx, 0, fy, cy, 0, 0, 1], scaled to the processing resolution.  <br /></td></tr>
+<tr class="memdesc:ac82dd75d6378d7c863c0fb0b2f9d39e1"><td class="mdescLeft">&#160;</td><td class="mdescRight">Row-major 3x3 camera matrix [fx, 0, cx, 0, fy, cy, 0, 0, 1].  <br /></td></tr>
 <tr class="separator:ac82dd75d6378d7c863c0fb0b2f9d39e1"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a75da68f71013d2d105fdaec8a9796722" id="r_a75da68f71013d2d105fdaec8a9796722"><td class="memItemLeft" align="right" valign="top">std::vector&lt; double &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structlimelight_1_1CameraIntrinsics.html#a75da68f71013d2d105fdaec8a9796722">distortionCoefficients</a></td></tr>
 <tr class="memdesc:a75da68f71013d2d105fdaec8a9796722"><td class="mdescLeft">&#160;</td><td class="mdescRight">OpenCV distortion coefficients.  <br /></td></tr>
@@ -141,8 +141,7 @@ Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p>True when the camera uses a user-uploaded calibration file. </p>
-<p>False when the camera uses a default calibration </p>
+<p>True if the camera is using a custom calibration. </p>
 
 </div>
 </div>
@@ -191,7 +190,6 @@ Public Attributes</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Processing-resolution width in pixels. </p>
-<p>The camera matrix is scaled to this width </p>
 
 </div>
 </div>
@@ -223,8 +221,7 @@ Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p>Row-major 3x3 camera matrix [fx, 0, cx, 0, fy, cy, 0, 0, 1], scaled to the processing resolution. </p>
-<p>Empty until the camera publishes </p>
+<p>Row-major 3x3 camera matrix [fx, 0, cx, 0, fy, cy, 0, 0, 1]. </p>
 
 </div>
 </div>
@@ -241,7 +238,6 @@ Public Attributes</h2></td></tr>
 </div><div class="memdoc">
 
 <p>OpenCV distortion coefficients. </p>
-<p>Empty until the camera publishes </p>
 
 </div>
 </div>

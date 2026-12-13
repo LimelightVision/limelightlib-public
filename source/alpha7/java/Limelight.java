@@ -42,11 +42,7 @@ import org.wpilib.util.UsageReporting;
 public class Limelight implements AutoCloseable {
   static final double[] EMPTY = new double[0];
 
-  /**
-   * Length of every pose array: [x, y, z, roll, pitch, yaw]. The camera always sends six values,
-   * all zero when there is no pose. Pose and standard deviation arrays default to six zeros, so
-   * index access is safe before the first frame.
-   */
+  /** Length of a pose array: [x, y, z, roll, pitch, yaw]. */
   static final int POSE_ARRAY_LENGTH = 6;
 
   static final double[][] EMPTY_CORNERS = new double[0][];
@@ -150,7 +146,7 @@ public class Limelight implements AutoCloseable {
   private DataLog telemetryLog;
   private final PoseTelemetry[] poseTelemetry = new PoseTelemetry[PoseEstimateType.values().length];
 
-  // Kept lazy: VisionServer checks topic existence on map_set to clear stale maps on reconnect.
+  // Kept lazy so map_set is only published when setSharedMap() is called.
   private static StringPublisher sharedMapPublisher;
   private static DoubleArrayPublisher sharedOrientationPublisher;
 
@@ -220,8 +216,7 @@ public class Limelight implements AutoCloseable {
   }
 
   /**
-   * Creates an interface and overrides the camera pose in robot space. Null or zero leaves it
-   * unchanged.
+   * Creates an interface and overrides the camera pose in robot space.
    *
    * @param name Camera NetworkTables name.
    * @param cameraPoseRobotSpace Camera pose in robot space.
@@ -417,14 +412,11 @@ public class Limelight implements AutoCloseable {
   }
 
   /**
-   * Decodes a results envelope from raw MessagePack bytes. Decode failures are reported in {@link
-   * LimelightResults#error}. This method never throws. Use it for unit tests.
+   * Decodes raw MessagePack bytes without a receive timestamp (errors are reported in {@link
+   * LimelightResults#error}).
    *
-   * <p>{@code receiveTimestampSeconds} stays 0. Pose estimates built from the result are rejected
-   * as NO_TIMESTAMP. Use {@link #decode(byte[], long)} for pose estimate tests.
-   *
-   * @param envelope The raw MessagePack results dump
-   * @return The decoded results. {@code receiveTimestampSeconds} stays 0
+   * @param envelope Raw MessagePack results payload.
+   * @return Decoded results.
    */
   public static LimelightResults decode(byte[] envelope) {
     return decodeToBuilder(envelope).build();
@@ -475,8 +467,6 @@ public class Limelight implements AutoCloseable {
     return computeStatus();
   }
 
-  // Status of the already-decoded latestResults. Kept separate from getStatus() so
-  // health telemetry can run inside getLatestResults() without recursing into it.
   private Status computeStatus() {
     if (latestResults.receiveTimestampSeconds == 0) {
       return Status.NO_DATA;
@@ -500,10 +490,7 @@ public class Limelight implements AutoCloseable {
     return status == Status.OK || status == Status.DECODE_ERROR;
   }
 
-  /**
-   * Releases this instance's NetworkTables subscriptions and removes its telemetry topics. Call
-   * from test teardown. Robot code normally never needs this.
-   */
+  /** Closes NetworkTables subscriptions, publishers, and telemetry topics. */
   @Override
   public void close() {
     resultsSubscriber.close();
@@ -663,7 +650,7 @@ public class Limelight implements AutoCloseable {
   }
 
   /**
-   * Returns camera frame rate averaged over 32 frames, or 0 if unavailable.
+   * Returns camera frame rate in frames per second.
    *
    * @return Frames per second.
    */
@@ -1378,9 +1365,8 @@ public class Limelight implements AutoCloseable {
   }
 
   /**
-   * Publishes robot yaw (degrees) for MegaTag2 on the shared table and flushes NetworkTables.
-   *
-   * <p>Use your field-space robot heading (typically your pose estimator heading).
+   * Publishes field-space robot yaw (degrees) for MegaTag2 on the shared table and flushes
+   * NetworkTables.
    *
    * @param yawDegrees Robot yaw in degrees.
    */
@@ -1389,10 +1375,7 @@ public class Limelight implements AutoCloseable {
   }
 
   /**
-   * Publishes robot heading for MegaTag2 on the shared table and flushes NetworkTables.
-   *
-   * <p>Use your field-space robot heading (typically {@code
-   * poseEstimator.getEstimatedPosition().getRotation()}).
+   * Publishes field-space robot heading for MegaTag2 on the shared table and flushes NetworkTables.
    *
    * @param yaw Robot heading.
    */

@@ -22,9 +22,7 @@ struct HardwareData {
   double cpuUsagePercent = 0;
   /** RAM usage percentage */
   double ramUsagePercent = 0;
-  /** Frames the camera processes per second, averaged over 32 frames. 0
-   *  before the first average or when the camera software does not report
-   *  it */
+  /** Camera frame rate in frames per second */
   double fps = 0;
   /** Free disk space in MB */
   int64_t diskFreeMB = 0;

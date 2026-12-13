@@ -113,7 +113,7 @@ inline std::vector<RetroTarget> DecodeRetroTargets(MsgPackReader& r) {
   std::vector<RetroTarget> out;
   for (int i = 0; i < n; i++) {
     if (!r.NextIsMap()) {
-      r.SkipValue();  // not a target map, skip the element
+      r.SkipValue();
       continue;
     }
     RetroTarget t;
@@ -147,7 +147,7 @@ inline std::vector<FiducialTarget> DecodeFiducialTargets(MsgPackReader& r) {
   std::vector<FiducialTarget> out;
   for (int i = 0; i < n; i++) {
     if (!r.NextIsMap()) {
-      r.SkipValue();  // not a target map, skip the element
+      r.SkipValue();
       continue;
     }
     FiducialTarget t;
@@ -199,7 +199,7 @@ inline std::vector<DetectorTarget> DecodeDetectorTargets(MsgPackReader& r) {
   std::vector<DetectorTarget> out;
   for (int i = 0; i < n; i++) {
     if (!r.NextIsMap()) {
-      r.SkipValue();  // not a target map, skip the element
+      r.SkipValue();
       continue;
     }
     DetectorTarget t;
@@ -231,7 +231,7 @@ inline std::vector<ClassifierTarget> DecodeClassifierTargets(MsgPackReader& r) {
   std::vector<ClassifierTarget> out;
   for (int i = 0; i < n; i++) {
     if (!r.NextIsMap()) {
-      r.SkipValue();  // not a target map, skip the element
+      r.SkipValue();
       continue;
     }
     ClassifierTarget t;
@@ -258,7 +258,7 @@ inline std::vector<BarcodeTarget> DecodeBarcodeTargets(MsgPackReader& r) {
   std::vector<BarcodeTarget> out;
   for (int i = 0; i < n; i++) {
     if (!r.NextIsMap()) {
-      r.SkipValue();  // not a target map, skip the element
+      r.SkipValue();
       continue;
     }
     BarcodeTarget t;
@@ -286,7 +286,7 @@ inline std::vector<CounterTarget> DecodeCounterTargets(MsgPackReader& r) {
   std::vector<CounterTarget> out;
   for (int i = 0; i < n; i++) {
     if (!r.NextIsMap()) {
-      r.SkipValue();  // not a target map, skip the element
+      r.SkipValue();
       continue;
     }
     CounterTarget t;
@@ -313,7 +313,7 @@ inline std::vector<OCRTarget> DecodeOCRTargets(MsgPackReader& r) {
   std::vector<OCRTarget> out;
   for (int i = 0; i < n; i++) {
     if (!r.NextIsMap()) {
-      r.SkipValue();  // not a target map, skip the element
+      r.SkipValue();
       continue;
     }
     OCRTarget t;
@@ -369,8 +369,6 @@ inline void DecodeIMU(MsgPackReader& r, IMUData& imu) {
     } else if (key == "yaw_offset") {
       imu.yawOffset = wpi::units::degree_t{r.ReadDouble()};
     } else if (key == "data") {
-      // The "yaw" key carries the same fused yaw as data[0]. The array is the
-      // single source.
       std::vector<double> d = r.ReadDoubleArray();
       if (d.size() >= 10) {
         imu.robotYaw = wpi::units::degree_t{d[0]};

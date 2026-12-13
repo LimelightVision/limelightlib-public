@@ -12,21 +12,7 @@
 
 namespace limelight {
 
-/**
- * An immutable, validated shared field map. It holds the contents of an .fmap
- * file. Create it one time during robot initialization. All file IO and size
- * validation happen at that time. Then publish it at any time with
- * SetSharedMap(const FieldMap&):
- * @code
- * // RobotInit
- * using limelight::FieldMap;
- * using limelight::Limelight;
- * auto fieldMap = FieldMap::FromDeployDirectory("field");
- * Limelight::SetSharedMap(fieldMap);
- * @endcode
- *
- * A failed load produces an instance where IsValid() is false.
- */
+/** Shared .fmap field map for Limelight::SetSharedMap(). */
 class FieldMap {
  public:
   /**
@@ -40,14 +26,8 @@ class FieldMap {
   static FieldMap FromString(std::string_view contents);
 
   /**
-   * Reads an .fmap field map file from the deploy directory of the robot
-   * program (src/main/deploy in the robot project). If the read fails, this
-   * method prints a warning and returns a field map that is not valid.
-   *
-   * @param deployRelativePath The field map file relative to the deploy
-   *        directory, for example "field" or "maps/field.fmap". ".fmap" is
-   *        added when missing
-   * @return The loaded field map. Check IsValid()
+   * Loads an .fmap file relative to the robot deploy directory (adds .fmap if
+   * omitted).
    */
   static FieldMap FromDeployDirectory(std::string_view deployRelativePath);
 

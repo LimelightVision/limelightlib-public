@@ -25,7 +25,7 @@
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">LimelightLib 2<span id="projectnumber">&#160;2027.1.4-alpha7</span>
+   <div id="projectname">LimelightLib 2<span id="projectnumber">&#160;2027.1.5-alpha7</span>
    </div>
    <div id="projectbrief">Limelight interface for WPILib C++ projects</div>
   </td>
@@ -126,7 +126,7 @@ Classes</h2></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">An AprilTag/fiducial target.  <a href="structlimelight_1_1FiducialTarget.html#details">More...</a><br /></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classlimelight_1_1FieldMap.html">FieldMap</a></td></tr>
-<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">An immutable, validated shared field map.  <a href="classlimelight_1_1FieldMap.html#details">More...</a><br /></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Shared .fmap field map for <a class="el" href="classlimelight_1_1Limelight.html#a970e4410d388ae0c0b6267accf32432e" title="Publishes a shared field map for all cameras and flushes NetworkTables.">Limelight::SetSharedMap()</a>.  <a href="classlimelight_1_1FieldMap.html#details">More...</a><br /></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structlimelight_1_1HardwareData.html">HardwareData</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Camera hardware and system stats.  <a href="structlimelight_1_1HardwareData.html#details">More...</a><br /></td></tr>
@@ -147,7 +147,7 @@ Classes</h2></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">An OCR (text recognition) result.  <a href="structlimelight_1_1OCRTarget.html#details">More...</a><br /></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classlimelight_1_1PipelineConfiguration.html">PipelineConfiguration</a></td></tr>
-<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">An immutable, validated pipeline configuration override.  <a href="classlimelight_1_1PipelineConfiguration.html#details">More...</a><br /></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">.vpr pipeline override for <a class="el" href="classlimelight_1_1Limelight.html#a115e12130911e35464306514880d25a0" title="Publishes a pipeline configuration override and flushes NetworkTables.">Limelight::SetPipelineConfigurationOverride()</a>.  <a href="classlimelight_1_1PipelineConfiguration.html#details">More...</a><br /></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classlimelight_1_1PoseEstimate.html">PoseEstimate</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">A robot pose estimate with the metadata needed for pose-estimator fusion.  <a href="classlimelight_1_1PoseEstimate.html#details">More...</a><br /></td></tr>
@@ -177,7 +177,7 @@ Enumerations</h2></td></tr>
 , <a class="el" href="namespacelimelight.html#a6186f01ca1ee794b48b2d14506c1e777a7d71ed2af4cc5c6a8380324d9bc4a45f">X4</a> = 5
 <br />
  }</td></tr>
-<tr class="memdesc:a6186f01ca1ee794b48b2d14506c1e777"><td class="mdescLeft">&#160;</td><td class="mdescRight">AprilTag detector downscaling factors.  <a href="namespacelimelight.html#a6186f01ca1ee794b48b2d14506c1e777">More...</a><br /></td></tr>
+<tr class="memdesc:a6186f01ca1ee794b48b2d14506c1e777"><td class="mdescLeft">&#160;</td><td class="mdescRight">AprilTag detector downscaling override.  <a href="namespacelimelight.html#a6186f01ca1ee794b48b2d14506c1e777">More...</a><br /></td></tr>
 <tr class="separator:a6186f01ca1ee794b48b2d14506c1e777"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a455b1b33a8e4588648a5c371331464aa" id="r_a455b1b33a8e4588648a5c371331464aa"><td class="memItemLeft" align="right" valign="top">enum class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacelimelight.html#a455b1b33a8e4588648a5c371331464aa">IMUMode</a> { <br />
 &#160;&#160;<a class="el" href="namespacelimelight.html#a455b1b33a8e4588648a5c371331464aaa3932d629fb5e2be9d09b3a4485b3cc9d">EXTERNAL</a> = 0
@@ -189,7 +189,7 @@ Enumerations</h2></td></tr>
 , <a class="el" href="namespacelimelight.html#a455b1b33a8e4588648a5c371331464aaa696b031073e74bf2cb98e5ef201d4aa3">UNKNOWN</a> = -1
 <br />
  }</td></tr>
-<tr class="memdesc:a455b1b33a8e4588648a5c371331464aa"><td class="mdescLeft">&#160;</td><td class="mdescRight">IMU sources for the robot yaw that MegaTag2 uses.  <a href="namespacelimelight.html#a455b1b33a8e4588648a5c371331464aa">More...</a><br /></td></tr>
+<tr class="memdesc:a455b1b33a8e4588648a5c371331464aa"><td class="mdescLeft">&#160;</td><td class="mdescRight">IMU source for MegaTag2 robot yaw.  <a href="namespacelimelight.html#a455b1b33a8e4588648a5c371331464aa">More...</a><br /></td></tr>
 <tr class="separator:a455b1b33a8e4588648a5c371331464aa"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ad12bbb9877a7f5c12d3b884d9694a8c9" id="r_ad12bbb9877a7f5c12d3b884d9694a8c9"><td class="memItemLeft" align="right" valign="top">enum class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacelimelight.html#ad12bbb9877a7f5c12d3b884d9694a8c9">LEDMode</a> { <a class="el" href="namespacelimelight.html#ad12bbb9877a7f5c12d3b884d9694a8c9a90f1ef9fb42d6a97265864919da25286">PIPELINE_CONTROL</a> = 0
 , <a class="el" href="namespacelimelight.html#ad12bbb9877a7f5c12d3b884d9694a8c9ac8225807a03b18f4128cf970a3c1d90b">FORCE_OFF</a> = 1
@@ -203,7 +203,7 @@ Enumerations</h2></td></tr>
 , <a class="el" href="namespacelimelight.html#a2569f2d25f404656f5db5f90ce788d9ea82fbe87835b941addda10c26ff6e98d6">READ_FAILED</a>
 , <a class="el" href="namespacelimelight.html#a2569f2d25f404656f5db5f90ce788d9ea5a28a0d6dc6d88bf608c575966a85809">TOO_LARGE</a>
  }</td></tr>
-<tr class="memdesc:a2569f2d25f404656f5db5f90ce788d9e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Result of loading a <a class="el" href="classlimelight_1_1PipelineConfiguration.html" title="An immutable, validated pipeline configuration override.">limelight::PipelineConfiguration</a> or <a class="el" href="classlimelight_1_1FieldMap.html" title="An immutable, validated shared field map.">limelight::FieldMap</a>.  <a href="namespacelimelight.html#a2569f2d25f404656f5db5f90ce788d9e">More...</a><br /></td></tr>
+<tr class="memdesc:a2569f2d25f404656f5db5f90ce788d9e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Result of loading a <a class="el" href="classlimelight_1_1PipelineConfiguration.html" title=".vpr pipeline override for Limelight::SetPipelineConfigurationOverride().">limelight::PipelineConfiguration</a> or <a class="el" href="classlimelight_1_1FieldMap.html" title="Shared .fmap field map for Limelight::SetSharedMap().">limelight::FieldMap</a>.  <a href="namespacelimelight.html#a2569f2d25f404656f5db5f90ce788d9e">More...</a><br /></td></tr>
 <tr class="separator:a2569f2d25f404656f5db5f90ce788d9e"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a81bd7999a2e707e38898a925114053ea" id="r_a81bd7999a2e707e38898a925114053ea"><td class="memItemLeft" align="right" valign="top">enum class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacelimelight.html#a81bd7999a2e707e38898a925114053ea">PipelineConfigurationOverrideState</a> { <br />
 &#160;&#160;<a class="el" href="namespacelimelight.html#a81bd7999a2e707e38898a925114053eaa88559a0cfd8250c9d65970cc145c92d4">OFF</a>
@@ -227,7 +227,7 @@ Enumerations</h2></td></tr>
 , <a class="el" href="namespacelimelight.html#a255aff3b61615749d53ad8349a797328a5035f942aad7a3bf46fd08560f5c35ad">MT2_CENTERED</a>
 <br />
  }</td></tr>
-<tr class="memdesc:a255aff3b61615749d53ad8349a797328"><td class="mdescLeft">&#160;</td><td class="mdescRight">The robot pose estimate outputs.  <a href="namespacelimelight.html#a255aff3b61615749d53ad8349a797328">More...</a><br /></td></tr>
+<tr class="memdesc:a255aff3b61615749d53ad8349a797328"><td class="mdescLeft">&#160;</td><td class="mdescRight">Pose estimate algorithm (MegaTag1 or MegaTag2) and field coordinate origin.  <a href="namespacelimelight.html#a255aff3b61615749d53ad8349a797328">More...</a><br /></td></tr>
 <tr class="separator:a255aff3b61615749d53ad8349a797328"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:add4c113a006e408016a3beed0467b6a4" id="r_add4c113a006e408016a3beed0467b6a4"><td class="memItemLeft" align="right" valign="top">enum class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacelimelight.html#add4c113a006e408016a3beed0467b6a4">SharedMapState</a> { <a class="el" href="namespacelimelight.html#add4c113a006e408016a3beed0467b6a4a88559a0cfd8250c9d65970cc145c92d4">OFF</a>
 , <a class="el" href="namespacelimelight.html#add4c113a006e408016a3beed0467b6a4a18ff74f43da410c5529f7d6fca84f115">ACTIVE</a>
@@ -241,7 +241,7 @@ Enumerations</h2></td></tr>
 , <a class="el" href="namespacelimelight.html#a99f4514031e5c156442101bc5be5688ba4d855a061b3066dc14a3b12ed26b5456">STALE</a>
 , <a class="el" href="namespacelimelight.html#a99f4514031e5c156442101bc5be5688bae0b52f1984ce67b81d11ae5698bf39c3">DECODE_ERROR</a>
  }</td></tr>
-<tr class="memdesc:a99f4514031e5c156442101bc5be5688b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Health of a camera.  <a href="namespacelimelight.html#a99f4514031e5c156442101bc5be5688b">More...</a><br /></td></tr>
+<tr class="memdesc:a99f4514031e5c156442101bc5be5688b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Camera connection and frame health status.  <a href="namespacelimelight.html#a99f4514031e5c156442101bc5be5688b">More...</a><br /></td></tr>
 <tr class="separator:a99f4514031e5c156442101bc5be5688b"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a08ebb9eedd436cda3c9e8e3e6d954dc3" id="r_a08ebb9eedd436cda3c9e8e3e6d954dc3"><td class="memItemLeft" align="right" valign="top">enum class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacelimelight.html#a08ebb9eedd436cda3c9e8e3e6d954dc3">TelemetryMode</a> { <a class="el" href="namespacelimelight.html#a08ebb9eedd436cda3c9e8e3e6d954dc3a88559a0cfd8250c9d65970cc145c92d4">OFF</a>
 , <a class="el" href="namespacelimelight.html#a08ebb9eedd436cda3c9e8e3e6d954dc3a1b51d7fd255c794f1d3f9a845c32c6e9">LOG_ONLY</a>
@@ -262,7 +262,7 @@ Functions</h2></td></tr>
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="var-members" name="var-members"></a>
 Variables</h2></td></tr>
 <tr class="memitem:a41cd7705b03ad01f93dc4e9ff211c25a" id="r_a41cd7705b03ad01f93dc4e9ff211c25a"><td class="memItemLeft" align="right" valign="top">constexpr size_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacelimelight.html#a41cd7705b03ad01f93dc4e9ff211c25a">kPoseArrayLength</a> = 6</td></tr>
-<tr class="memdesc:a41cd7705b03ad01f93dc4e9ff211c25a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Length of every pose array: [x, y, z, roll, pitch, yaw].  <br /></td></tr>
+<tr class="memdesc:a41cd7705b03ad01f93dc4e9ff211c25a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Length of a pose array: [x, y, z, roll, pitch, yaw].  <br /></td></tr>
 <tr class="separator:a41cd7705b03ad01f93dc4e9ff211c25a"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a23cf560a925ac7c5db221961deb8eab0" id="r_a23cf560a925ac7c5db221961deb8eab0"><td class="memItemLeft" align="right" valign="top">constexpr double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacelimelight.html#a23cf560a925ac7c5db221961deb8eab0">NT_TICKS_PER_SECOND</a> = 1.0e9</td></tr>
 <tr class="memdesc:a23cf560a925ac7c5db221961deb8eab0"><td class="mdescLeft">&#160;</td><td class="mdescRight">NetworkTables timestamp ticks per second (nanoseconds).  <br /></td></tr>
@@ -292,8 +292,7 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p>AprilTag detector downscaling factors. </p>
-<p>More downscaling improves performance. It can reduce the detection range. </p>
+<p>AprilTag detector downscaling override. </p>
 <table class="fieldtable">
 <tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="a6186f01ca1ee794b48b2d14506c1e777a90f1ef9fb42d6a97265864919da25286" name="a6186f01ca1ee794b48b2d14506c1e777a90f1ef9fb42d6a97265864919da25286"></a>PIPELINE_CONTROL&#160;</td><td class="fielddoc"><p>Use the downscale configured in the current pipeline. </p>
 </td></tr>
@@ -331,23 +330,19 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p>IMU sources for the robot yaw that MegaTag2 uses. </p>
-<p>The external orientation comes from <a class="el" href="classlimelight_1_1Limelight.html#abb63822f656d40bf783466de6922493d" title="Sets this camera&#39;s individual robot yaw for MegaTag2 and opts it out of SetSharedRobotOrientation().">Limelight::SetRobotOrientation()</a> or <a class="el" href="classlimelight_1_1Limelight.html#a152deddefbea1b3b4e69c05ac699b422" title="Publishes robot yaw for MegaTag2 on the shared table for all cameras and flushes NetworkTables.">Limelight::SetSharedRobotOrientation()</a>. Only cameras with a built-in IMU use this. </p>
+<p>IMU source for MegaTag2 robot yaw. </p>
 <table class="fieldtable">
-<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="a455b1b33a8e4588648a5c371331464aaa3932d629fb5e2be9d09b3a4485b3cc9d" name="a455b1b33a8e4588648a5c371331464aaa3932d629fb5e2be9d09b3a4485b3cc9d"></a>EXTERNAL&#160;</td><td class="fielddoc"><p>Use the external orientation directly. </p>
+<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="a455b1b33a8e4588648a5c371331464aaa3932d629fb5e2be9d09b3a4485b3cc9d" name="a455b1b33a8e4588648a5c371331464aaa3932d629fb5e2be9d09b3a4485b3cc9d"></a>EXTERNAL&#160;</td><td class="fielddoc"><p>External orientation only. </p>
 </td></tr>
-<tr><td class="fieldname"><a id="a455b1b33a8e4588648a5c371331464aaa2135eb1fa39d0654587bbe80db2373b3" name="a455b1b33a8e4588648a5c371331464aaa2135eb1fa39d0654587bbe80db2373b3"></a>EXTERNAL_SEED_INTERNAL&#160;</td><td class="fielddoc"><p>Uses the external orientation. </p>
-<p>Continuously seeds the internal IMU with it </p>
+<tr><td class="fieldname"><a id="a455b1b33a8e4588648a5c371331464aaa2135eb1fa39d0654587bbe80db2373b3" name="a455b1b33a8e4588648a5c371331464aaa2135eb1fa39d0654587bbe80db2373b3"></a>EXTERNAL_SEED_INTERNAL&#160;</td><td class="fielddoc"><p>External orientation, seeding the internal IMU. </p>
 </td></tr>
-<tr><td class="fieldname"><a id="a455b1b33a8e4588648a5c371331464aaa182fa1c42a2468f8488e6dcf75a81b81" name="a455b1b33a8e4588648a5c371331464aaa182fa1c42a2468f8488e6dcf75a81b81"></a>INTERNAL&#160;</td><td class="fielddoc"><p>Use the internal IMU only. </p>
+<tr><td class="fieldname"><a id="a455b1b33a8e4588648a5c371331464aaa182fa1c42a2468f8488e6dcf75a81b81" name="a455b1b33a8e4588648a5c371331464aaa182fa1c42a2468f8488e6dcf75a81b81"></a>INTERNAL&#160;</td><td class="fielddoc"><p>Internal IMU only. </p>
 </td></tr>
-<tr><td class="fieldname"><a id="a455b1b33a8e4588648a5c371331464aaa9f593a23b113f1d30a380745781a8809" name="a455b1b33a8e4588648a5c371331464aaa9f593a23b113f1d30a380745781a8809"></a>INTERNAL_MT1_ASSIST&#160;</td><td class="fielddoc"><p>Internal IMU with a complementary filter. </p>
-<p>The filter converges on the MegaTag1 yaw </p>
+<tr><td class="fieldname"><a id="a455b1b33a8e4588648a5c371331464aaa9f593a23b113f1d30a380745781a8809" name="a455b1b33a8e4588648a5c371331464aaa9f593a23b113f1d30a380745781a8809"></a>INTERNAL_MT1_ASSIST&#160;</td><td class="fielddoc"><p>Internal IMU with MegaTag1 complementary assist. </p>
 </td></tr>
-<tr><td class="fieldname"><a id="a455b1b33a8e4588648a5c371331464aaa77c5597f1a3c0da4b6137e1c9821363d" name="a455b1b33a8e4588648a5c371331464aaa77c5597f1a3c0da4b6137e1c9821363d"></a>INTERNAL_EXTERNAL_ASSIST&#160;</td><td class="fielddoc"><p>Internal IMU with a complementary filter. </p>
-<p>The filter converges on the external orientation </p>
+<tr><td class="fieldname"><a id="a455b1b33a8e4588648a5c371331464aaa77c5597f1a3c0da4b6137e1c9821363d" name="a455b1b33a8e4588648a5c371331464aaa77c5597f1a3c0da4b6137e1c9821363d"></a>INTERNAL_EXTERNAL_ASSIST&#160;</td><td class="fielddoc"><p>Internal IMU with external-orientation complementary assist. </p>
 </td></tr>
-<tr><td class="fieldname"><a id="a455b1b33a8e4588648a5c371331464aaa696b031073e74bf2cb98e5ef201d4aa3" name="a455b1b33a8e4588648a5c371331464aaa696b031073e74bf2cb98e5ef201d4aa3"></a>UNKNOWN&#160;</td><td class="fielddoc"><p>The camera reported a mode this library does not know (never valid to set) </p>
+<tr><td class="fieldname"><a id="a455b1b33a8e4588648a5c371331464aaa696b031073e74bf2cb98e5ef201d4aa3" name="a455b1b33a8e4588648a5c371331464aaa696b031073e74bf2cb98e5ef201d4aa3"></a>UNKNOWN&#160;</td><td class="fielddoc"><p>Unrecognized mode reported by the camera. </p>
 </td></tr>
 </table>
 
@@ -407,7 +402,7 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p>Result of loading a <a class="el" href="classlimelight_1_1PipelineConfiguration.html" title="An immutable, validated pipeline configuration override.">limelight::PipelineConfiguration</a> or <a class="el" href="classlimelight_1_1FieldMap.html" title="An immutable, validated shared field map.">limelight::FieldMap</a>. </p>
+<p>Result of loading a <a class="el" href="classlimelight_1_1PipelineConfiguration.html" title=".vpr pipeline override for Limelight::SetPipelineConfigurationOverride().">limelight::PipelineConfiguration</a> or <a class="el" href="classlimelight_1_1FieldMap.html" title="Shared .fmap field map for Limelight::SetSharedMap().">limelight::FieldMap</a>. </p>
 <table class="fieldtable">
 <tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="a2569f2d25f404656f5db5f90ce788d9eae0aa021e21dddbd6d8cecec71e9cf564" name="a2569f2d25f404656f5db5f90ce788d9eae0aa021e21dddbd6d8cecec71e9cf564"></a>OK&#160;</td><td class="fielddoc"><p>Loaded and within the size cap. </p>
 </td></tr>
@@ -479,9 +474,7 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p>The robot pose estimate outputs. </p>
-<p>Names use the form {algorithm}_{origin}.</p>
-<p>MegaTag1 (MT1) computes the full robot pose from tag geometry only. MegaTag2 (MT2) also uses the robot orientation from <a class="el" href="classlimelight_1_1Limelight.html#abb63822f656d40bf783466de6922493d" title="Sets this camera&#39;s individual robot yaw for MegaTag2 and opts it out of SetSharedRobotOrientation().">Limelight::SetRobotOrientation()</a> or <a class="el" href="classlimelight_1_1Limelight.html#a152deddefbea1b3b4e69c05ac699b422" title="Publishes robot yaw for MegaTag2 on the shared table for all cameras and flushes NetworkTables.">Limelight::SetSharedRobotOrientation()</a>. MT2 is usually more stable. MT2 requires you to publish the orientation every loop. </p>
+<p>Pose estimate algorithm (MegaTag1 or MegaTag2) and field coordinate origin. </p>
 <table class="fieldtable">
 <tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="a255aff3b61615749d53ad8349a797328aa1902b37417ff417cfe360fa4baaad9b" name="a255aff3b61615749d53ad8349a797328aa1902b37417ff417cfe360fa4baaad9b"></a>MT1_WPIBLUE&#160;</td><td class="fielddoc"><p>MegaTag1, WPILib blue-alliance-corner origin (botpose_wpiblue) </p>
 </td></tr>
@@ -553,18 +546,16 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p>Health of a camera. </p>
+<p>Camera connection and frame health status. </p>
 <table class="fieldtable">
-<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="a99f4514031e5c156442101bc5be5688bae0aa021e21dddbd6d8cecec71e9cf564" name="a99f4514031e5c156442101bc5be5688bae0aa021e21dddbd6d8cecec71e9cf564"></a>OK&#160;</td><td class="fielddoc"><p>A decodable frame has been received recently. </p>
+<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="a99f4514031e5c156442101bc5be5688bae0aa021e21dddbd6d8cecec71e9cf564" name="a99f4514031e5c156442101bc5be5688bae0aa021e21dddbd6d8cecec71e9cf564"></a>OK&#160;</td><td class="fielddoc"><p>A decodable frame has been received within the stale threshold. </p>
 </td></tr>
-<tr><td class="fieldname"><a id="a99f4514031e5c156442101bc5be5688baee69335f36c559202930f685b01c009e" name="a99f4514031e5c156442101bc5be5688baee69335f36c559202930f685b01c009e"></a>NO_DATA&#160;</td><td class="fielddoc"><p>The camera has not sent a results envelope. </p>
-<p>Possible causes: the camera is off, the name is wrong, or MsgPack output is disabled </p>
+<tr><td class="fieldname"><a id="a99f4514031e5c156442101bc5be5688baee69335f36c559202930f685b01c009e" name="a99f4514031e5c156442101bc5be5688baee69335f36c559202930f685b01c009e"></a>NO_DATA&#160;</td><td class="fielddoc"><p>No frame has been received yet. </p>
 </td></tr>
 <tr><td class="fieldname"><a id="a99f4514031e5c156442101bc5be5688ba4d855a061b3066dc14a3b12ed26b5456" name="a99f4514031e5c156442101bc5be5688ba4d855a061b3066dc14a3b12ed26b5456"></a>STALE&#160;</td><td class="fielddoc"><p>The newest frame is older than the stale threshold. </p>
-<p>The camera is disconnected or has stopped </p>
 </td></tr>
-<tr><td class="fieldname"><a id="a99f4514031e5c156442101bc5be5688bae0b52f1984ce67b81d11ae5698bf39c3" name="a99f4514031e5c156442101bc5be5688bae0b52f1984ce67b81d11ae5698bf39c3"></a>DECODE_ERROR&#160;</td><td class="fielddoc"><p>The newest frame did not decode. </p>
-<p>See <a class="el" href="classlimelight_1_1LimelightResults.html#a3edfb44db6df8188fed39c5e1bde0578" title="Non-empty if the envelope failed to decode.">LimelightResults::error</a> </p>
+<tr><td class="fieldname"><a id="a99f4514031e5c156442101bc5be5688bae0b52f1984ce67b81d11ae5698bf39c3" name="a99f4514031e5c156442101bc5be5688bae0b52f1984ce67b81d11ae5698bf39c3"></a>DECODE_ERROR&#160;</td><td class="fielddoc"><p>The newest frame failed to decode. </p>
+<p>See <a class="el" href="classlimelight_1_1LimelightResults.html#a3edfb44db6df8188fed39c5e1bde0578" title="Non-empty if the envelope failed to decode.">LimelightResults::error</a>. </p>
 </td></tr>
 </table>
 
@@ -682,8 +673,7 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p>Length of every pose array: [x, y, z, roll, pitch, yaw]. </p>
-<p>The camera always sends six values, all zero when there is no pose. Pose and standard deviation arrays default to six zeros, so index access is safe before the first frame. </p>
+<p>Length of a pose array: [x, y, z, roll, pitch, yaw]. </p>
 
 </div>
 </div>

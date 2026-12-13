@@ -8,20 +8,8 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 
 /**
- * An immutable, validated pipeline configuration override. It holds the contents of a .vpr file.
- * Create it one time during robot initialization. All file IO and size validation happen at that
- * time. Then publish it at any time with {@link
- * Limelight#setPipelineConfigurationOverride(PipelineConfiguration)}:
- *
- * {@snippet :
- * // robotInit
- * PipelineConfiguration aiming = PipelineConfiguration.fromDeployDirectory("aiming");
- * PipelineConfiguration intake = PipelineConfiguration.fromDeployDirectory("intake");
- * // mid-match
- * camera.setPipelineConfigurationOverride(aiming);
- * }
- *
- * <p>A failed load produces an instance where {@link #isValid()} is false.
+ * {@code .vpr} pipeline override for {@link
+ * Limelight#setPipelineConfigurationOverride(PipelineConfiguration)}.
  */
 public final class PipelineConfiguration {
   final String contents;
@@ -58,13 +46,11 @@ public final class PipelineConfiguration {
   }
 
   /**
-   * Reads a .vpr pipeline file from the deploy directory of the robot program ({@code
-   * src/main/deploy} in the robot project). If the read fails, this method prints a warning and
-   * returns a configuration that is not valid.
+   * Loads a {@code .vpr} file relative to the robot deploy directory (adds {@code .vpr} if
+   * omitted).
    *
-   * @param deployRelativePath The pipeline file relative to the deploy directory, for example
-   *     "aiming" or "pipelines/aiming.vpr". ".vpr" is added when missing
-   * @return The loaded configuration. Check {@link #isValid}
+   * @param deployRelativePath Relative path in the deploy directory.
+   * @return Loaded pipeline configuration.
    */
   public static PipelineConfiguration fromDeployDirectory(String deployRelativePath) {
     if (deployRelativePath == null || deployRelativePath.isEmpty()) {

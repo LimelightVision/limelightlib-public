@@ -8,14 +8,7 @@
 
 namespace limelight {
 
-/**
- * The robot pose estimate outputs. Names use the form {algorithm}_{origin}.
- *
- * MegaTag1 (MT1) computes the full robot pose from tag geometry only.
- * MegaTag2 (MT2) also uses the robot orientation from
- * Limelight::SetRobotOrientation() or Limelight::SetSharedRobotOrientation().
- * MT2 is usually more stable. MT2 requires you to publish the orientation
- * every loop.
+/** Pose estimate algorithm (MegaTag1 or MegaTag2) and field coordinate origin.
  */
 enum class PoseEstimateType {
   /** MegaTag1, WPILib blue-alliance-corner origin (botpose_wpiblue) */

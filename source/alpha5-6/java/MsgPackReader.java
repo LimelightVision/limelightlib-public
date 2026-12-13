@@ -6,11 +6,7 @@ package com.limelightvision;
 
 import java.nio.charset.StandardCharsets;
 
-/**
- * Minimal, allocation-light MessagePack reader covering the full msgpack spec (nil, bool, all
- * int/uint widths, float32/64, str, bin, array, map, with skippable ext types). Nil is read
- * leniently as 0 / "" / empty so absent optional data never throws.
- */
+/** MessagePack reader for Limelight results envelopes. */
 final class MsgPackReader {
   private static final int MAX_SKIP_DEPTH = 64;
 
@@ -58,7 +54,6 @@ final class MsgPackReader {
     return v;
   }
 
-  // The envelope root must be a map. Anything else is a decode error.
   int expectMapHeader() {
     int b = u8();
     if ((b & 0xF0) == 0x80) {
@@ -74,9 +69,6 @@ final class MsgPackReader {
     }
   }
 
-  // The typed readers below are lenient about the value type. A known key
-  // whose value has an unexpected type is skipped and reads as its default
-  // (0, 0.0, "", or empty) so one surprising field never fails the frame.
   int readMapHeader() {
     int b = u8();
     if ((b & 0xF0) == 0x80) {
@@ -259,12 +251,7 @@ final class MsgPackReader {
     return b <= 0x7F || b >= 0xE0 || b >= 0xCA && b <= 0xD3;
   }
 
-  /**
-   * Reads a pose array. The camera always sends six values, all zero when there is no pose. A value
-   * with fewer than six numbers, including a missing or malformed element, reads as six zeros,
-   * which is the no-pose value. Longer arrays are kept as sent. Index access up to [5] is always
-   * safe.
-   */
+  /** Reads a 6-element pose array; shorter or non-numeric elements read as six zeros. */
   double[] readPoseArray() {
     int n = readArrayHeader();
     if (n == 0) {
@@ -300,8 +287,6 @@ final class MsgPackReader {
   }
 
   void skipValue() {
-    // A corrupt envelope of nested container headers would recurse once per
-    // byte and StackOverflowError past decode()'s never-throws catch
     if (++skipDepth > MAX_SKIP_DEPTH) {
       throw new IllegalStateException("msgpack nested deeper than " + MAX_SKIP_DEPTH);
     }

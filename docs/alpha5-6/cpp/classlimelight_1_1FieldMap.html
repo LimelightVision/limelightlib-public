@@ -25,7 +25,7 @@
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">LimelightLib 2<span id="projectnumber">&#160;2027.1.4-alpha5-6</span>
+   <div id="projectname">LimelightLib 2<span id="projectnumber">&#160;2027.1.5-alpha5-6</span>
    </div>
    <div id="projectbrief">Limelight interface for WPILib C++ projects</div>
   </td>
@@ -99,7 +99,7 @@ $(document).ready(function(){initNavTree('classlimelight_1_1FieldMap.html',''); 
 </div><!--header-->
 <div class="contents">
 
-<p>An immutable, validated shared field map.  
+<p>Shared .fmap field map for <a class="el" href="classlimelight_1_1Limelight.html#a970e4410d388ae0c0b6267accf32432e" title="Publishes a shared field map for all cameras and flushes NetworkTables.">Limelight::SetSharedMap()</a>.  
  <a href="classlimelight_1_1FieldMap.html#details">More...</a></p>
 
 <p><code>#include &lt;FieldMap.h&gt;</code></p>
@@ -121,7 +121,7 @@ Static Public Member Functions</h2></td></tr>
 <tr class="memdesc:a575a3449b42cfd4575b61ee292d74f1a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Wraps .fmap contents.  <br /></td></tr>
 <tr class="separator:a575a3449b42cfd4575b61ee292d74f1a"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:adc9d4b0ef1d74b4dddf3f7613a2a6011" id="r_adc9d4b0ef1d74b4dddf3f7613a2a6011"><td class="memItemLeft" align="right" valign="top">static <a class="el" href="classlimelight_1_1FieldMap.html">FieldMap</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classlimelight_1_1FieldMap.html#adc9d4b0ef1d74b4dddf3f7613a2a6011">FromDeployDirectory</a> (std::string_view deployRelativePath)</td></tr>
-<tr class="memdesc:adc9d4b0ef1d74b4dddf3f7613a2a6011"><td class="mdescLeft">&#160;</td><td class="mdescRight">Reads an .fmap field map file from the deploy directory of the robot program (src/main/deploy in the robot project).  <br /></td></tr>
+<tr class="memdesc:adc9d4b0ef1d74b4dddf3f7613a2a6011"><td class="mdescLeft">&#160;</td><td class="mdescRight">Loads an .fmap file relative to the robot deploy directory (adds .fmap if omitted).  <br /></td></tr>
 <tr class="separator:adc9d4b0ef1d74b4dddf3f7613a2a6011"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="friends" name="friends"></a>
@@ -130,17 +130,7 @@ Friends</h2></td></tr>
 <tr class="separator:ac8b328600e13866fc9f718d7810f3e25"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
-<div class="textblock"><p>An immutable, validated shared field map. </p>
-<p>It holds the contents of an .fmap file. Create it one time during robot initialization. All file IO and size validation happen at that time. Then publish it at any time with SetSharedMap(const FieldMap&amp;): </p><div class="fragment"><div class="line"><span class="comment">// RobotInit</span></div>
-<div class="line"><span class="keyword">using </span><a class="code hl_class" href="classlimelight_1_1FieldMap.html">limelight::FieldMap</a>;</div>
-<div class="line"><span class="keyword">using </span><a class="code hl_class" href="classlimelight_1_1Limelight.html">limelight::Limelight</a>;</div>
-<div class="line"><span class="keyword">auto</span> fieldMap = <a class="code hl_function" href="classlimelight_1_1FieldMap.html#adc9d4b0ef1d74b4dddf3f7613a2a6011">FieldMap::FromDeployDirectory</a>(<span class="stringliteral">&quot;field&quot;</span>);</div>
-<div class="line"><a class="code hl_function" href="classlimelight_1_1Limelight.html#a970e4410d388ae0c0b6267accf32432e">Limelight::SetSharedMap</a>(fieldMap);</div>
-<div class="ttc" id="aclasslimelight_1_1FieldMap_html"><div class="ttname"><a href="classlimelight_1_1FieldMap.html">limelight::FieldMap</a></div><div class="ttdoc">An immutable, validated shared field map.</div><div class="ttdef"><b>Definition</b> FieldMap.h:30</div></div>
-<div class="ttc" id="aclasslimelight_1_1FieldMap_html_adc9d4b0ef1d74b4dddf3f7613a2a6011"><div class="ttname"><a href="classlimelight_1_1FieldMap.html#adc9d4b0ef1d74b4dddf3f7613a2a6011">limelight::FieldMap::FromDeployDirectory</a></div><div class="ttdeci">static FieldMap FromDeployDirectory(std::string_view deployRelativePath)</div><div class="ttdoc">Reads an .fmap field map file from the deploy directory of the robot program (src/main/deploy in the ...</div></div>
-<div class="ttc" id="aclasslimelight_1_1Limelight_html"><div class="ttname"><a href="classlimelight_1_1Limelight.html">limelight::Limelight</a></div><div class="ttdoc">Interface to one Limelight camera or Systemcore vision instance over NetworkTables.</div><div class="ttdef"><b>Definition</b> limelight/Limelight.h:60</div></div>
-<div class="ttc" id="aclasslimelight_1_1Limelight_html_a970e4410d388ae0c0b6267accf32432e"><div class="ttname"><a href="classlimelight_1_1Limelight.html#a970e4410d388ae0c0b6267accf32432e">limelight::Limelight::SetSharedMap</a></div><div class="ttdeci">static void SetSharedMap(const FieldMap &amp;fieldMap)</div><div class="ttdoc">Publishes a shared field map for all cameras and flushes NetworkTables.</div></div>
-</div><!-- fragment --><p>A failed load produces an instance where <a class="el" href="classlimelight_1_1FieldMap.html#a6d890e0666f3b11ad2963105a99bbd33">IsValid()</a> is false. </p>
+<div class="textblock"><p>Shared .fmap field map for <a class="el" href="classlimelight_1_1Limelight.html#a970e4410d388ae0c0b6267accf32432e" title="Publishes a shared field map for all cameras and flushes NetworkTables.">Limelight::SetSharedMap()</a>. </p>
 </div><h2 class="groupheader">Member Function Documentation</h2>
 <a id="a575a3449b42cfd4575b61ee292d74f1a" name="a575a3449b42cfd4575b61ee292d74f1a"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a575a3449b42cfd4575b61ee292d74f1a">&#9670;&#160;</a></span>FromString()</h2>
@@ -202,15 +192,7 @@ Friends</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p>Reads an .fmap field map file from the deploy directory of the robot program (src/main/deploy in the robot project). </p>
-<p>If the read fails, this method prints a warning and returns a field map that is not valid.</p>
-<dl class="params"><dt>Parameters</dt><dd>
-  <table class="params">
-    <tr><td class="paramname">deployRelativePath</td><td>The field map file relative to the deploy directory, for example "field" or "maps/field.fmap". ".fmap" is added when missing </td></tr>
-  </table>
-  </dd>
-</dl>
-<dl class="section return"><dt>Returns</dt><dd>The loaded field map. Check <a class="el" href="classlimelight_1_1FieldMap.html#a6d890e0666f3b11ad2963105a99bbd33">IsValid()</a> </dd></dl>
+<p>Loads an .fmap file relative to the robot deploy directory (adds .fmap if omitted). </p>
 
 </div>
 </div>

@@ -333,8 +333,6 @@ public class LimelightResults {
    * @return Primary AprilTag ID, or -1
    */
   public int getPrimaryTagId() {
-    // The camera clears the primary target when the priority tag is absent. The fiducial list
-    // still holds the other tags, so the cleared target is the only sign.
     boolean cleared =
         txDegreesNoCrosshair == 0 && tyDegreesNoCrosshair == 0 && targetAreaPercent == 0;
     return valid && fiducialTargets.length > 0 && !cleared ? fiducialTargets[0].fiducialId : -1;

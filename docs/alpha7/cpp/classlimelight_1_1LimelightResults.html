@@ -25,7 +25,7 @@
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">LimelightLib 2<span id="projectnumber">&#160;2027.1.4-alpha7</span>
+   <div id="projectname">LimelightLib 2<span id="projectnumber">&#160;2027.1.5-alpha7</span>
    </div>
    <div id="projectbrief">Limelight interface for WPILib C++ projects</div>
   </td>
@@ -157,10 +157,10 @@ Public Attributes</h2></td></tr>
 <tr class="memdesc:ab935872afcf2897a999d1d2f7eab9376"><td class="mdescLeft">&#160;</td><td class="mdescRight">Focus metric for focus-assist.  <br /></td></tr>
 <tr class="separator:ab935872afcf2897a999d1d2f7eab9376"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a01e93c4fe5721523d1b7d736a77dae71" id="r_a01e93c4fe5721523d1b7d736a77dae71"><td class="memItemLeft" align="right" valign="top">std::array&lt; double, <a class="el" href="namespacelimelight.html#a41cd7705b03ad01f93dc4e9ff211c25a">kPoseArrayLength</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classlimelight_1_1LimelightResults.html#a01e93c4fe5721523d1b7d736a77dae71">stdDevsMT1</a> {}</td></tr>
-<tr class="memdesc:a01e93c4fe5721523d1b7d736a77dae71"><td class="mdescLeft">&#160;</td><td class="mdescRight">Camera-reported MegaTag1 standard deviations [x, y, z, roll, pitch, yaw].  <br /></td></tr>
+<tr class="memdesc:a01e93c4fe5721523d1b7d736a77dae71"><td class="mdescLeft">&#160;</td><td class="mdescRight">Camera-reported MegaTag1 standard deviations [x, y, z, roll, pitch, yaw] (telemetry only).  <br /></td></tr>
 <tr class="separator:a01e93c4fe5721523d1b7d736a77dae71"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a57649cf6006653ac1cf89c2c054f0227" id="r_a57649cf6006653ac1cf89c2c054f0227"><td class="memItemLeft" align="right" valign="top">std::array&lt; double, <a class="el" href="namespacelimelight.html#a41cd7705b03ad01f93dc4e9ff211c25a">kPoseArrayLength</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classlimelight_1_1LimelightResults.html#a57649cf6006653ac1cf89c2c054f0227">stdDevsMT2</a> {}</td></tr>
-<tr class="memdesc:a57649cf6006653ac1cf89c2c054f0227"><td class="mdescLeft">&#160;</td><td class="mdescRight">Camera-reported MegaTag2 standard deviations [x, y, z, roll, pitch, yaw].  <br /></td></tr>
+<tr class="memdesc:a57649cf6006653ac1cf89c2c054f0227"><td class="mdescLeft">&#160;</td><td class="mdescRight">Camera-reported MegaTag2 standard deviations [x, y, z, roll, pitch, yaw] (telemetry only).  <br /></td></tr>
 <tr class="separator:a57649cf6006653ac1cf89c2c054f0227"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a55d318e7d39c92ac5ad71bdd95358953" id="r_a55d318e7d39c92ac5ad71bdd95358953"><td class="memItemLeft" align="right" valign="top">std::array&lt; double, <a class="el" href="namespacelimelight.html#a41cd7705b03ad01f93dc4e9ff211c25a">kPoseArrayLength</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classlimelight_1_1LimelightResults.html#a55d318e7d39c92ac5ad71bdd95358953">robotPoseMT1</a> {}</td></tr>
 <tr class="memdesc:a55d318e7d39c92ac5ad71bdd95358953"><td class="mdescLeft">&#160;</td><td class="mdescRight">MegaTag1 robot pose in field space [x, y, z, roll, pitch, yaw] (meters, degrees)  <br /></td></tr>
@@ -271,10 +271,10 @@ Public Attributes</h2></td></tr>
 <tr class="memdesc:a8d2cd2ef0deb627726451a1f0d74f1d2"><td class="mdescLeft">&#160;</td><td class="mdescRight">Shared field map state reported by the camera.  <br /></td></tr>
 <tr class="separator:a8d2cd2ef0deb627726451a1f0d74f1d2"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:aa2ea9d305eed9ebc6440fa3cde620455" id="r_aa2ea9d305eed9ebc6440fa3cde620455"><td class="memItemLeft" align="right" valign="top">wpi::units::millisecond_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classlimelight_1_1LimelightResults.html#aa2ea9d305eed9ebc6440fa3cde620455">parseLatency</a> {0.0}</td></tr>
-<tr class="memdesc:aa2ea9d305eed9ebc6440fa3cde620455"><td class="mdescLeft">&#160;</td><td class="mdescRight">Time spent decoding this envelope in robot code, in milliseconds.  <br /></td></tr>
+<tr class="memdesc:aa2ea9d305eed9ebc6440fa3cde620455"><td class="mdescLeft">&#160;</td><td class="mdescRight">Time spent decoding this envelope in robot code.  <br /></td></tr>
 <tr class="separator:aa2ea9d305eed9ebc6440fa3cde620455"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:aab097e807c1ff43ef3728efbbae5d41f" id="r_aab097e807c1ff43ef3728efbbae5d41f"><td class="memItemLeft" align="right" valign="top">wpi::units::second_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classlimelight_1_1LimelightResults.html#aab097e807c1ff43ef3728efbbae5d41f">receiveTimestamp</a> {0.0}</td></tr>
-<tr class="memdesc:aab097e807c1ff43ef3728efbbae5d41f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Local NetworkTables time when this frame arrived, in seconds.  <br /></td></tr>
+<tr class="memdesc:aab097e807c1ff43ef3728efbbae5d41f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Local NetworkTables time when this frame arrived (0 if not from NT).  <br /></td></tr>
 <tr class="separator:aab097e807c1ff43ef3728efbbae5d41f"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a3edfb44db6df8188fed39c5e1bde0578" id="r_a3edfb44db6df8188fed39c5e1bde0578"><td class="memItemLeft" align="right" valign="top">std::string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classlimelight_1_1LimelightResults.html#a3edfb44db6df8188fed39c5e1bde0578">error</a></td></tr>
 <tr class="memdesc:a3edfb44db6df8188fed39c5e1bde0578"><td class="mdescLeft">&#160;</td><td class="mdescRight">Non-empty if the envelope failed to decode.  <br /></td></tr>
@@ -311,7 +311,7 @@ Friends</h2></td></tr>
   </tr>
 </table>
 </div><div class="memdoc">
-<dl class="section return"><dt>Returns</dt><dd>Seconds since this frame arrived, or positive infinity if no frame has been received yet. If this value keeps growing, the camera has stopped sending frames. Possible causes: disconnected, stopped, or renamed. </dd></dl>
+<dl class="section return"><dt>Returns</dt><dd>Seconds since this frame arrived, or positive infinity if no frame has been received yet. </dd></dl>
 
 </div>
 </div>
@@ -337,7 +337,7 @@ Friends</h2></td></tr>
   </tr>
 </table>
 </div><div class="memdoc">
-<dl class="section return"><dt>Returns</dt><dd>The ID of the primary AprilTag, the tag that tx, ty, and ta describe. The camera sorts the fiducial list with the primary tag first. -1 if this frame has no fiducials, or if a priority tag ID is set and that tag is not in view (the camera then zeroes tx, ty, and ta) </dd></dl>
+<dl class="section return"><dt>Returns</dt><dd>Primary AprilTag ID, or -1 if none. </dd></dl>
 
 </div>
 </div>
@@ -468,7 +468,7 @@ Friends</h2></td></tr>
   </tr>
 </table>
 </div><div class="memdoc">
-<dl class="section return"><dt>Returns</dt><dd>Camera pose in robot space (meters, degrees) </dd></dl>
+<dl class="section return"><dt>Returns</dt><dd>Camera pose in robot space. </dd></dl>
 
 </div>
 </div>
@@ -687,8 +687,7 @@ Friends</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p>Camera-reported MegaTag1 standard deviations [x, y, z, roll, pitch, yaw]. </p>
-<p>The camera averages these over a long window. Use for telemetry only. Do not use for fusion </p>
+<p>Camera-reported MegaTag1 standard deviations [x, y, z, roll, pitch, yaw] (telemetry only). </p>
 
 </div>
 </div>
@@ -704,8 +703,7 @@ Friends</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p>Camera-reported MegaTag2 standard deviations [x, y, z, roll, pitch, yaw]. </p>
-<p>The camera averages these over a long window. Use for telemetry only. Do not use for fusion </p>
+<p>Camera-reported MegaTag2 standard deviations [x, y, z, roll, pitch, yaw] (telemetry only). </p>
 
 </div>
 </div>
@@ -1341,8 +1339,7 @@ Friends</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p>Time spent decoding this envelope in robot code, in milliseconds. </p>
-<p>It happens in this library, not in the camera, so it is not part of the camera's latency. Useful for logging. </p>
+<p>Time spent decoding this envelope in robot code. </p>
 
 </div>
 </div>
@@ -1358,8 +1355,7 @@ Friends</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p>Local NetworkTables time when this frame arrived, in seconds. </p>
-<p>0 if this object did not come from the network </p>
+<p>Local NetworkTables time when this frame arrived (0 if not from NT). </p>
 
 </div>
 </div>

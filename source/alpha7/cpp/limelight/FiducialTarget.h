@@ -27,11 +27,9 @@ struct FiducialTarget : public LimelightTarget {
   std::string family;
   /** Target skew values */
   std::vector<double> skew;
-  /** Pose ambiguity. Lower is better. Values above 0.7 are usually not
-   *  reliable */
+  /** Pose ambiguity (lower is better). */
   double ambiguity = 0;
-  /** True if this tag contributed to pose estimation. The tag matched the
-   *  field map and the ID filters did not exclude it. */
+  /** True if this tag contributed to pose estimation. */
   bool fielded = false;
 
   /** Camera pose in target space [x, y, z, roll, pitch, yaw] (meters,
@@ -48,15 +46,11 @@ struct FiducialTarget : public LimelightTarget {
   /** Robot pose in field space (MegaTag2, this tag only) */
   std::array<double, kPoseArrayLength> robotPoseFieldSpaceMT2{};
 
-  /** Corner noise of this tag in pixels: the standard deviation of the
-   *  frame-to-frame scatter of its corners, per axis, while the tag holds
-   *  still in the image. -1 until the estimate settles. Image motion restarts
-   *  it. */
+  /** Corner noise in pixels, or -1 if unavailable. */
   double cornerNoisePixels = -1;
-  /** Number of frames behind cornerNoisePixels. 0 when there is no estimate */
+  /** Number of frames behind cornerNoisePixels. */
   int cornerNoiseFrameCount = 0;
-  /** Tilt uncertainty of this tag (one standard deviation) that the corner
-   *  noise implies for the tag's size in the image. -1 degrees if unknown */
+  /** Tilt uncertainty, or -1 degrees if unavailable. */
   wpi::units::degree_t tiltSigma{-1.0};
 
   /** @return 3D distance from the camera to this tag in meters */

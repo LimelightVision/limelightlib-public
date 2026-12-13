@@ -25,7 +25,7 @@
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">LimelightLib 2<span id="projectnumber">&#160;2027.1.4-alpha7</span>
+   <div id="projectname">LimelightLib 2<span id="projectnumber">&#160;2027.1.5-alpha7</span>
    </div>
    <div id="projectbrief">Limelight interface for WPILib C++ projects</div>
   </td>
@@ -143,19 +143,19 @@ Public Attributes</h2></td></tr>
 <tr class="memdesc:a81c90f2d2a5241fe4190a6e02efaf4d9"><td class="mdescLeft">&#160;</td><td class="mdescRight">Fusion-ready standard deviations [x meters, y meters, theta radians].  <br /></td></tr>
 <tr class="separator:a81c90f2d2a5241fe4190a6e02efaf4d9"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a4cffcbcf67e31c84fd5bbdb9ae41a0b7" id="r_a4cffcbcf67e31c84fd5bbdb9ae41a0b7"><td class="memItemLeft" align="right" valign="top">std::array&lt; double, <a class="el" href="namespacelimelight.html#a41cd7705b03ad01f93dc4e9ff211c25a">kPoseArrayLength</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classlimelight_1_1PoseEstimate.html#a4cffcbcf67e31c84fd5bbdb9ae41a0b7">reportedStdDevs</a> {}</td></tr>
-<tr class="memdesc:a4cffcbcf67e31c84fd5bbdb9ae41a0b7"><td class="mdescLeft">&#160;</td><td class="mdescRight">Standard deviations [x, y, z, roll, pitch, yaw] reported by the camera.  <br /></td></tr>
+<tr class="memdesc:a4cffcbcf67e31c84fd5bbdb9ae41a0b7"><td class="mdescLeft">&#160;</td><td class="mdescRight">Camera-reported standard deviations [x, y, z, roll, pitch, yaw] (telemetry only).  <br /></td></tr>
 <tr class="separator:a4cffcbcf67e31c84fd5bbdb9ae41a0b7"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a5507ba70edf352873bcb5c20c2ae807c" id="r_a5507ba70edf352873bcb5c20c2ae807c"><td class="memItemLeft" align="right" valign="top">std::vector&lt; <a class="el" href="structlimelight_1_1FiducialTarget.html">FiducialTarget</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classlimelight_1_1PoseEstimate.html#a5507ba70edf352873bcb5c20c2ae807c">rawFiducials</a></td></tr>
-<tr class="memdesc:a5507ba70edf352873bcb5c20c2ae807c"><td class="mdescLeft">&#160;</td><td class="mdescRight">The fiducials visible in this frame.  <br /></td></tr>
+<tr class="memdesc:a5507ba70edf352873bcb5c20c2ae807c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Visible fiducials in this frame.  <br /></td></tr>
 <tr class="separator:a5507ba70edf352873bcb5c20c2ae807c"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a05aa76283880871f217f2c8a760fb2df" id="r_a05aa76283880871f217f2c8a760fb2df"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacelimelight.html#a255aff3b61615749d53ad8349a797328">PoseEstimateType</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classlimelight_1_1PoseEstimate.html#a05aa76283880871f217f2c8a760fb2df">type</a> = <a class="el" href="namespacelimelight.html#a255aff3b61615749d53ad8349a797328aa1902b37417ff417cfe360fa4baaad9b">PoseEstimateType::MT1_WPIBLUE</a></td></tr>
-<tr class="memdesc:a05aa76283880871f217f2c8a760fb2df"><td class="mdescLeft">&#160;</td><td class="mdescRight">Which pose estimate output this is (origin + algorithm)  <br /></td></tr>
+<tr class="memdesc:a05aa76283880871f217f2c8a760fb2df"><td class="mdescLeft">&#160;</td><td class="mdescRight">Estimate algorithm and field origin.  <br /></td></tr>
 <tr class="separator:a05aa76283880871f217f2c8a760fb2df"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a7e71802f74b1c69061d12c6fd69703a1" id="r_a7e71802f74b1c69061d12c6fd69703a1"><td class="memItemLeft" align="right" valign="top">int64_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classlimelight_1_1PoseEstimate.html#a7e71802f74b1c69061d12c6fd69703a1">frameIndex</a> = -1</td></tr>
-<tr class="memdesc:a7e71802f74b1c69061d12c6fd69703a1"><td class="mdescLeft">&#160;</td><td class="mdescRight">Frame index reported by the source camera.  <br /></td></tr>
+<tr class="memdesc:a7e71802f74b1c69061d12c6fd69703a1"><td class="mdescLeft">&#160;</td><td class="mdescRight">Frame index reported by the camera.  <br /></td></tr>
 <tr class="separator:a7e71802f74b1c69061d12c6fd69703a1"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:aeb6e1822c0b951c1025c6feaa9861655" id="r_aeb6e1822c0b951c1025c6feaa9861655"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classlimelight_1_1PoseEstimate.html#aeb6e1822c0b951c1025c6feaa9861655">rejectionFlags</a> = 0</td></tr>
-<tr class="memdesc:aeb6e1822c0b951c1025c6feaa9861655"><td class="mdescLeft">&#160;</td><td class="mdescRight">OR of the <a class="el" href="classlimelight_1_1PoseEstimateConfig.html" title="Reusable rejection filter and standard-deviation scaling configuration for pose estimates.">PoseEstimateConfig</a> REJECT_* flags for every check this estimate failed.  <br /></td></tr>
+<tr class="memdesc:aeb6e1822c0b951c1025c6feaa9861655"><td class="mdescLeft">&#160;</td><td class="mdescRight">OR of PoseEstimateConfig::REJECT_* flags (0 = accepted).  <br /></td></tr>
 <tr class="separator:aeb6e1822c0b951c1025c6feaa9861655"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
@@ -227,7 +227,7 @@ Public Attributes</h2></td></tr>
   </tr>
 </table>
 </div><div class="memdoc">
-<dl class="section return"><dt>Returns</dt><dd>True if at least one fielded tag produced this estimate and no check rejected it. This does not show current camera health. It does not show whether the frame was already read. </dd></dl>
+<dl class="section return"><dt>Returns</dt><dd>True if at least one fielded tag produced this estimate and no check rejected it. </dd></dl>
 
 </div>
 </div>
@@ -396,7 +396,6 @@ Public Attributes</h2></td></tr>
 <div class="ttc" id="aclasslimelight_1_1PoseEstimateConfig_html_aba13fb8454729d3e4b11f540acae6119"><div class="ttname"><a href="classlimelight_1_1PoseEstimateConfig.html#aba13fb8454729d3e4b11f540acae6119">limelight::PoseEstimateConfig::UNTRUSTED_THETA</a></div><div class="ttdeci">static constexpr wpi::units::radian_t UNTRUSTED_THETA</div><div class="ttdoc">Standard deviation large enough to exclude heading from fusion.</div><div class="ttdef"><b>Definition</b> PoseEstimateConfig.h:56</div></div>
 </div><!-- fragment -->
 <p>Fusion-ready standard deviations [x meters, y meters, theta radians]. </p>
-<p>The <a class="el" href="classlimelight_1_1PoseEstimateConfig.html" title="Reusable rejection filter and standard-deviation scaling configuration for pose estimates.">PoseEstimateConfig</a> of this camera computes them from tag distance and tag count. Pass this value as the third argument to AddVisionMeasurement. </p>
 
 </div>
 </div>
@@ -412,8 +411,7 @@ Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p>Standard deviations [x, y, z, roll, pitch, yaw] reported by the camera. </p>
-<p>The camera averages them over a long window. Use them for telemetry only. Do not give them to a pose estimator. Use stdDevs instead. </p>
+<p>Camera-reported standard deviations [x, y, z, roll, pitch, yaw] (telemetry only). </p>
 
 </div>
 </div>
@@ -429,7 +427,7 @@ Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p>The fiducials visible in this frame. </p>
+<p>Visible fiducials in this frame. </p>
 
 </div>
 </div>
@@ -445,7 +443,7 @@ Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p>Which pose estimate output this is (origin + algorithm) </p>
+<p>Estimate algorithm and field origin. </p>
 
 </div>
 </div>
@@ -461,8 +459,7 @@ Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p>Frame index reported by the source camera. </p>
-<p>Resets if the camera restarts. </p>
+<p>Frame index reported by the camera. </p>
 
 </div>
 </div>
@@ -478,8 +475,7 @@ Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p>OR of the <a class="el" href="classlimelight_1_1PoseEstimateConfig.html" title="Reusable rejection filter and standard-deviation scaling configuration for pose estimates.">PoseEstimateConfig</a> REJECT_* flags for every check this estimate failed. </p>
-<p>0 = accepted. Decode with <a class="el" href="classlimelight_1_1PoseEstimateConfig.html#adcf0cbbbdf661cf05cf687d1b7334b13" title="Formats rejection flags as pipe-separated names, or empty if accepted.">PoseEstimateConfig::DescribeRejection</a>. The flags reflect the filter configured for the algorithm of this estimate. </p>
+<p>OR of PoseEstimateConfig::REJECT_* flags (0 = accepted). </p>
 
 </div>
 </div>

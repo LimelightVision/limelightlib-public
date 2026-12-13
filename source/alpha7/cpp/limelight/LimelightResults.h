@@ -70,13 +70,11 @@ class LimelightResults {
   /** Focus metric for focus-assist */
   double focusMetric = 0;
 
-  /** Camera-reported MegaTag1 standard deviations [x, y, z, roll, pitch,
-   *  yaw]. The camera averages these over a long window. Use for telemetry
-   *  only. Do not use for fusion */
+  /** Camera-reported MegaTag1 standard deviations [x, y, z, roll, pitch, yaw]
+   *  (telemetry only). */
   std::array<double, kPoseArrayLength> stdDevsMT1{};
-  /** Camera-reported MegaTag2 standard deviations [x, y, z, roll, pitch,
-   *  yaw]. The camera averages these over a long window. Use for telemetry
-   *  only. Do not use for fusion */
+  /** Camera-reported MegaTag2 standard deviations [x, y, z, roll, pitch, yaw]
+   *  (telemetry only). */
   std::array<double, kPoseArrayLength> stdDevsMT2{};
 
   /** MegaTag1 robot pose in field space [x, y, z, roll, pitch, yaw] (meters,
@@ -160,21 +158,16 @@ class LimelightResults {
   /** Shared field map state reported by the camera */
   SharedMapState sharedMapState = SharedMapState::OFF;
 
-  /** Time spent decoding this envelope in robot code, in milliseconds. It
-   *  happens in this library, not in the camera, so it is not part of the
-   *  camera's latency. Useful for logging. */
+  /** Time spent decoding this envelope in robot code. */
   wpi::units::millisecond_t parseLatency{0.0};
-  /** Local NetworkTables time when this frame arrived, in seconds. 0 if this
-   *  object did not come from the network */
+  /** Local NetworkTables time when this frame arrived (0 if not from NT). */
   wpi::units::second_t receiveTimestamp{0.0};
-  /** Non-empty if the envelope failed to decode */
+  /** Non-empty if the envelope failed to decode. */
   std::string error;
 
   /**
    * @return Seconds since this frame arrived, or positive infinity if no frame
-   *         has been received yet. If this value keeps growing, the camera has
-   *         stopped sending frames. Possible causes: disconnected, stopped, or
-   *         renamed.
+   *         has been received yet.
    */
   wpi::units::second_t GetAge() const {
     if (receiveTimestamp.value() == 0) {
@@ -184,15 +177,8 @@ class LimelightResults {
            receiveTimestamp;
   }
 
-  /** @return The ID of the primary AprilTag, the tag that tx, ty, and ta
-   *          describe. The camera sorts the fiducial list with the primary tag
-   *          first. -1 if this frame has no fiducials, or if a priority tag
-   *          ID is set and that tag is not in view (the camera then zeroes
-   *          tx, ty, and ta) */
+  /** @return Primary AprilTag ID, or -1 if none. */
   int GetPrimaryTagId() const {
-    // The camera clears the primary target when the priority tag is absent.
-    // The fiducial list still holds the other tags, so the cleared target is
-    // the only sign.
     bool cleared = txNoCrosshair.value() == 0 && tyNoCrosshair.value() == 0 &&
                    targetAreaPercent == 0;
     return valid && !fiducialTargets.empty() && !cleared
@@ -237,7 +223,7 @@ class LimelightResults {
     }
   }
 
-  /** @return Camera pose in robot space (meters, degrees) */
+  /** @return Camera pose in robot space. */
   wpi::math::Pose3d GetCameraPoseRobotSpace() const {
     return ToPose3d(cameraPoseRobotSpace);
   }

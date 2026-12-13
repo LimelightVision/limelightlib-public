@@ -83,9 +83,8 @@ inline const std::array<double, kPoseArrayLength>& ReportedStdDevs(
   }
 }
 
-// Uses raw NT_Publisher handles so static caches have trivial destructors and
-// cannot race ntcore teardown; map_set stays lazy because VisionServer checks
-// topic existence to clear stale maps on reconnect.
+// Uses raw NT_Publisher handles so static caches have trivial destructors;
+// kept lazy so map_set is only published when SetSharedMap() is called.
 inline NT_Publisher SharedPublisher(NT_Publisher& cached,
                                     std::string_view topicName, NT_Type type,
                                     std::string_view typeStr) {
@@ -249,9 +248,6 @@ struct Limelight::Impl {
     return latestResults;
   }
 
-  // Status of the already-decoded latest results. Kept separate from
-  // GetStatus() so health telemetry can run inside LatestResults() without
-  // recursing into it.
   Status ComputeStatus() const {
     if (latestResults.receiveTimestamp.value() == 0) {
       return Status::NO_DATA;

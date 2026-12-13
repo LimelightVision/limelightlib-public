@@ -312,7 +312,6 @@ final class ResultsDecoder {
           }
         }
         case "yaw_offset" -> imu.yawOffsetDegrees = r.readDouble();
-        // The "yaw" key duplicates data[0]; data[] is the single source.
         case "data" -> {
           double[] d = r.readDoubleArray();
           if (d.length >= 10) {

@@ -4,10 +4,7 @@
 
 package com.limelightvision;
 
-/**
- * AprilTag detector downscaling factors. More downscaling improves performance. It can reduce the
- * detection range.
- */
+/** AprilTag detector downscaling override. */
 public enum DownscaleOverride {
   /** Use the downscale configured in the current pipeline. */
   PIPELINE_CONTROL(0),

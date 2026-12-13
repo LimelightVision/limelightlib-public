@@ -14,22 +14,19 @@ namespace limelight {
  * The active camera intrinsics, scaled to the current processing resolution.
  */
 struct CameraIntrinsics {
-  /** True when the camera uses a user-uploaded calibration file. False when
-   *  the camera uses a default calibration */
+  /** True if the camera is using a custom calibration */
   bool customCalibration = false;
   /** Horizontal field of view in degrees */
   wpi::units::degree_t hfov{0.0};
   /** Vertical field of view in degrees */
   wpi::units::degree_t vfov{0.0};
-  /** Processing-resolution width in pixels. The camera matrix is scaled to
-   *  this width */
+  /** Processing-resolution width in pixels */
   double resolutionWidthPixels = 0;
   /** Processing-resolution height in pixels */
   double resolutionHeightPixels = 0;
-  /** Row-major 3x3 camera matrix [fx, 0, cx, 0, fy, cy, 0, 0, 1], scaled to
-   *  the processing resolution. Empty until the camera publishes */
+  /** Row-major 3x3 camera matrix [fx, 0, cx, 0, fy, cy, 0, 0, 1] */
   std::vector<double> cameraMatrix;
-  /** OpenCV distortion coefficients. Empty until the camera publishes */
+  /** OpenCV distortion coefficients */
   std::vector<double> distortionCoefficients;
 };
 

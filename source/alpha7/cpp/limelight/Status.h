@@ -6,19 +6,15 @@
 
 namespace limelight {
 
-/**
- * Health of a camera.
- */
+/** Camera connection and frame health status. */
 enum class Status {
-  /** A decodable frame has been received recently */
+  /** A decodable frame has been received within the stale threshold. */
   OK,
-  /** The camera has not sent a results envelope. Possible causes: the camera
-   *  is off, the name is wrong, or MsgPack output is disabled */
+  /** No frame has been received yet. */
   NO_DATA,
-  /** The newest frame is older than the stale threshold. The camera is
-   *  disconnected or has stopped */
+  /** The newest frame is older than the stale threshold. */
   STALE,
-  /** The newest frame did not decode. See LimelightResults::error */
+  /** The newest frame failed to decode. See LimelightResults::error. */
   DECODE_ERROR
 };
 
