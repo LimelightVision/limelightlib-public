@@ -257,14 +257,34 @@ final class MsgPackReader {
     return out;
   }
 
+  private static boolean isNumericTag(int b) {
+    return b <= 0x7F || b >= 0xE0 || b >= 0xCA && b <= 0xD3;
+  }
+
   /**
    * Reads a pose array. The camera always sends six values, all zero when there is no pose. A value
-   * with fewer than six numbers, including a missing or malformed one, reads as six zeros, which is
-   * the no-pose value. Longer arrays are kept as sent. Index access up to [5] is always safe.
+   * with fewer than six numbers, including a missing or malformed element, reads as six zeros,
+   * which is the no-pose value. Longer arrays are kept as sent. Index access up to [5] is always
+   * safe.
    */
   double[] readPoseArray() {
-    double[] out = readDoubleArray();
-    return out.length < Limelight.POSE_ARRAY_LENGTH ? new double[Limelight.POSE_ARRAY_LENGTH] : out;
+    int n = readArrayHeader();
+    if (n == 0) {
+      return new double[Limelight.POSE_ARRAY_LENGTH];
+    }
+    double[] out = new double[n];
+    boolean malformed = n < Limelight.POSE_ARRAY_LENGTH;
+    for (int i = 0; i < n; i++) {
+      if (isNumericTag(buf[pos] & 0xFF)) {
+        out[i] = readDouble();
+      } else {
+        skipValue();
+        if (i < Limelight.POSE_ARRAY_LENGTH) {
+          malformed = true;
+        }
+      }
+    }
+    return malformed ? new double[Limelight.POSE_ARRAY_LENGTH] : out;
   }
 
   // Limelight.EMPTY_CORNERS is a shared zero-length array; nothing can be stored in it.

@@ -210,19 +210,32 @@ class MsgPackReader {
     }
   }
 
+  static bool IsNumericTag(int b) {
+    return b <= 0x7F || b >= 0xE0 || (b >= 0xCA && b <= 0xD3);
+  }
+
   // A pose array the camera always sends with six values. Fewer than six
-  // numbers, including a missing or malformed value, reads as six zeros, the
+  // numbers, including a missing or malformed element, reads as six zeros, the
   // no-pose value. Extra elements beyond six are discarded.
   std::array<double, kPoseArrayLength> ReadPoseArray() {
     std::array<double, kPoseArrayLength> out{};
     int n = ReadArrayHeader();
+    bool malformed = static_cast<size_t>(n) < kPoseArrayLength;
     for (int i = 0; i < n; i++) {
-      double value = ReadDouble();
-      if (static_cast<size_t>(i) < kPoseArrayLength) {
-        out[static_cast<size_t>(i)] = value;
+      RequireBytes(1);
+      if (IsNumericTag(m_buf[m_pos])) {
+        double value = ReadDouble();
+        if (static_cast<size_t>(i) < kPoseArrayLength) {
+          out[static_cast<size_t>(i)] = value;
+        }
+      } else {
+        SkipValue();
+        if (static_cast<size_t>(i) < kPoseArrayLength) {
+          malformed = true;
+        }
       }
     }
-    if (static_cast<size_t>(n) < kPoseArrayLength) {
+    if (malformed) {
       out.fill(0.0);
     }
     return out;

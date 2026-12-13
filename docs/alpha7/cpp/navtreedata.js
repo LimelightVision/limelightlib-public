@@ -54,7 +54,7 @@ var NAVTREE =
 var NAVTREEINDEX =
 [
 "BarcodeTarget_8h.html",
-"classlimelight_1_1Limelight.html#aec338f137281a96ddfc28ffe8fca8ec0",
+"classlimelight_1_1Limelight.html#aea3b17594a3abba5b72a89158a4e2677",
 "classlimelight_1_1sim_1_1LimelightSim.html",
 "structlimelight_1_1FiducialTarget.html#aa68065eb568fe7bdde939e7e5770b02e"
 ];

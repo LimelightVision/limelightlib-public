@@ -149,7 +149,7 @@ class Limelight {
    * Returns the latest decoded results envelope, caching until a new frame
    * arrives. Does not consume the frame queue.
    */
-  const LimelightResults& GetLatestResults() const;
+  LimelightResults GetLatestResults() const;
 
   /**
    * Decodes raw MessagePack bytes without a receive timestamp (never throws;
@@ -204,7 +204,7 @@ class Limelight {
   int GetCurrentPipelineIndex() const;
 
   /** Returns the active pipeline type string (e.g. "pipe_fiducial"). */
-  const std::string& GetCurrentPipelineType() const;
+  std::string GetCurrentPipelineType() const;
 
   /** Returns targeting/pipeline latency. */
   wpi::units::millisecond_t GetTargetingLatency() const;
@@ -213,22 +213,22 @@ class Limelight {
   wpi::units::millisecond_t GetCaptureLatency() const;
 
   /** Returns IMU state from the latest frame. */
-  const IMUData& GetIMUData() const;
+  IMUData GetIMUData() const;
 
   /** Returns camera frame rate averaged over 32 frames, or 0 if unavailable. */
   double GetFPS() const;
 
   /** Returns hardware/system telemetry from the latest frame. */
-  const HardwareData& GetHardwareData() const;
+  HardwareData GetHardwareData() const;
 
   /** Returns active camera intrinsics scaled to the processing resolution. */
-  const CameraIntrinsics& GetCameraIntrinsics() const;
+  CameraIntrinsics GetCameraIntrinsics() const;
 
   /** Returns true if the camera is using a custom uploaded calibration. */
   bool IsUsingCustomCalibration() const;
 
   /** Returns data published by a Python SnapScript via llpython. */
-  const std::vector<double>& GetPythonScriptData() const;
+  std::vector<double> GetPythonScriptData() const;
 
   // ---- Pose Estimates ----
 

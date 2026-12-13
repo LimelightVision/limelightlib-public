@@ -240,8 +240,19 @@ struct Limelight::Impl {
     }
   }
 
+  const LimelightResults& LatestResults() {
+    WarnIfProtocolNewer();
+    wpi::nt::TimestampedRaw raw = resultsSubscriber.GetAtomic();
+    if (raw.time != lastDecodedTimestamp && !raw.value.empty()) {
+      latestResults = DecodeFrame(raw.value, raw.time);
+      lastDecodedTimestamp = raw.time;
+    }
+    PublishHealthTelemetry();
+    return latestResults;
+  }
+
   // Status of the already-decoded latest results. Kept separate from
-  // GetStatus() so health telemetry can run inside GetLatestResults() without
+  // GetStatus() so health telemetry can run inside LatestResults() without
   // recursing into it.
   Status ComputeStatus() const {
     if (latestResults.receiveTimestamp.value() == 0) {
@@ -529,15 +540,8 @@ inline int Limelight::GetProtocolVersion() const {
   return static_cast<int>(m_impl->protocolVersionSubscriber.Get());
 }
 
-inline const LimelightResults& Limelight::GetLatestResults() const {
-  m_impl->WarnIfProtocolNewer();
-  wpi::nt::TimestampedRaw raw = m_impl->resultsSubscriber.GetAtomic();
-  if (raw.time != m_impl->lastDecodedTimestamp && !raw.value.empty()) {
-    m_impl->latestResults = Impl::DecodeFrame(raw.value, raw.time);
-    m_impl->lastDecodedTimestamp = raw.time;
-  }
-  m_impl->PublishHealthTelemetry();
-  return m_impl->latestResults;
+inline LimelightResults Limelight::GetLatestResults() const {
+  return m_impl->LatestResults();
 }
 
 inline LimelightResults Limelight::Decode(std::span<const uint8_t> envelope) {
@@ -566,7 +570,7 @@ inline LimelightResults Limelight::Decode(std::span<const uint8_t> envelope,
 }
 
 inline Status Limelight::GetStatus() const {
-  GetLatestResults();
+  m_impl->LatestResults();
   return m_impl->ComputeStatus();
 }
 
@@ -576,44 +580,44 @@ inline bool Limelight::IsConnected() const {
 }
 
 inline bool Limelight::HasTarget() const {
-  const LimelightResults& results = GetLatestResults();
+  const LimelightResults& results = m_impl->LatestResults();
   return m_impl->ComputeStatus() == Status::OK && results.valid;
 }
 
 inline wpi::units::degree_t Limelight::GetTX() const {
-  return GetLatestResults().tx;
+  return m_impl->LatestResults().tx;
 }
 
 inline wpi::units::degree_t Limelight::GetTY() const {
-  return GetLatestResults().ty;
+  return m_impl->LatestResults().ty;
 }
 
 inline wpi::units::degree_t Limelight::GetTXNoCrosshair() const {
-  return GetLatestResults().txNoCrosshair;
+  return m_impl->LatestResults().txNoCrosshair;
 }
 
 inline wpi::units::degree_t Limelight::GetTYNoCrosshair() const {
-  return GetLatestResults().tyNoCrosshair;
+  return m_impl->LatestResults().tyNoCrosshair;
 }
 
 inline double Limelight::GetTargetAreaPercent() const {
-  return GetLatestResults().targetAreaPercent;
+  return m_impl->LatestResults().targetAreaPercent;
 }
 
 inline wpi::units::meter_t Limelight::GetTargetDistance() const {
-  return GetLatestResults().targetDistance;
+  return m_impl->LatestResults().targetDistance;
 }
 
 inline int Limelight::GetPrimaryTagId() const {
-  return GetLatestResults().GetPrimaryTagId();
+  return m_impl->LatestResults().GetPrimaryTagId();
 }
 
 inline int Limelight::GetTargetCount() const {
-  return GetLatestResults().GetTargetCount();
+  return m_impl->LatestResults().GetTargetCount();
 }
 
 inline int Limelight::GetCurrentPipelineIndex() const {
-  double index = GetLatestResults().pipelineIndex;
+  double index = m_impl->LatestResults().pipelineIndex;
   if (!std::isfinite(index)) {
     return 0;
   }
@@ -624,44 +628,44 @@ inline int Limelight::GetCurrentPipelineIndex() const {
   return static_cast<int>(index);
 }
 
-inline const std::string& Limelight::GetCurrentPipelineType() const {
-  return GetLatestResults().pipelineType;
+inline std::string Limelight::GetCurrentPipelineType() const {
+  return m_impl->LatestResults().pipelineType;
 }
 
 inline wpi::units::millisecond_t Limelight::GetTargetingLatency() const {
-  return GetLatestResults().targetingLatency;
+  return m_impl->LatestResults().targetingLatency;
 }
 
 inline wpi::units::millisecond_t Limelight::GetCaptureLatency() const {
-  return GetLatestResults().captureLatency;
+  return m_impl->LatestResults().captureLatency;
 }
 
-inline const IMUData& Limelight::GetIMUData() const {
-  return GetLatestResults().imu;
+inline IMUData Limelight::GetIMUData() const {
+  return m_impl->LatestResults().imu;
 }
 
 inline double Limelight::GetFPS() const {
-  return GetLatestResults().hardware.fps;
+  return m_impl->LatestResults().hardware.fps;
 }
 
-inline const HardwareData& Limelight::GetHardwareData() const {
-  return GetLatestResults().hardware;
+inline HardwareData Limelight::GetHardwareData() const {
+  return m_impl->LatestResults().hardware;
 }
 
-inline const CameraIntrinsics& Limelight::GetCameraIntrinsics() const {
-  return GetLatestResults().intrinsics;
+inline CameraIntrinsics Limelight::GetCameraIntrinsics() const {
+  return m_impl->LatestResults().intrinsics;
 }
 
 inline bool Limelight::IsUsingCustomCalibration() const {
-  return GetLatestResults().intrinsics.customCalibration;
+  return m_impl->LatestResults().intrinsics.customCalibration;
 }
 
-inline const std::vector<double>& Limelight::GetPythonScriptData() const {
-  return GetLatestResults().pythonOutput;
+inline std::vector<double> Limelight::GetPythonScriptData() const {
+  return m_impl->LatestResults().pythonOutput;
 }
 
 inline PoseEstimate Limelight::GetPoseEstimate(PoseEstimateType type) const {
-  return GetPoseEstimate(type, GetLatestResults());
+  return GetPoseEstimate(type, m_impl->LatestResults());
 }
 
 inline std::vector<LimelightResults> Limelight::ReadResultsQueue() {
@@ -715,11 +719,11 @@ inline std::vector<wpi::nt::TimestampedRaw> Limelight::ReadRawFrameQueue() {
 }
 
 inline wpi::math::Pose3d Limelight::GetRobotPose(PoseEstimateType type) const {
-  return GetLatestResults().GetRobotPose(type);
+  return m_impl->LatestResults().GetRobotPose(type);
 }
 
 inline wpi::math::Pose3d Limelight::GetCameraPoseRobotSpace() const {
-  return ToPose3d(GetLatestResults().cameraPoseRobotSpace);
+  return ToPose3d(m_impl->LatestResults().cameraPoseRobotSpace);
 }
 
 inline PoseEstimate Limelight::GetPoseEstimate(
@@ -812,20 +816,20 @@ inline void Limelight::SetUsePipelineConfigurationOverride(bool use) {
 }
 
 inline bool Limelight::IsPipelineConfigurationOverrideEnabled() const {
-  return GetLatestResults().pipelineConfigurationOverrideActive;
+  return m_impl->LatestResults().pipelineConfigurationOverrideActive;
 }
 
 inline PipelineConfigurationOverrideState
 Limelight::GetPipelineConfigurationOverrideState() const {
-  return GetLatestResults().pipelineConfigurationOverrideState;
+  return m_impl->LatestResults().pipelineConfigurationOverrideState;
 }
 
 inline bool Limelight::IsSharedMapActive() const {
-  return GetLatestResults().sharedMapActive;
+  return m_impl->LatestResults().sharedMapActive;
 }
 
 inline SharedMapState Limelight::GetSharedMapState() const {
-  return GetLatestResults().sharedMapState;
+  return m_impl->LatestResults().sharedMapState;
 }
 
 inline void Limelight::SetSharedMap(const FieldMap& fieldMap) {
