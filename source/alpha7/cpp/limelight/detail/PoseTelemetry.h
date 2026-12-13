@@ -100,9 +100,27 @@ class PoseTelemetry {
     std::string reasons =
         PoseEstimateConfig::DescribeRejection(estimate.rejectionFlags);
     if (m_useNt) {
-      m_accepted.Set(estimate.IsValid() ? onePose : noPoses);
-      m_cameraPoseField.Set(cameraSpan);
-      m_rejected.Set(drawRejected ? onePose : noPoses);
+      if (estimate.IsValid()) {
+        m_accepted.Set(onePose);
+        m_hasAccepted = true;
+      } else if (m_hasAccepted) {
+        m_accepted.Set(noPoses);
+        m_hasAccepted = false;
+      }
+      if (hasCameraField) {
+        m_cameraPoseField.Set(cameraSpan);
+        m_hasCameraPose = true;
+      } else if (m_hasCameraPose) {
+        m_cameraPoseField.Set(noPoses3d);
+        m_hasCameraPose = false;
+      }
+      if (drawRejected) {
+        m_rejected.Set(onePose);
+        m_hasRejected = true;
+      } else if (m_hasRejected) {
+        m_rejected.Set(noPoses);
+        m_hasRejected = false;
+      }
       m_rejectionReasons.Set(reasons);
       std::array<double, 3> fieldPose = FieldPose(estimate.pose);
       std::span<const double> noDoubles{};
@@ -120,9 +138,18 @@ class PoseTelemetry {
 
   void Clear() {
     if (m_useNt) {
-      m_accepted.Set({});
-      m_cameraPoseField.Set(std::span<const wpi::math::Pose3d>{});
-      m_rejected.Set(std::span<const wpi::math::Pose2d>{});
+      if (m_hasAccepted) {
+        m_accepted.Set({});
+        m_hasAccepted = false;
+      }
+      if (m_hasCameraPose) {
+        m_cameraPoseField.Set(std::span<const wpi::math::Pose3d>{});
+        m_hasCameraPose = false;
+      }
+      if (m_hasRejected) {
+        m_rejected.Set(std::span<const wpi::math::Pose2d>{});
+        m_hasRejected = false;
+      }
       m_rejectionReasons.Set("");
       m_fieldAccepted.Set({});
       m_fieldRejected.Set(std::span<const double>{});
@@ -153,6 +180,9 @@ class PoseTelemetry {
   }
 
   bool m_useNt;
+  bool m_hasAccepted{false};
+  bool m_hasCameraPose{false};
+  bool m_hasRejected{false};
   wpi::nt::StructArrayPublisher<wpi::math::Pose2d> m_accepted;
   wpi::nt::StructArrayPublisher<wpi::math::Pose3d> m_cameraPoseField;
   wpi::nt::StructArrayPublisher<wpi::math::Pose2d> m_rejected;
