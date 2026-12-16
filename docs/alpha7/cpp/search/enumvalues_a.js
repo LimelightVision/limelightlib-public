@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['read_5ffailed_0',['READ_FAILED',['../namespacelimelight.html#a2569f2d25f404656f5db5f90ce788d9ea82fbe87835b941addda10c26ff6e98d6',1,'limelight']]]
+  ['unknown_0',['unknown',['../namespacelimelight.html#a455b1b33a8e4588648a5c371331464aaa696b031073e74bf2cb98e5ef201d4aa3',1,'limelight::UNKNOWN'],['../namespacelimelight.html#a81bd7999a2e707e38898a925114053eaa696b031073e74bf2cb98e5ef201d4aa3',1,'limelight::UNKNOWN'],['../namespacelimelight.html#add4c113a006e408016a3beed0467b6a4a696b031073e74bf2cb98e5ef201d4aa3',1,'limelight::UNKNOWN']]]
 ];

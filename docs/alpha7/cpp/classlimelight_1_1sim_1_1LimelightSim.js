@@ -1,7 +1,7 @@
 var classlimelight_1_1sim_1_1LimelightSim =
 [
-    [ "LimelightSim", "classlimelight_1_1sim_1_1LimelightSim.html#a24b739019cbe87fe22f837802c01607c", null ],
-    [ "LimelightSim", "classlimelight_1_1sim_1_1LimelightSim.html#a529b9aee2cca651dfa8d86bc206a9865", null ],
+    [ "LimelightSim", "classlimelight_1_1sim_1_1LimelightSim.html#ac41cbdb0b483a92b16a7b2f72fcb1702", null ],
+    [ "LimelightSim", "classlimelight_1_1sim_1_1LimelightSim.html#a65ddf2da8adc7769b8fca843ad8b1283", null ],
     [ "LimelightSim", "classlimelight_1_1sim_1_1LimelightSim.html#a4b8b46bf2adec7e18282324560f7c1c7", null ],
     [ "LimelightSim", "classlimelight_1_1sim_1_1LimelightSim.html#a9de4705d3bac33af9564fcf7dc1de5cb", null ],
     [ "~LimelightSim", "classlimelight_1_1sim_1_1LimelightSim.html#a6b758de2b19703c5ece64bcde874a430", null ],
@@ -18,7 +18,10 @@ var classlimelight_1_1sim_1_1LimelightSim =
     [ "WithLatency", "classlimelight_1_1sim_1_1LimelightSim.html#a113f7ce0ab8d390331dbbb45ae699ead", null ],
     [ "WithFrameRate", "classlimelight_1_1sim_1_1LimelightSim.html#a232ed73e19d5578fda13788891d5b898", null ],
     [ "WithDisconnections", "classlimelight_1_1sim_1_1LimelightSim.html#a4c977e3621e46daf185910292503a1ed", null ],
-    [ "WithVisualization", "classlimelight_1_1sim_1_1LimelightSim.html#a71db4ecd9d56eb8a60cd15bd70f5c4b3", null ],
+    [ "SetConnected", "classlimelight_1_1sim_1_1LimelightSim.html#a532f692030f27cfe0a9f97b10d28e719", null ],
+    [ "WithTelemetryPath", "classlimelight_1_1sim_1_1LimelightSim.html#aff14889ab5e4766b09c40dac13302c41", null ],
+    [ "LogTelemetry", "classlimelight_1_1sim_1_1LimelightSim.html#ab530f4dca4a691664bfe98595902a2e4", null ],
+    [ "LogTo", "classlimelight_1_1sim_1_1LimelightSim.html#a55b6a9dfb414d112359042b138d267bd", null ],
     [ "Update", "classlimelight_1_1sim_1_1LimelightSim.html#a5d4d63bb0f0b1d67759120260af333ae", null ],
     [ "Update", "classlimelight_1_1sim_1_1LimelightSim.html#a65d6cbac657665fda8eb6e76c2c9909f", null ],
     [ "GetVisibleTagIds", "classlimelight_1_1sim_1_1LimelightSim.html#a5a3e7dc86885d520e5551a28a920c78a", null ]

@@ -18,43 +18,18 @@ final class SimPipeline {
   final double cropYMin;
   final double cropYMax;
 
-  /** Point of interest set in the pipeline: forward, left, up from the tag center, in meters. */
   final double[] poi;
-
-  /** True when the pipeline uses each tag's point of interest from the field map. */
   final boolean useMapPoi;
-
-  /**
-   * Which target comes first and so provides tx, ty, and tdist. 0 largest, 1 smallest, 2 highest, 3
-   * lowest, 4 rightmost, 5 leftmost, 6 closest to the image center.
-   */
   final int sortMode;
-
-  /** True when the envelope carries the pixel corners of each target. */
   final boolean sendCorners;
-
-  /** Crosshair A: x and y in normalized image coordinates (-1 to 1, y up) and its area (0 to 1). */
   final double crossAx;
-
   final double crossAy;
   final double crossAa;
-
-  /** Crosshair B, used only in dual crosshair mode. */
   final double crossBx;
-
   final double crossBy;
   final double crossBa;
-
-  /** True for dual crosshair mode: the crosshair moves between A and B with the target area. */
   final boolean dualCrosshair;
-
-  /**
-   * Keystone of the crop region, -0.95 to 0.95. Horizontal shrinks the right edge when positive and
-   * the left edge when negative. Vertical shrinks the bottom edge when positive and the top edge
-   * when negative. Zero is a plain rectangle.
-   */
   final double perspectiveH;
-
   final double perspectiveV;
 
   private SimPipeline(String type, Map<String, Object> m) {
@@ -85,18 +60,15 @@ final class SimPipeline {
     perspectiveV = Json.number(m, "crop_perspective_v", 0);
   }
 
-  /** The pipeline the sim assumes when a team gives it nothing: AprilTags with defaults. */
   static SimPipeline defaultAprilTag() {
     return new SimPipeline(FIDUCIAL_TYPE, Map.of());
   }
 
-  /** Parses .vpr contents. Bad JSON becomes an unknown pipeline type, which detects nothing. */
   static SimPipeline parse(String contents) {
     SimPipeline parsed = tryParse(contents);
     return parsed != null ? parsed : new SimPipeline("pipe_unknown", Map.of());
   }
 
-  /** Parses .vpr contents, returning null when the text is not a valid JSON object. */
   @SuppressWarnings("unchecked")
   static SimPipeline tryParse(String contents) {
     Object root;
@@ -128,16 +100,11 @@ final class SimPipeline {
     return false;
   }
 
-  /**
-   * The crosshair position for a target of the given normalized area (0 to 1), in normalized image
-   * coordinates. In dual mode it moves between A and B with the area, the way the camera does.
-   */
   double[] crosshair(double normalizedArea) {
     if (!dualCrosshair || crossAa == crossBa) {
       return new double[] {crossAx, crossAy};
     }
-    double fraction = (normalizedArea - crossAa) / (crossBa - crossAa);
-    fraction = Math.max(0, Math.min(1, fraction));
+    double fraction = Math.clamp((normalizedArea - crossAa) / (crossBa - crossAa), 0.0, 1.0);
     return new double[] {
       crossAx + fraction * (crossBx - crossAx), crossAy + fraction * (crossBy - crossAy)
     };

@@ -6,8 +6,7 @@ package com.limelightvision;
 
 /** Camera hardware and system stats. */
 public class HardwareData {
-  /** Creates an empty HardwareData. */
-  public HardwareData() {}
+  HardwareData() {}
 
   /** CPU temperature in degrees Celsius. */
   public double cpuTempCelsius;

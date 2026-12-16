@@ -24,7 +24,7 @@ final class SimCamera {
   private final double k3;
   private final double maxMonotonicR2;
 
-  SimCamera(Hardware hardware) {
+  SimCamera(LimelightHardware hardware) {
     this(
         hardware.getWidthPixels(),
         hardware.getHeightPixels(),
@@ -47,11 +47,7 @@ final class SimCamera {
     maxMonotonicR2 = computeMaxMonotonicR2();
   }
 
-  /**
-   * Largest undistorted radius squared where the radial distortion curve r_d(r) stays strictly
-   * increasing and positive. Points beyond this radius would fold back toward the image center on
-   * lenses with strong negative k3 (for example Logitech C310).
-   */
+  // Largest undistorted r^2 where radial distortion stays strictly increasing and positive.
   private double computeMaxMonotonicR2() {
     double maxR = 4.0;
     double step = 0.01;
@@ -69,25 +65,19 @@ final class SimCamera {
     return maxR * maxR;
   }
 
-  /** Focal length in pixels, the mean of fx and fy. */
   double focalLengthPixels() {
     return (fx + fy) / 2;
   }
 
-  /** Horizontal field of view in degrees, from the calibration. */
   double hfovDegrees() {
     return Math.toDegrees(2 * Math.atan(width / (2 * fx)));
   }
 
-  /** Vertical field of view in degrees, from the calibration. */
   double vfovDegrees() {
     return Math.toDegrees(2 * Math.atan(height / (2 * fy)));
   }
 
-  /**
-   * Projects a point in camera NWU space to pixels. Returns an empty array when the point is at or
-   * behind the image plane.
-   */
+  // Projects camera-space NWU point to pixels; returns empty if behind the image plane.
   double[] project(Translation3d pointCameraSpace) {
     double depth = pointCameraSpace.getX();
     if (depth < 1e-3) {
@@ -108,10 +98,7 @@ final class SimCamera {
     return new double[] {fx * ad + cx, fy * bd + cy};
   }
 
-  /**
-   * Turns a pixel into a unit-free ray direction in camera NWU space, with x fixed at 1. This
-   * undoes the distortion with a short fixed-point iteration.
-   */
+  // Fixed-point inversion of OpenCV distortion; returns NWU ray with x = 1.
   double[] unproject(double u, double v) {
     double ad = (u - cx) / fx;
     double bd = (v - cy) / fy;
@@ -131,51 +118,29 @@ final class SimCamera {
     return new double[] {1, -a, -b};
   }
 
-  /**
-   * The pixel of a normalized image position (-1 to 1 on each axis, y up), using the camera's
-   * formula.
-   */
   double[] normalizedToPixel(double nx, double ny) {
     return new double[] {
       nx * (0.5 * width) + 0.5 * width - 0.5, -ny * (0.5 * height) + 0.5 * height - 0.5
     };
   }
 
-  /**
-   * The angles of a pixel: horizontal positive to the right, vertical positive up, in degrees. This
-   * is how the camera turns a crosshair position into an angle offset.
-   */
   double[] pixelToDegrees(double u, double v) {
     double[] ray = unproject(u, v);
     return new double[] {Math.toDegrees(Math.atan(-ray[1])), Math.toDegrees(Math.atan(ray[2]))};
   }
 
-  /** Horizontal angle to a point in camera space, in degrees, positive to the right. */
   double txDegrees(Translation3d pointCameraSpace) {
     return Math.toDegrees(Math.atan2(-pointCameraSpace.getY(), pointCameraSpace.getX()));
   }
 
-  /** Vertical angle to a point in camera space, in degrees, positive up. */
   double tyDegrees(Translation3d pointCameraSpace) {
     return Math.toDegrees(Math.atan2(pointCameraSpace.getZ(), pointCameraSpace.getX()));
   }
 
-  /** True when the pixel is inside the image and inside a normalized crop window (-1 to 1). */
-  boolean inside(
-      double[] pixel, double cropXMin, double cropXMax, double cropYMin, double cropYMax) {
-    double nx = pixel[0] / width * 2 - 1;
-    double ny = 1 - pixel[1] / height * 2;
-    return pixel[0] >= 0
-        && pixel[0] <= width
-        && pixel[1] >= 0
-        && pixel[1] <= height
-        && nx >= cropXMin
-        && nx <= cropXMax
-        && ny >= cropYMin
-        && ny <= cropYMax;
+  boolean inside(double[] pixel) {
+    return pixel[0] >= 0 && pixel[0] <= width && pixel[1] >= 0 && pixel[1] <= height;
   }
 
-  /** Area of a polygon in pixels squared as a percentage of the image area. */
   double areaPercent(double[][] corners) {
     double sum = 0;
     for (int i = 0; i < corners.length; i++) {

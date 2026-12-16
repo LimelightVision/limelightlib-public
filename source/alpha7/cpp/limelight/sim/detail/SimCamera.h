@@ -10,7 +10,7 @@
 #include <optional>
 #include <span>
 
-#include "limelight/sim/Hardware.h"
+#include "limelight/sim/LimelightHardware.h"
 #include "wpi/math/geometry/Translation3d.hpp"
 
 namespace limelight::sim::detail {
@@ -25,7 +25,7 @@ class SimCamera {
   int width = 0;
   int height = 0;
 
-  explicit SimCamera(const Hardware& hardware)
+  explicit SimCamera(const LimelightHardware& hardware)
       : SimCamera(hardware.GetWidthPixels(), hardware.GetHeightPixels(),
                   hardware.GetCameraMatrix(), hardware.GetDistortion()) {}
 
@@ -117,13 +117,9 @@ class SimCamera {
            kRadToDeg;
   }
 
-  bool Inside(const std::array<double, 2>& pixel, double cropXMin,
-              double cropXMax, double cropYMin, double cropYMax) const {
-    double nx = pixel[0] / width * 2.0 - 1.0;
-    double ny = 1.0 - pixel[1] / height * 2.0;
+  bool Inside(const std::array<double, 2>& pixel) const {
     return pixel[0] >= 0.0 && pixel[0] <= width && pixel[1] >= 0.0 &&
-           pixel[1] <= height && nx >= cropXMin && nx <= cropXMax &&
-           ny >= cropYMin && ny <= cropYMax;
+           pixel[1] <= height;
   }
 
   double AreaPercent(

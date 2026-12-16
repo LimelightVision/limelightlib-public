@@ -1,6 +1,6 @@
 var structlimelight_1_1IMUData =
 [
-    [ "quaternion", "structlimelight_1_1IMUData.html#ad2ffd966ea7c6b52fd6072be35ad98f8", null ],
+    [ "quaternion", "structlimelight_1_1IMUData.html#a53d5a091e661fe4d8bc80d3dc4bedd10", null ],
     [ "robotYaw", "structlimelight_1_1IMUData.html#a64395357f3c01a79d4d440c186055c5c", null ],
     [ "yawOffset", "structlimelight_1_1IMUData.html#a10345b634f2cf65ab7b15285eccaa294", null ],
     [ "roll", "structlimelight_1_1IMUData.html#aa2ce4e6802681e07a9e830a8e60065c2", null ],

@@ -12,9 +12,10 @@
 #include "limelight/FieldMap.h"
 #include "limelight/Limelight.h"
 #include "limelight/PipelineConfiguration.h"
-#include "limelight/sim/Hardware.h"
+#include "limelight/sim/LimelightHardware.h"
 #include "wpi/math/geometry/Pose2d.hpp"
 #include "wpi/math/geometry/Pose3d.hpp"
+#include "wpi/telemetry/TelemetryLoggable.hpp"
 #include "wpi/units/angle.hpp"
 #include "wpi/units/frequency.hpp"
 #include "wpi/units/length.hpp"
@@ -28,16 +29,13 @@ namespace limelight::sim {
  * a physical camera. Only AprilTag pipelines are simulated; other pipeline
  * types report no targets.
  */
-class LimelightSim {
+class LimelightSim : public wpi::telemetry::TelemetryLoggable {
  public:
-  /** Root table for visualization topics (`limelight_sim/<name>/`). */
-  static constexpr std::string_view VISUALIZATION_TABLE = "limelight_sim";
-
   /** Creates a simulated camera matching an existing Limelight instance. */
-  LimelightSim(const Limelight& camera, const Hardware& hardware);
+  LimelightSim(const Limelight& camera, const LimelightHardware& hardware);
 
   /** Creates a simulated camera by NetworkTables name. */
-  LimelightSim(std::string_view name, const Hardware& hardware);
+  LimelightSim(std::string_view name, const LimelightHardware& hardware);
 
   LimelightSim(const LimelightSim&) = delete;
   LimelightSim& operator=(const LimelightSim&) = delete;
@@ -52,7 +50,7 @@ class LimelightSim {
    * one). */
   LimelightSim& WithCameraPose(const wpi::math::Pose3d& pose);
 
-  /** Assigns a pipeline configuration to an index (0-9); invalid clears it. */
+  /** Assigns a pipeline configuration to an index (0-9). */
   LimelightSim& WithPipeline(int index, const PipelineConfiguration& config);
 
   /** Clears any pipeline assignment at the given index (0-9). */
@@ -85,9 +83,24 @@ class LimelightSim {
   LimelightSim& WithDisconnections(wpi::units::hertz_t disconnectsPerSecond,
                                    wpi::units::second_t reconnectDuration);
 
-  /** Enables or disables visualization topics under VISUALIZATION_TABLE
-   * (default true). */
-  LimelightSim& WithVisualization(bool enabled);
+  /** Sets whether this simulated camera is connected. While disconnected,
+   *  Update() stops publishing frames. */
+  void SetConnected(bool connected);
+
+  /**
+   * Sets the telemetry path used by LogTelemetry() (default
+   * `limelight_sim/<name>`).
+   *
+   * @throws std::invalid_argument if path is empty.
+   */
+  LimelightSim& WithTelemetryPath(std::string_view path);
+
+  /** Logs this simulator to WPILib Telemetry under its configured telemetry
+   *  path. */
+  void LogTelemetry() const;
+
+  /** Logs visualization topics to the given telemetry table. */
+  void LogTo(wpi::telemetry::TelemetryTable& table) const override;
 
   /** Advances the simulation with the true 2D robot pose (blue origin). */
   void Update(const wpi::math::Pose2d& robotPose);

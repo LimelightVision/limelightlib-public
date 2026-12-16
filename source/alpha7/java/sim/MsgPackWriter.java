@@ -76,10 +76,6 @@ final class MsgPackWriter {
     put(value ? 0xc3 : 0xc2);
   }
 
-  void nil() {
-    put(0xc0);
-  }
-
   void integer(long value) {
     if (value >= 0 && value <= 127) {
       put((int) value);
@@ -108,7 +104,6 @@ final class MsgPackWriter {
     }
   }
 
-  /** Writes a key followed by a string value. */
   void entry(String key, String value) {
     string(key);
     string(value);

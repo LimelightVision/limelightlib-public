@@ -10,7 +10,6 @@
 #include <vector>
 
 #include "limelight/FiducialTarget.h"
-#include "limelight/Geometry.h"
 #include "limelight/PoseEstimateConfig.h"
 #include "limelight/PoseEstimateType.h"
 #include "wpi/math/geometry/Pose2d.hpp"
@@ -51,7 +50,7 @@ class PoseEstimate {
       PoseEstimateConfig::UNTRUSTED_THETA.value()};
   /** Camera-reported standard deviations [x, y, z, roll, pitch, yaw]
    *  (telemetry only). */
-  std::array<double, kPoseArrayLength> reportedStdDevs{};
+  std::array<double, 6> reportedStdDevs{};
   /** Visible fiducials in this frame. */
   std::vector<FiducialTarget> rawFiducials;
   /** Estimate algorithm and field origin. */

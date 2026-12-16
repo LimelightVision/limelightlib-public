@@ -1,9 +1,8 @@
 var structlimelight_1_1RetroTarget =
 [
-    [ "GetCameraPoseTargetSpace", "structlimelight_1_1RetroTarget.html#a9780530894b02c901ada1c2e7b5e92df", null ],
-    [ "GetTargetPoseCameraSpace", "structlimelight_1_1RetroTarget.html#a4f53d55258eba3dfd4e05c451678de55", null ],
-    [ "GetTargetPoseRobotSpace", "structlimelight_1_1RetroTarget.html#ab555e9a551d1458f953656d559498179", null ],
-    [ "GetRobotPoseTargetSpace", "structlimelight_1_1RetroTarget.html#a019e4cbdef1c005d3859806094252739", null ],
-    [ "GetRobotPoseFieldSpace", "structlimelight_1_1RetroTarget.html#a9d5791109652fa049691054f3f91bb4c", null ],
-    [ "detail::Decoder", "structlimelight_1_1RetroTarget.html#a024f0f4a52f0025b8e96fa81a10886bb", null ]
+    [ "cameraPoseTargetSpace", "structlimelight_1_1RetroTarget.html#ade01c885c454f3ef8008ba7d52c177d9", null ],
+    [ "targetPoseCameraSpace", "structlimelight_1_1RetroTarget.html#a32e409f520160c78bb67533bff692228", null ],
+    [ "targetPoseRobotSpace", "structlimelight_1_1RetroTarget.html#a41adc609a2a7453b781422a2d3048394", null ],
+    [ "robotPoseTargetSpace", "structlimelight_1_1RetroTarget.html#a037044d9dec6e293a2199ca7d1131c01", null ],
+    [ "robotPoseFieldSpace", "structlimelight_1_1RetroTarget.html#a6975c63945a57b37c71a504f79d0dfec", null ]
 ];

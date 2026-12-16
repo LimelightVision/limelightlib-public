@@ -26,7 +26,6 @@ import org.wpilib.networktables.DoubleArrayPublisher;
 import org.wpilib.networktables.DoubleArraySubscriber;
 import org.wpilib.networktables.DoublePublisher;
 import org.wpilib.networktables.DoubleSubscriber;
-import org.wpilib.networktables.IntegerArrayPublisher;
 import org.wpilib.networktables.IntegerPublisher;
 import org.wpilib.networktables.IntegerSubscriber;
 import org.wpilib.networktables.NetworkTable;
@@ -35,90 +34,38 @@ import org.wpilib.networktables.NetworkTablesJNI;
 import org.wpilib.networktables.PubSubOption;
 import org.wpilib.networktables.RawPublisher;
 import org.wpilib.networktables.StringSubscriber;
-import org.wpilib.networktables.StructArrayPublisher;
-import org.wpilib.networktables.StructPublisher;
+import org.wpilib.telemetry.Telemetry;
+import org.wpilib.telemetry.TelemetryLoggable;
+import org.wpilib.telemetry.TelemetryTable;
 
 /**
- * A simulated Limelight camera for desktop simulation.
- *
- * <p>The sim is a fake camera on NetworkTables. It publishes real results envelopes to the camera's
- * {@code results_msgpack} topic. It reads the same control keys a camera reads. The {@link
- * Limelight} class decodes the envelopes unchanged and does not know it is talking to a simulation.
- *
- * <p>Only AprilTag pipelines are simulated. The sim projects the tags of the field map into the
- * camera image with the preset's calibration and reports the visible ones. MegaTag1 and MegaTag2
- * pose estimates are the true robot pose plus noise. The noise comes from the camera geometry. Any
- * other pipeline type behaves as a camera that sees nothing.
- *
- * <p>The field map, the camera pose in robot space, and any pipeline configuration override come
- * from what the robot code already published. The sim-specific inputs are the hardware preset, an
- * index-to-file mapping for teams that use indexed pipelines, and the true robot pose each loop:
- *
- * {@snippet :
- * // Robot code, identical in sim and on the robot
- * Limelight camera = new Limelight("limelight", cameraPoseRobotSpace);
- * Limelight.setSharedMap(FieldMap.fromDeployDirectory("field"));
- *
- * // simulationInit
- * LimelightSim sim = new LimelightSim(camera, Hardware.LIMELIGHT_4);
- * sim.withPipeline(0, PipelineConfiguration.fromDeployDirectory("aiming"));
- *
- * // simulationPeriodic
- * sim.update(drivetrainSim.getPose());
- * }
- *
- * <p>Use one instance per physical camera. Construct it only in simulation.
+ * Simulated Limelight camera for desktop simulation. Publishes {@code results_msgpack} envelopes
+ * and reads the same NetworkTables control keys as a physical camera. Only AprilTag pipelines are
+ * simulated; other pipeline types report no targets.
  */
-public final class LimelightSim implements AutoCloseable {
-  /** Root of the visualization topics: {@code limelight_sim/<name>/}. */
-  public static final String VISUALIZATION_TABLE = "limelight_sim";
-
+public final class LimelightSim implements AutoCloseable, TelemetryLoggable {
   private static final double TAG_HALF_SIZE_FALLBACK = 0.1651 / 2;
-
-  /** Scales pixel noise over the edge asymmetry into ambiguity. Fit to typical camera reports. */
   private static final double AMBIGUITY_GAIN = 0.35;
-
-  /** Ambiguity below which a single tag never flips. */
   private static final double FLIP_THRESHOLD = 0.2;
-
-  /**
-   * A tag's solution holds for this many frames before it is drawn again. Corner noise in real
-   * video is correlated from frame to frame, so a flipped solution stays for a while instead of
-   * flapping every frame.
-   */
   private static final int FLIP_HOLD_MIN_FRAMES = 5;
-
   private static final int FLIP_HOLD_MAX_FRAMES = 25;
-
-  /** Degrees of tx and ty noise per pixel of corner noise. Small: the center is well known. */
   private static final double ANGLE_NOISE_PER_PIXEL = 0.05;
-
-  /** Range error is the difference of two noisy corner positions, so sqrt(2) pixel noise. */
   private static final double RANGE_GAIN = Math.sqrt(2);
-
-  /** How much recent robot pose history to retain for latency-compensated frame capture. */
   private static final double POSE_HISTORY_WINDOW_SECONDS = 0.5;
-
   private static final int MAX_POSE_HISTORY = 100;
 
   static final double NT_TICKS_PER_SECOND = 1.0e9;
 
   private record PoseSample(double timeSeconds, Pose3d pose) {}
 
-  private static final double[] EMPTY_DOUBLES = new double[0];
-
   private final String name;
-  private final Hardware hardware;
+  private String telemetryPath;
+  private final LimelightHardware hardware;
   private final SimCamera cameraModel;
   private final RawPublisher resultsPublisher;
   private final IntegerPublisher protocolPublisher;
-
-  /** JSON and MessagePack sizes of the last envelope. The sim has no JSON, so that size is 0. */
   private final DoubleArrayPublisher payloadsPublisher;
-
-  /** 1 while a code pipeline override is applied, the way the camera reports it. */
   private final IntegerPublisher codePipelineEnabledPublisher;
-
   private final DoublePublisher txPublisher;
   private final DoublePublisher tyPublisher;
 
@@ -138,8 +85,7 @@ public final class LimelightSim implements AutoCloseable {
   private final DoubleArraySubscriber keystoneSubscriber;
 
   private final Map<Integer, SimPipeline> pipelines = new HashMap<>();
-
-  /** Per tag: whether its solution is flipped, and the frame index at which to draw again. */
+  // Per tag: [flipped (0/1), next frame index to redraw].
   private final Map<Integer, long[]> flipStates = new HashMap<>();
 
   private final Random random = new Random();
@@ -147,6 +93,8 @@ public final class LimelightSim implements AutoCloseable {
 
   private SimFieldMap fieldMap;
   private SimFieldMap explicitFieldMap;
+  private SimFieldGeometry fieldGeometry = new SimFieldGeometry();
+  private SimFieldGeometry explicitFieldGeometry = new SimFieldGeometry();
   private String lastSharedMapRaw = "";
   private long lastSharedMapChange = -1;
   private boolean sharedMapActive;
@@ -171,8 +119,8 @@ public final class LimelightSim implements AutoCloseable {
   private double disconnectsPerSecond = 0;
   private double reconnectSeconds = 2.0;
   private double disconnectedUntilSeconds = Double.NEGATIVE_INFINITY;
+  private boolean connected = true;
 
-  private boolean visualization = true;
   private boolean warnedNoMap;
   private boolean warnedNoCameraPose;
 
@@ -180,21 +128,14 @@ public final class LimelightSim implements AutoCloseable {
   private double lastFrameSeconds = Double.NEGATIVE_INFINITY;
   private int[] visibleTagIds = new int[0];
 
-  private StructPublisher<Pose3d> cameraPosePublisher;
-  private StructArrayPublisher<Pose3d> visibleTagsPublisher;
-  private IntegerArrayPublisher visibleTagIdsPublisher;
-  private StructPublisher<Pose2d> robotPosePublisher;
-
-  /** The true robot pose in 3D: height, roll, and pitch from ground contact, or flat. */
-  private StructPublisher<Pose3d> robotPose3dPublisher;
-
-  /**
-   * Every tag in the map, so a dashboard can draw the map with the IDs. Sent when the map changes.
-   */
-  private StructArrayPublisher<Pose3d> mapTagsPublisher;
-
-  private IntegerArrayPublisher mapTagIdsPublisher;
-  private SimFieldMap publishedMap;
+  private Pose3d vizCameraPose = Pose3d.ZERO;
+  private Pose3d[] vizVisibleTags = new Pose3d[0];
+  private long[] vizVisibleTagIds = new long[0];
+  private Pose2d vizRobotPose = Pose2d.ZERO;
+  private Pose3d vizRobotPose3d = Pose3d.ZERO;
+  private Pose3d[] vizMapTags = new Pose3d[0];
+  private long[] vizMapTagIds = new long[0];
+  private SimFieldMap cachedVizMap;
 
   /**
    * Creates a simulated camera matching an existing {@link Limelight} instance.
@@ -202,7 +143,7 @@ public final class LimelightSim implements AutoCloseable {
    * @param camera Limelight instance to match.
    * @param hardware Camera hardware preset.
    */
-  public LimelightSim(Limelight camera, Hardware hardware) {
+  public LimelightSim(Limelight camera, LimelightHardware hardware) {
     this(Objects.requireNonNull(camera, "camera").getName(), hardware);
   }
 
@@ -212,15 +153,16 @@ public final class LimelightSim implements AutoCloseable {
    * @param name Camera NetworkTables name.
    * @param hardware Camera hardware preset.
    */
-  public LimelightSim(String name, Hardware hardware) {
+  public LimelightSim(String name, LimelightHardware hardware) {
     Objects.requireNonNull(hardware, "hardware");
     if (name == null || name.isEmpty()) {
       name = "limelight";
     }
     this.name = name;
+    this.telemetryPath = "limelight_sim/" + name;
     this.hardware = hardware;
     this.cameraModel = new SimCamera(hardware);
-    this.frameRate = hardware.getFrameRate();
+    this.frameRate = hardware.getFrameRateHz();
     NetworkTableInstance instance = NetworkTableInstance.getDefault();
     NetworkTable table = instance.getTable(name);
     resultsPublisher =
@@ -236,22 +178,22 @@ public final class LimelightSim implements AutoCloseable {
     NetworkTable sharedTable = instance.getTable("limelightshared");
     sharedMapSubscriber = sharedTable.getStringTopic("map_set").subscribe("");
     cameraPoseSubscriber =
-        table.getDoubleArrayTopic("camerapose_robotspace_set").subscribe(EMPTY_DOUBLES);
+        table.getDoubleArrayTopic("camerapose_robotspace_set").subscribe(new double[0]);
     codePipelineEnableSubscriber = table.getIntegerTopic("codepipeline_enable_set").subscribe(0);
     codePipelineSubscriber = table.getStringTopic("codepipeline_set").subscribe("");
     ignoreSharedOrientationSubscriber =
         table.getIntegerTopic("robot_orientation_ignoreshared_set").subscribe(0);
     robotOrientationSubscriber =
-        table.getDoubleArrayTopic("robot_orientation_set").subscribe(EMPTY_DOUBLES);
+        table.getDoubleArrayTopic("robot_orientation_set").subscribe(new double[0]);
     sharedRobotOrientationSubscriber =
-        sharedTable.getDoubleArrayTopic("robot_orientation_set").subscribe(EMPTY_DOUBLES);
+        sharedTable.getDoubleArrayTopic("robot_orientation_set").subscribe(new double[0]);
     fiducialIdFiltersSubscriber =
-        table.getDoubleArrayTopic("fiducial_id_filters_set").subscribe(EMPTY_DOUBLES);
+        table.getDoubleArrayTopic("fiducial_id_filters_set").subscribe(new double[0]);
     fiducialOffsetSubscriber =
-        table.getDoubleArrayTopic("fiducial_offset_set").subscribe(EMPTY_DOUBLES);
+        table.getDoubleArrayTopic("fiducial_offset_set").subscribe(new double[0]);
     priorityIdSubscriber = table.getDoubleTopic("priorityid").subscribe(-1.0);
-    cropSubscriber = table.getDoubleArrayTopic("crop").subscribe(EMPTY_DOUBLES);
-    keystoneSubscriber = table.getDoubleArrayTopic("keystone_set").subscribe(EMPTY_DOUBLES);
+    cropSubscriber = table.getDoubleArrayTopic("crop").subscribe(new double[0]);
+    keystoneSubscriber = table.getDoubleArrayTopic("keystone_set").subscribe(new double[0]);
   }
 
   /**
@@ -261,14 +203,15 @@ public final class LimelightSim implements AutoCloseable {
    * @return This instance for chaining.
    */
   public LimelightSim withFieldMap(FieldMap map) {
-    if (map != null && map.isValid()) {
-      SimFieldMap parsed = parseFieldMap(map.getContents(), "withFieldMap");
-      if (parsed != null) {
-        explicitFieldMap = parsed;
-        if (!sharedMapActive) {
-          fieldMap = parsed;
-        }
-      }
+    Objects.requireNonNull(map, "map");
+    SimFieldMap parsed = SimFieldMap.parse(map.getContents());
+    SimFieldGeometry geometry = SimFieldGeometry.parseFieldMap(map.getContents());
+    reportFieldMapWarnings(parsed, geometry, "withFieldMap");
+    explicitFieldMap = parsed;
+    explicitFieldGeometry = geometry;
+    if (!sharedMapActive) {
+      fieldMap = parsed;
+      fieldGeometry = geometry;
     }
     return this;
   }
@@ -280,23 +223,21 @@ public final class LimelightSim implements AutoCloseable {
    * @return This instance for chaining.
    */
   public LimelightSim withCameraPose(Pose3d pose) {
-    cameraPoseRobotSpace = pose;
+    cameraPoseRobotSpace = Objects.requireNonNull(pose, "pose");
     return this;
   }
 
   /**
-   * Assigns a pipeline configuration to an index (0-9); null or invalid clears it.
+   * Assigns a pipeline configuration to an index (0-9).
    *
    * @param index Pipeline index (0-9).
-   * @param config Pipeline configuration, or null to clear.
+   * @param config Pipeline configuration.
    * @return This instance for chaining.
    */
   public LimelightSim withPipeline(int index, PipelineConfiguration config) {
-    if (config == null || !config.isValid()) {
-      pipelines.remove(index);
-    } else {
-      pipelines.put(index, SimPipeline.parse(config.getContents()));
-    }
+    validatePipelineIndex(index);
+    Objects.requireNonNull(config, "config");
+    pipelines.put(index, SimPipeline.parse(config.getContents()));
     return this;
   }
 
@@ -307,8 +248,15 @@ public final class LimelightSim implements AutoCloseable {
    * @return This instance for chaining.
    */
   public LimelightSim clearPipeline(int index) {
+    validatePipelineIndex(index);
     pipelines.remove(index);
     return this;
+  }
+
+  private static void validatePipelineIndex(int index) {
+    if (index < 0 || index > 9) {
+      throw new IllegalArgumentException("Pipeline index must be 0-9, got " + index);
+    }
   }
 
   /**
@@ -329,9 +277,7 @@ public final class LimelightSim implements AutoCloseable {
    * @return This instance for chaining.
    */
   public LimelightSim withMaxRange(double meters) {
-    if (Double.isFinite(meters) && meters > 0) {
-      maxRangeMeters = meters;
-    }
+    maxRangeMeters = Math.max(0.1, meters);
     return this;
   }
 
@@ -342,9 +288,7 @@ public final class LimelightSim implements AutoCloseable {
    * @return This instance for chaining.
    */
   public LimelightSim withMaxViewAngle(double degrees) {
-    if (Double.isFinite(degrees)) {
-      maxViewAngleDegrees = Math.max(0, Math.min(90, degrees));
-    }
+    maxViewAngleDegrees = Math.clamp(degrees, 0.0, 90.0);
     return this;
   }
 
@@ -355,9 +299,7 @@ public final class LimelightSim implements AutoCloseable {
    * @return This instance for chaining.
    */
   public LimelightSim withPixelNoise(double pixels) {
-    if (Double.isFinite(pixels)) {
-      pixelNoiseSigma = Math.max(0, pixels);
-    }
+    pixelNoiseSigma = Math.max(0.0, pixels);
     return this;
   }
 
@@ -372,18 +314,10 @@ public final class LimelightSim implements AutoCloseable {
    */
   public LimelightSim withLatency(
       double captureMinMs, double captureMaxMs, double targetingMinMs, double targetingMaxMs) {
-    if (Double.isFinite(captureMinMs) && Double.isFinite(captureMaxMs)) {
-      double lo = Math.max(0, Math.min(captureMinMs, captureMaxMs));
-      double hi = Math.max(0, Math.max(captureMinMs, captureMaxMs));
-      captureLatencyMinMs = lo;
-      captureLatencyMaxMs = hi;
-    }
-    if (Double.isFinite(targetingMinMs) && Double.isFinite(targetingMaxMs)) {
-      double lo = Math.max(0, Math.min(targetingMinMs, targetingMaxMs));
-      double hi = Math.max(0, Math.max(targetingMinMs, targetingMaxMs));
-      targetingLatencyMinMs = lo;
-      targetingLatencyMaxMs = hi;
-    }
+    captureLatencyMinMs = Math.max(0.0, Math.min(captureMinMs, captureMaxMs));
+    captureLatencyMaxMs = Math.max(0.0, Math.max(captureMinMs, captureMaxMs));
+    targetingLatencyMinMs = Math.max(0.0, Math.min(targetingMinMs, targetingMaxMs));
+    targetingLatencyMaxMs = Math.max(0.0, Math.max(targetingMinMs, targetingMaxMs));
     return this;
   }
 
@@ -394,9 +328,7 @@ public final class LimelightSim implements AutoCloseable {
    * @return This instance for chaining.
    */
   public LimelightSim withFrameRate(double framesPerSecond) {
-    if (Double.isFinite(framesPerSecond) && framesPerSecond > 0) {
-      frameRate = framesPerSecond;
-    }
+    frameRate = Math.max(1.0, framesPerSecond);
     return this;
   }
 
@@ -408,65 +340,68 @@ public final class LimelightSim implements AutoCloseable {
    * @return This instance for chaining.
    */
   public LimelightSim withDisconnections(double disconnectsPerSecond, double reconnectSeconds) {
-    if (Double.isFinite(disconnectsPerSecond)) {
-      this.disconnectsPerSecond = Math.max(0, disconnectsPerSecond);
-    }
-    if (Double.isFinite(reconnectSeconds)) {
-      this.reconnectSeconds = Math.max(0, reconnectSeconds);
-    }
+    this.disconnectsPerSecond = Math.max(0.0, disconnectsPerSecond);
+    this.reconnectSeconds = Math.max(0.0, reconnectSeconds);
     return this;
   }
 
   /**
-   * Enables or disables visualization topics under {@link #VISUALIZATION_TABLE} (default true).
+   * Sets whether this simulated camera is connected. While disconnected, {@link #update} stops
+   * publishing frames.
    *
-   * @param enabled True to publish visualization topics.
-   * @return This instance for chaining.
+   * @param connected True to publish frames, false to simulate a camera disconnect.
    */
-  public LimelightSim withVisualization(boolean enabled) {
-    visualization = enabled;
-    if (!enabled) {
-      closeVisualization();
+  public void setConnected(boolean connected) {
+    this.connected = connected;
+    if (connected) {
+      disconnectedUntilSeconds = Double.NEGATIVE_INFINITY;
     }
+  }
+
+  /**
+   * Sets the telemetry path used by {@link #logTelemetry()} (default {@code limelight_sim/<name>}).
+   *
+   * @param path Telemetry path.
+   * @return This instance for chaining.
+   * @throws NullPointerException if {@code path} is null.
+   * @throws IllegalArgumentException if {@code path} is empty.
+   */
+  public LimelightSim withTelemetryPath(String path) {
+    Objects.requireNonNull(path, "path");
+    if (path.isEmpty()) {
+      throw new IllegalArgumentException("Telemetry path must not be empty");
+    }
+    this.telemetryPath = path;
     return this;
   }
 
-  private void closeVisualization() {
-    if (cameraPosePublisher != null) {
-      cameraPosePublisher.close();
-      visibleTagsPublisher.close();
-      visibleTagIdsPublisher.close();
-      robotPosePublisher.close();
-      robotPose3dPublisher.close();
-      mapTagsPublisher.close();
-      mapTagIdsPublisher.close();
-      cameraPosePublisher = null;
-      visibleTagsPublisher = null;
-      visibleTagIdsPublisher = null;
-      robotPosePublisher = null;
-      robotPose3dPublisher = null;
-      mapTagsPublisher = null;
-      mapTagIdsPublisher = null;
-      publishedMap = null;
-    }
+  /** Logs this simulator to WPILib {@link Telemetry} under its configured telemetry path. */
+  public void logTelemetry() {
+    Telemetry.log(telemetryPath, this);
   }
 
   private static int clampInt(double value, int lo, int hi, int fallback) {
-    return Double.isFinite(value) ? (int) Math.max(lo, Math.min(hi, value)) : fallback;
+    return Double.isFinite(value) ? (int) Math.clamp(value, lo, hi) : fallback;
   }
 
   private static boolean isFinitePose(Pose3d pose) {
     var q = pose.getRotation().getQuaternion();
-    return Double.isFinite(
-        pose.getX() + pose.getY() + pose.getZ() + q.getW() + q.getX() + q.getY() + q.getZ());
+    return Double.isFinite(pose.getX())
+        && Double.isFinite(pose.getY())
+        && Double.isFinite(pose.getZ())
+        && Double.isFinite(q.getW())
+        && Double.isFinite(q.getX())
+        && Double.isFinite(q.getY())
+        && Double.isFinite(q.getZ());
   }
 
   private static boolean allFinite(double[] values) {
-    double sum = 0;
     for (double v : values) {
-      sum += v;
+      if (!Double.isFinite(v)) {
+        return false;
+      }
     }
-    return Double.isFinite(sum);
+    return true;
   }
 
   /**
@@ -504,7 +439,7 @@ public final class LimelightSim implements AutoCloseable {
     }
     double dt = Double.isFinite(lastFrameSeconds) ? (nowSeconds - lastFrameSeconds) : period;
     lastFrameSeconds = nowSeconds;
-    if (nowSeconds < disconnectedUntilSeconds) {
+    if (!connected || nowSeconds < disconnectedUntilSeconds) {
       return;
     }
     if (disconnectsPerSecond > 0
@@ -535,9 +470,7 @@ public final class LimelightSim implements AutoCloseable {
     }
     visibleTagIds = frame.visibleIds();
 
-    if (visualization) {
-      publishVisualization(frame);
-    }
+    updateVisualizationState(frame);
     byte[] envelope = encode(frame, nowSeconds);
     resultsPublisher.set(envelope, nowTicks);
     payloadsPublisher.set(new double[] {0, envelope.length});
@@ -583,7 +516,6 @@ public final class LimelightSim implements AutoCloseable {
     return fallback;
   }
 
-  /** Posts the plain tx and ty values a real camera posts next to the envelope. */
   private void publishBasicTargeting(Frame frame) {
     Observation primary = primaryTarget(frame);
     txPublisher.set(primary == null ? 0.0 : primary.tx);
@@ -621,7 +553,6 @@ public final class LimelightSim implements AutoCloseable {
     priorityIdSubscriber.close();
     cropSubscriber.close();
     keystoneSubscriber.close();
-    closeVisualization();
   }
 
   // ---- inputs from NetworkTables ------------------------------------------------------------
@@ -639,11 +570,15 @@ public final class LimelightSim implements AutoCloseable {
         lastSharedMapRaw = shared;
         SimFieldMap parsed = parseFieldMap(shared, "shared map");
         if (parsed != null) {
+          SimFieldGeometry geometry = SimFieldGeometry.parseFieldMap(shared);
+          reportFieldMapWarnings(parsed, geometry, "shared map");
           fieldMap = parsed;
+          fieldGeometry = geometry;
           sharedMapActive = true;
           sharedMapState = "active";
         } else {
           fieldMap = explicitFieldMap;
+          fieldGeometry = explicitFieldGeometry;
           sharedMapActive = false;
           sharedMapState = "parseError";
         }
@@ -655,6 +590,7 @@ public final class LimelightSim implements AutoCloseable {
       sharedMapActive = false;
       sharedMapState = "off";
       fieldMap = explicitFieldMap;
+      fieldGeometry = explicitFieldGeometry;
     }
     if (fieldMap == null && !warnedNoMap) {
       warnedNoMap = true;
@@ -669,19 +605,22 @@ public final class LimelightSim implements AutoCloseable {
 
   private SimFieldMap parseFieldMap(String contents, String source) {
     try {
-      SimFieldMap parsed = SimFieldMap.parse(contents);
-      List<String> problems = new ArrayList<>(parsed.geometry.warnings);
-      problems.addAll(parsed.geometry.tagsHiddenByMeshes(parsed));
-      for (String problem : problems) {
-        DriverStationErrors.reportWarning(
-            "LimelightSim - " + name + ": field mesh in the " + source + ": " + problem, false);
-      }
-      return parsed;
+      return SimFieldMap.parse(contents);
     } catch (IllegalArgumentException ex) {
       DriverStationErrors.reportWarning(
           "LimelightSim - " + name + ": could not parse the " + source + ": " + ex.getMessage(),
           false);
       return null;
+    }
+  }
+
+  private void reportFieldMapWarnings(
+      SimFieldMap parsed, SimFieldGeometry geometry, String source) {
+    List<String> problems = new ArrayList<>(geometry.warnings);
+    problems.addAll(geometry.tagsHiddenByMeshes(parsed));
+    for (String problem : problems) {
+      DriverStationErrors.reportWarning(
+          "LimelightSim - " + name + ": field mesh in the " + source + ": " + problem, false);
     }
   }
 
@@ -756,7 +695,6 @@ public final class LimelightSim implements AutoCloseable {
 
   // ---- the device model -----------------------------------------------------------------------
 
-  /** Everything the sim decided about one frame. */
   private static final class Frame {
     Pose3d robotPoseBlue;
     Pose3d cameraPoseRobot;
@@ -785,7 +723,6 @@ public final class LimelightSim implements AutoCloseable {
     }
   }
 
-  /** One visible tag. */
   static final class Observation {
     SimFieldMap.Tag tag;
     Pose3d tagCamera;
@@ -800,22 +737,11 @@ public final class LimelightSim implements AutoCloseable {
     double area;
     double distance;
     double ambiguity;
-
-    /** Mean side length of the projected tag in pixels. */
     double sizePixels;
-
-    /** Point of interest in the tag frame: forward, left, up. Zero when none applies. */
     Translation3d poiTag = new Translation3d();
-
-    /** Distance from the camera to the point of interest. This is what tdist reports. */
     double poiDistance;
-
-    /** True when this tag's own pose resolved to the mirrored solution this frame. */
     boolean flipped;
-
-    /** The tag pose the camera would report: truth plus noise, or the mirrored solution. */
     Pose3d tagCameraEstimate;
-
     Pose3d cameraTagEstimate;
     Pose3d tagRobotEstimate;
     Pose3d robotTagEstimate;
@@ -823,13 +749,10 @@ public final class LimelightSim implements AutoCloseable {
 
   private void observe(Frame frame, SimPipeline pipeline) {
     Pose3d robotCenter = blueToCenter(frame.robotPoseBlue);
-    Pose3d cameraCenter =
-        robotCenter.transformBy(
-            new Transform3d(
-                frame.cameraPoseRobot.getTranslation(), frame.cameraPoseRobot.getRotation()));
     final Transform3d robotToCamera =
         new Transform3d(
             frame.cameraPoseRobot.getTranslation(), frame.cameraPoseRobot.getRotation());
+    Pose3d cameraCenter = robotCenter.transformBy(robotToCamera);
     double[] idFilterOverride = fiducialIdFiltersSubscriber.get();
     double[] poiOverride = fiducialOffsetSubscriber.get();
     double[][] cropQuad = cropQuad(pipeline);
@@ -847,8 +770,6 @@ public final class LimelightSim implements AutoCloseable {
       if (tagCamera.getX() <= 0.05 || distance > maxRangeMeters) {
         continue;
       }
-      // View angle: between the tag normal (+x in tag space) and the line from the tag to the
-      // camera.
       Translation3d normal =
           new Translation3d(1, 0, 0).rotateBy(tag.poseFieldCenter().getRotation());
       Translation3d toCamera =
@@ -858,7 +779,7 @@ public final class LimelightSim implements AutoCloseable {
                   + normal.getY() * toCamera.getY()
                   + normal.getZ() * toCamera.getZ())
               / toCamera.getNorm();
-      double viewAngle = Math.toDegrees(Math.acos(Math.max(-1, Math.min(1, cosine))));
+      double viewAngle = Math.toDegrees(Math.acos(Math.clamp(cosine, -1.0, 1.0)));
       if (cosine <= 0 || viewAngle > maxViewAngleDegrees) {
         continue;
       }
@@ -866,7 +787,7 @@ public final class LimelightSim implements AutoCloseable {
           tag.sizeMeters() > 0
               ? tag.sizeMeters() / 2
               : (pipeline.tagSizeMeters > 0 ? pipeline.tagSizeMeters / 2 : TAG_HALF_SIZE_FALLBACK);
-      Translation3d[] worldCorners = SimFieldGeometry.tagCorners(tag, half);
+      Translation3d[] worldCorners = SimFieldMap.tagCorners(tag, half);
       if (blockedByStructures(cameraCenter, worldCorners)) {
         continue;
       }
@@ -875,12 +796,7 @@ public final class LimelightSim implements AutoCloseable {
       for (int i = 0; i < 4 && visible; i++) {
         Pose3d cornerField = new Pose3d(worldCorners[i], new Rotation3d());
         double[] pixel = cameraModel.project(cornerField.relativeTo(cameraCenter).getTranslation());
-        // An empty pixel means the corner is behind the image plane. The whole tag must sit inside
-        // the image and inside the crop region, which may be a keystoned quad.
-        visible =
-            pixel.length == 2
-                && cameraModel.inside(pixel, -1, 1, -1, 1)
-                && insideQuad(pixel, cropQuad);
+        visible = pixel.length == 2 && cameraModel.inside(pixel) && insideQuad(pixel, cropQuad);
         corners[i] = pixel;
       }
       if (!visible) {
@@ -892,14 +808,10 @@ public final class LimelightSim implements AutoCloseable {
       o.tagRobot = tag.poseFieldCenter().relativeTo(robotCenter);
       o.corners = corners;
       o.distance = distance;
-      // tx, ty, and tdist point at the point of interest, which is the tag center unless a
-      // pipeline, robot code, or the map moved it.
       o.poiTag = pointOfInterest(pipeline, tag, poiOverride);
       Translation3d poiCamera =
           tagCamera.getTranslation().plus(o.poiTag.rotateBy(tagCamera.getRotation()));
       o.poiDistance = poiCamera.getNorm();
-      // Angles are truth plus a little noise. The target center is well known in the image. tx
-      // and ty are measured from the crosshair. txnc and tync are measured from the optical center.
       o.txnc = cameraModel.txDegrees(poiCamera) + gaussian(ANGLE_NOISE_PER_PIXEL * pixelNoiseSigma);
       o.tync = cameraModel.tyDegrees(poiCamera) + gaussian(ANGLE_NOISE_PER_PIXEL * pixelNoiseSigma);
       o.area = cameraModel.areaPercent(corners);
@@ -916,11 +828,6 @@ public final class LimelightSim implements AutoCloseable {
     estimatePoses(frame, robotCenter, robotToCamera);
   }
 
-  /**
-   * Orders the targets the way the camera does. The first one provides tx, ty, and tdist. The
-   * pipeline's sort mode decides the order, and a priority ID from robot code moves that tag to the
-   * front (or clears the primary target when that tag is not in view).
-   */
   private void sortTargets(Frame frame, int sortMode) {
     List<Observation> targets = frame.observations;
     Comparator<Observation> order =
@@ -949,25 +856,19 @@ public final class LimelightSim implements AutoCloseable {
     }
   }
 
-  /**
-   * The crop region as a quad in full-resolution pixels, the way the camera builds it. The
-   * rectangle comes from the pipeline, or from the robot's {@code crop} override when that is not
-   * all zeros. Each pair is sorted and clamped to -1 to 1. Keystone then shrinks one edge: the
-   * pipeline's values first, else the robot's {@code keystone_set}.
-   */
   private double[][] cropQuad(SimPipeline pipeline) {
-    double xMin = clampUnit(Math.min(pipeline.cropXMin, pipeline.cropXMax));
-    double xMax = clampUnit(Math.max(pipeline.cropXMin, pipeline.cropXMax));
-    double yMin = clampUnit(Math.min(pipeline.cropYMin, pipeline.cropYMax));
-    double yMax = clampUnit(Math.max(pipeline.cropYMin, pipeline.cropYMax));
+    double xMin = Math.clamp(Math.min(pipeline.cropXMin, pipeline.cropXMax), -1.0, 1.0);
+    double xMax = Math.clamp(Math.max(pipeline.cropXMin, pipeline.cropXMax), -1.0, 1.0);
+    double yMin = Math.clamp(Math.min(pipeline.cropYMin, pipeline.cropYMax), -1.0, 1.0);
+    double yMax = Math.clamp(Math.max(pipeline.cropYMin, pipeline.cropYMax), -1.0, 1.0);
     double[] crop = cropSubscriber.get();
     boolean clearedCrop =
         crop.length >= 4 && crop[0] == -1 && crop[1] == 1 && crop[2] == -1 && crop[3] == 1;
     if (crop.length >= 4 && allFinite(crop) && !isZero(crop) && !clearedCrop) {
-      xMin = clampUnit(Math.min(crop[0], crop[1]));
-      xMax = clampUnit(Math.max(crop[0], crop[1]));
-      yMin = clampUnit(Math.min(crop[2], crop[3]));
-      yMax = clampUnit(Math.max(crop[2], crop[3]));
+      xMin = Math.clamp(Math.min(crop[0], crop[1]), -1.0, 1.0);
+      xMax = Math.clamp(Math.max(crop[0], crop[1]), -1.0, 1.0);
+      yMin = Math.clamp(Math.min(crop[2], crop[3]), -1.0, 1.0);
+      yMax = Math.clamp(Math.max(crop[2], crop[3]), -1.0, 1.0);
     }
     double perspectiveH = pipeline.perspectiveH;
     double perspectiveV = pipeline.perspectiveV;
@@ -978,10 +879,9 @@ public final class LimelightSim implements AutoCloseable {
         perspectiveV = keystone[1];
       }
     }
-    perspectiveH = Math.max(-0.95, Math.min(0.95, perspectiveH));
-    perspectiveV = Math.max(-0.95, Math.min(0.95, perspectiveV));
+    perspectiveH = Math.clamp(perspectiveH, -0.95, 0.95);
+    perspectiveV = Math.clamp(perspectiveV, -0.95, 0.95);
 
-    // Normalized (-1 to 1, y up) to pixels (origin top-left). y flips.
     double left = (xMin + 1) / 2 * cameraModel.width;
     double right = (xMax + 1) / 2 * cameraModel.width;
     double top = (1 - (yMax + 1) / 2) * cameraModel.height;
@@ -1006,11 +906,6 @@ public final class LimelightSim implements AutoCloseable {
     return quad;
   }
 
-  private static double clampUnit(double value) {
-    return Math.max(-1, Math.min(1, value));
-  }
-
-  /** True when the point is inside the convex quad given in clockwise image order. */
   private static boolean insideQuad(double[] p, double[][] quad) {
     for (int i = 0; i < 4; i++) {
       double[] a = quad[i];
@@ -1023,11 +918,6 @@ public final class LimelightSim implements AutoCloseable {
     return true;
   }
 
-  /**
-   * The angle offset of the crosshair from the image center, in degrees, for a target of the given
-   * normalized area. A crosshair at zero gives zero, so tx equals txnc until a pipeline moves it.
-   * The crosshair position goes through the preset's calibration like a target does.
-   */
   private double[] crosshairOffsetDegrees(SimPipeline pipeline, double normalizedArea) {
     double[] cross = pipeline.crosshair(normalizedArea);
     if (cross[0] == 0 && cross[1] == 0) {
@@ -1040,27 +930,19 @@ public final class LimelightSim implements AutoCloseable {
     return new double[] {atCross[0] - atCenter[0], atCross[1] - atCenter[1]};
   }
 
-  /**
-   * True when a field structure sits between the camera and any corner of the tag. A blocked tag is
-   * not detected.
-   */
   private boolean blockedByStructures(Pose3d cameraCenter, Translation3d[] worldCorners) {
-    if (fieldMap.geometry.meshes.isEmpty()) {
+    if (fieldGeometry.meshes.isEmpty()) {
       return false;
     }
     for (Translation3d corner : worldCorners) {
-      if (fieldMap.geometry.blocks(cameraCenter.getTranslation(), corner)) {
+      if (fieldGeometry.blocks(cameraCenter.getTranslation(), corner)) {
         return true;
       }
     }
     return false;
   }
 
-  /**
-   * The point of interest for one tag, in the tag frame. The camera checks three sources in order
-   * and takes the first that is not zero: the pipeline, the robot code override, and the map entry
-   * for the tag when the pipeline enables map points.
-   */
+  // Precedence: pipeline POI -> robot override -> field map POI (if enabled).
   private static Translation3d pointOfInterest(
       SimPipeline pipeline, SimFieldMap.Tag tag, double[] override) {
     if (!isZero(pipeline.poi)) {
@@ -1106,11 +988,6 @@ public final class LimelightSim implements AutoCloseable {
                     .getDistance(b.tag.poseFieldCenter().getTranslation()));
       }
     }
-    // Per-tag error from pixel noise through the camera geometry. One pixel of corner error is an
-    // angle of (pixels / focal length). At the tag distance that angle is a lateral offset. Range
-    // and heading errors depend on the tag's size in pixels. A smaller tag constrains them less.
-    // Several tags average the error down by the square root of the count, the same way the
-    // camera reports its own standard deviations.
     double focal = cameraModel.focalLengthPixels();
     double sumXy = 0;
     double sumYaw = 0;
@@ -1122,12 +999,8 @@ public final class LimelightSim implements AutoCloseable {
       sumXy += Math.hypot(lateral, range) / Math.sqrt(2);
       sumYaw += yaw;
       o.ambiguity = ambiguityOf(o);
-      // Each tag has its own single-tag solution. An ambiguous one sometimes comes out mirrored.
-      // That solution is what the per-tag poses show.
       o.flipped = flipState(o);
       Pose3d base = o.flipped ? mirroredTagCamera(o) : o.tagCamera;
-      // Roll is fixed by the corner positions in the image, so it is the best known angle. The
-      // two lean angles depend on foreshortening and are noisier.
       double roll = pixelNoiseSigma / Math.max(1.0, o.sizePixels);
       o.tagCameraEstimate =
           new Pose3d(
@@ -1142,7 +1015,6 @@ public final class LimelightSim implements AutoCloseable {
                   new Transform3d(
                       o.tagCameraEstimate.getTranslation(), o.tagCameraEstimate.getRotation()));
       o.robotTagEstimate = new Pose3d().relativeTo(o.tagRobotEstimate);
-      // t6r_fs is each tag's own solution: the tag's map pose seen through that tag's estimate.
       o.robotFieldMt1 =
           o.tag
               .poseFieldCenter()
@@ -1158,15 +1030,8 @@ public final class LimelightSim implements AutoCloseable {
     frame.mt1StdDevs = new double[] {mt1Xy, mt1Xy, mt1Xy / 2, mt1Yaw / 2, mt1Yaw / 2, mt1Yaw};
     frame.mt2StdDevs = new double[] {mt2Xy, mt2Xy, mt2Xy / 2, 0.1, 0.1, 0.1};
 
-    // With one tag, MT1 is that tag's own estimate (including flip and noise). Several tags
-    // resolve the ambiguity, so MT1 averages around truth.
     Pose3d mt1Center =
         count == 1 ? frame.observations.get(0).robotFieldMt1 : noisy(robotCenter, mt1Xy, mt1Yaw);
-    // MegaTag2 trusts the orientation robot code published. Each tag is placed where the camera
-    // saw it in robot space, and that vector is turned into the field by the published rotation.
-    // With the true orientation the robot lands on truth. With a wrong yaw the estimate swings
-    // around the tags by the yaw error, farther for farther tags. The position is the mean over
-    // the tags, plus noise.
     double[] orient = publishedRobotOrientation();
     double publishedYaw = orient.length > 0 && Double.isFinite(orient[0]) ? orient[0] : 0.0;
     double publishedPitch = orient.length > 2 && Double.isFinite(orient[2]) ? orient[2] : 0.0;
@@ -1198,10 +1063,6 @@ public final class LimelightSim implements AutoCloseable {
     frame.mt2PoseBlue = centerToBlue(mt2Center);
   }
 
-  /**
-   * Whether this tag's solution is flipped this frame. The decision is drawn from the flip
-   * probability and then held for a random number of frames.
-   */
   private boolean flipState(Observation o) {
     long[] state = flipStates.get(o.tag.id());
     if (state == null || frameIndex >= state[1]) {
@@ -1214,14 +1075,6 @@ public final class LimelightSim implements AutoCloseable {
     return state[0] == 1;
   }
 
-  /**
-   * Pose ambiguity of one tag, 0 to 1. A square tag has two possible poses. They differ by how much
-   * the far edge of the tag looks shorter than the near edge. The sim measures that directly from
-   * the projected corners: the left edge against the right edge for a tilt about the vertical axis,
-   * and the top edge against the bottom edge for a tilt about the horizontal axis. When the pixel
-   * noise is about as large as those differences, the tag is ambiguous. A small tag seen head-on is
-   * the worst case. A large tag seen at an angle is not ambiguous.
-   */
   private double ambiguityOf(Observation o) {
     if (pixelNoiseSigma <= 0) {
       return 0;
@@ -1230,7 +1083,6 @@ public final class LimelightSim implements AutoCloseable {
     return Math.min(1.0, AMBIGUITY_GAIN * pixelNoiseSigma / Math.max(cue, 1e-6));
   }
 
-  /** Difference in length between opposite edges of the projected tag, in pixels. */
   private static double edgeAsymmetryPixels(double[][] c) {
     double top = Math.hypot(c[3][0] - c[2][0], c[3][1] - c[2][1]);
     double bottom = Math.hypot(c[0][0] - c[1][0], c[0][1] - c[1][1]);
@@ -1239,7 +1091,6 @@ public final class LimelightSim implements AutoCloseable {
     return Math.abs(top - bottom) + Math.abs(left - right);
   }
 
-  /** Probability that a single ambiguous tag resolves to the mirrored pose. */
   private static double flipProbability(double ambiguity) {
     if (ambiguity <= FLIP_THRESHOLD) {
       return 0;
@@ -1265,13 +1116,7 @@ public final class LimelightSim implements AutoCloseable {
             .rotateBy(new Rotation3d(0, 0, Math.toRadians(gaussian(yawSigmaDegrees)))));
   }
 
-  /**
-   * The other solution of an ambiguous tag. Both solutions put the tag center on the same line of
-   * sight and keep the tag's up direction. They differ in the lean of the tag away from head-on:
-   * one leans one way, the other leans the other way. So the mirrored pose keeps the translation,
-   * builds a head-on reference that faces the camera with the tag's own up, and reverses the lean
-   * relative to that reference.
-   */
+  // Reverses the tag's lean relative to a head-on frame facing the camera.
   static Pose3d mirroredTagCamera(Observation o) {
     Translation3d t = o.tagCamera.getTranslation();
     Translation3d x = t.times(-1.0 / t.getNorm());
@@ -1298,12 +1143,8 @@ public final class LimelightSim implements AutoCloseable {
     frame.set(1, 2, z.getY());
     frame.set(2, 2, z.getZ());
     Rotation3d headOn = new Rotation3d(frame);
-    Rotation3d lean = inverse(headOn).rotateBy(o.tagCamera.getRotation());
-    return new Pose3d(t, headOn.rotateBy(inverse(lean)));
-  }
-
-  private static Rotation3d inverse(Rotation3d rotation) {
-    return new Rotation3d(rotation.getQuaternion().inverse());
+    Rotation3d lean = headOn.inverse().rotateBy(o.tagCamera.getRotation());
+    return new Pose3d(t, headOn.rotateBy(lean.inverse()));
   }
 
   private Pose3d blueToCenter(Pose3d blue) {
@@ -1471,7 +1312,6 @@ public final class LimelightSim implements AutoCloseable {
     w.entry("data", new double[] {yawDegrees, 0, 0, yawDegrees, 0, 0, 0, 0, 0, 9.81});
   }
 
-  /** The first target after sorting, or null when a priority ID was requested and is absent. */
   private static Observation primaryTarget(Frame frame) {
     return (frame.observations.isEmpty() || frame.priorityMissing)
         ? null
@@ -1494,49 +1334,44 @@ public final class LimelightSim implements AutoCloseable {
 
   // ---- visualization ------------------------------------------------------------------------
 
-  private void publishVisualization(Frame frame) {
-    if (cameraPosePublisher == null) {
-      NetworkTable viz =
-          NetworkTableInstance.getDefault().getTable(VISUALIZATION_TABLE + "/" + name);
-      cameraPosePublisher = viz.getStructTopic("cameraPose_fieldspace", Pose3d.struct).publish();
-      visibleTagsPublisher = viz.getStructArrayTopic("visibleTags", Pose3d.struct).publish();
-      visibleTagIdsPublisher = viz.getIntegerArrayTopic("visibleTagIds").publish();
-      robotPosePublisher = viz.getStructTopic("robotPose", Pose2d.struct).publish();
-      robotPose3dPublisher = viz.getStructTopic("robotPose3d", Pose3d.struct).publish();
-      mapTagsPublisher = viz.getStructArrayTopic("mapTags", Pose3d.struct).publish();
-      mapTagIdsPublisher = viz.getIntegerArrayTopic("mapTagIds").publish();
-    }
-    publishMapTags();
-    Pose3d cameraBlue =
+  @Override
+  public void logTo(TelemetryTable table) {
+    table.log("cameraPose_fieldspace", vizCameraPose, Pose3d.struct);
+    table.log("visibleTags", vizVisibleTags, Pose3d.struct);
+    table.log("visibleTagIds", vizVisibleTagIds);
+    table.log("robotPose", vizRobotPose, Pose2d.struct);
+    table.log("robotPose3d", vizRobotPose3d, Pose3d.struct);
+    table.log("mapTags", vizMapTags, Pose3d.struct);
+    table.log("mapTagIds", vizMapTagIds);
+  }
+
+  private void updateVisualizationState(Frame frame) {
+    refreshMapVisualization();
+    vizCameraPose =
         frame.robotPoseBlue.transformBy(
             new Transform3d(
                 frame.cameraPoseRobot.getTranslation(), frame.cameraPoseRobot.getRotation()));
-    cameraPosePublisher.set(cameraBlue);
     Pose3d[] tags = new Pose3d[frame.observations.size()];
+    long[] ids = new long[frame.observations.size()];
     for (int i = 0; i < tags.length; i++) {
       tags[i] = centerToBlue(frame.observations.get(i).tag.poseFieldCenter());
-    }
-    visibleTagsPublisher.set(tags);
-    long[] ids = new long[frame.observations.size()];
-    for (int i = 0; i < ids.length; i++) {
       ids[i] = frame.observations.get(i).tag.id();
     }
-    visibleTagIdsPublisher.set(ids);
-    robotPosePublisher.set(frame.robotPoseBlue.toPose2d());
-    robotPose3dPublisher.set(frame.robotPoseBlue);
+    vizVisibleTags = tags;
+    vizVisibleTagIds = ids;
+    vizRobotPose = frame.robotPoseBlue.toPose2d();
+    vizRobotPose3d = frame.robotPoseBlue;
   }
 
-  /** Publishes the whole map once per map: tag poses in the blue-origin frame and their IDs. */
-  @SuppressWarnings(
-      "PMD.CompareObjectsWithEquals") // identity is the point: a new parse is a new map
-  private void publishMapTags() {
-    if (fieldMap == publishedMap) {
+  @SuppressWarnings("PMD.CompareObjectsWithEquals")
+  private void refreshMapVisualization() {
+    if (fieldMap == cachedVizMap) {
       return;
     }
-    publishedMap = fieldMap;
+    cachedVizMap = fieldMap;
     if (fieldMap == null) {
-      mapTagsPublisher.set(new Pose3d[0]);
-      mapTagIdsPublisher.set(new long[0]);
+      vizMapTags = new Pose3d[0];
+      vizMapTagIds = new long[0];
       return;
     }
     Pose3d[] poses = new Pose3d[fieldMap.tags.size()];
@@ -1545,7 +1380,7 @@ public final class LimelightSim implements AutoCloseable {
       poses[i] = centerToBlue(fieldMap.tags.get(i).poseFieldCenter());
       ids[i] = fieldMap.tags.get(i).id();
     }
-    mapTagsPublisher.set(poses);
-    mapTagIdsPublisher.set(ids);
+    vizMapTags = poses;
+    vizMapTagIds = ids;
   }
 }

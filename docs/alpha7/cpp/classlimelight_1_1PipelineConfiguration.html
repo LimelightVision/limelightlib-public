@@ -25,7 +25,7 @@
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">LimelightLib 2<span id="projectnumber">&#160;2027.1.6-alpha7</span>
+   <div id="projectname">LimelightLib 2<span id="projectnumber">&#160;2027.1.7-alpha7</span>
    </div>
    <div id="projectbrief">Limelight interface for WPILib C++ projects</div>
   </td>
@@ -106,10 +106,6 @@ $(document).ready(function(){initNavTree('classlimelight_1_1PipelineConfiguratio
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
-<tr class="memitem:a073fdd87caf7b25e499d36879d65f06d" id="r_a073fdd87caf7b25e499d36879d65f06d"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classlimelight_1_1PipelineConfiguration.html#a073fdd87caf7b25e499d36879d65f06d">IsValid</a> () const</td></tr>
-<tr class="separator:a073fdd87caf7b25e499d36879d65f06d"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a70ff3303c7e9cd47f8c6fcbd23bcc220" id="r_a70ff3303c7e9cd47f8c6fcbd23bcc220"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacelimelight.html#a2569f2d25f404656f5db5f90ce788d9e">LoadStatus</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classlimelight_1_1PipelineConfiguration.html#a70ff3303c7e9cd47f8c6fcbd23bcc220">GetLoadStatus</a> () const</td></tr>
-<tr class="separator:a70ff3303c7e9cd47f8c6fcbd23bcc220"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a4c5bb426351fd7856ab25fc8785ebc95" id="r_a4c5bb426351fd7856ab25fc8785ebc95"><td class="memItemLeft" align="right" valign="top">std::string_view&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classlimelight_1_1PipelineConfiguration.html#a4c5bb426351fd7856ab25fc8785ebc95">GetContents</a> () const</td></tr>
 <tr class="separator:a4c5bb426351fd7856ab25fc8785ebc95"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a5949d0ffe705b18374e212beda16c999" id="r_a5949d0ffe705b18374e212beda16c999"><td class="memItemLeft" align="right" valign="top">size_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classlimelight_1_1PipelineConfiguration.html#a5949d0ffe705b18374e212beda16c999">GetSizeBytes</a> () const</td></tr>
@@ -118,7 +114,7 @@ Public Member Functions</h2></td></tr>
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="pub-static-methods" name="pub-static-methods"></a>
 Static Public Member Functions</h2></td></tr>
 <tr class="memitem:a06b0034ba78bd24130d428e1b097d0b4" id="r_a06b0034ba78bd24130d428e1b097d0b4"><td class="memItemLeft" align="right" valign="top">static <a class="el" href="classlimelight_1_1PipelineConfiguration.html">PipelineConfiguration</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classlimelight_1_1PipelineConfiguration.html#a06b0034ba78bd24130d428e1b097d0b4">FromString</a> (std::string_view contents)</td></tr>
-<tr class="memdesc:a06b0034ba78bd24130d428e1b097d0b4"><td class="mdescLeft">&#160;</td><td class="mdescRight">Wraps .vpr contents.  <br /></td></tr>
+<tr class="memdesc:a06b0034ba78bd24130d428e1b097d0b4"><td class="mdescLeft">&#160;</td><td class="mdescRight">Wraps .vpr contents, validating against <a class="el" href="classlimelight_1_1Limelight.html#a3504a75eb60babd825766f0dace3a63a" title="Maximum size in bytes of a pipeline configuration override.">Limelight::MAX_PIPELINE_CONFIGURATION_OVERRIDE_BYTES</a>.  <br /></td></tr>
 <tr class="separator:a06b0034ba78bd24130d428e1b097d0b4"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a42cbf796aad3ba270289ece1015fd144" id="r_a42cbf796aad3ba270289ece1015fd144"><td class="memItemLeft" align="right" valign="top">static <a class="el" href="classlimelight_1_1PipelineConfiguration.html">PipelineConfiguration</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classlimelight_1_1PipelineConfiguration.html#a42cbf796aad3ba270289ece1015fd144">FromDeployDirectory</a> (std::string_view deployRelativePath)</td></tr>
 <tr class="memdesc:a42cbf796aad3ba270289ece1015fd144"><td class="mdescLeft">&#160;</td><td class="mdescRight">Loads a .vpr file relative to the robot deploy directory (adds .vpr if omitted).  <br /></td></tr>
@@ -156,15 +152,20 @@ Friends</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p>Wraps .vpr contents. </p>
-<p>Checks the <a class="el" href="classlimelight_1_1Limelight.html#a3504a75eb60babd825766f0dace3a63a" title="Maximum size in bytes of a pipeline configuration override.">Limelight::MAX_PIPELINE_CONFIGURATION_OVERRIDE_BYTES</a> size cap one time.</p>
+<p>Wraps .vpr contents, validating against <a class="el" href="classlimelight_1_1Limelight.html#a3504a75eb60babd825766f0dace3a63a" title="Maximum size in bytes of a pipeline configuration override.">Limelight::MAX_PIPELINE_CONFIGURATION_OVERRIDE_BYTES</a>. </p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramname">contents</td><td>The .vpr pipeline file contents </td></tr>
+    <tr><td class="paramname">contents</td><td>The .vpr pipeline file contents. </td></tr>
   </table>
   </dd>
 </dl>
-<dl class="section return"><dt>Returns</dt><dd>The wrapped configuration. Not valid when the contents are empty or too large </dd></dl>
+<dl class="section return"><dt>Returns</dt><dd>The wrapped configuration. </dd></dl>
+<dl class="exception"><dt>Exceptions</dt><dd>
+  <table class="exception">
+    <tr><td class="paramname">std::invalid_argument</td><td>if contents is empty or exceeds <a class="el" href="classlimelight_1_1Limelight.html#a3504a75eb60babd825766f0dace3a63a" title="Maximum size in bytes of a pipeline configuration override.">Limelight::MAX_PIPELINE_CONFIGURATION_OVERRIDE_BYTES</a> bytes. </td></tr>
+  </table>
+  </dd>
+</dl>
 
 </div>
 </div>
@@ -193,58 +194,20 @@ Friends</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Loads a .vpr file relative to the robot deploy directory (adds .vpr if omitted). </p>
-
-</div>
-</div>
-<a id="a073fdd87caf7b25e499d36879d65f06d" name="a073fdd87caf7b25e499d36879d65f06d"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a073fdd87caf7b25e499d36879d65f06d">&#9670;&#160;</a></span>IsValid()</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">bool limelight::PipelineConfiguration::IsValid </td>
-          <td>(</td>
-          <td class="paramname"></td><td>)</td>
-          <td> const</td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-<dl class="section return"><dt>Returns</dt><dd>True if this holds a usable configuration </dd></dl>
-
-</div>
-</div>
-<a id="a70ff3303c7e9cd47f8c6fcbd23bcc220" name="a70ff3303c7e9cd47f8c6fcbd23bcc220"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a70ff3303c7e9cd47f8c6fcbd23bcc220">&#9670;&#160;</a></span>GetLoadStatus()</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname"><a class="el" href="namespacelimelight.html#a2569f2d25f404656f5db5f90ce788d9e">LoadStatus</a> limelight::PipelineConfiguration::GetLoadStatus </td>
-          <td>(</td>
-          <td class="paramname"></td><td>)</td>
-          <td> const</td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-<dl class="section return"><dt>Returns</dt><dd>Why this configuration is or is not usable </dd></dl>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">deployRelativePath</td><td>Relative path in the deploy directory. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>Loaded pipeline configuration. </dd></dl>
+<dl class="exception"><dt>Exceptions</dt><dd>
+  <table class="exception">
+    <tr><td class="paramname">std::invalid_argument</td><td>if the path is empty or absolute, or the file is empty or exceeds <a class="el" href="classlimelight_1_1Limelight.html#a3504a75eb60babd825766f0dace3a63a" title="Maximum size in bytes of a pipeline configuration override.">Limelight::MAX_PIPELINE_CONFIGURATION_OVERRIDE_BYTES</a> bytes. </td></tr>
+    <tr><td class="paramname">std::runtime_error</td><td>if the file cannot be read. </td></tr>
+  </table>
+  </dd>
+</dl>
 
 </div>
 </div>
@@ -270,7 +233,7 @@ Friends</h2></td></tr>
   </tr>
 </table>
 </div><div class="memdoc">
-<dl class="section return"><dt>Returns</dt><dd>The pipeline configuration file contents, or an empty string when this instance is not valid. </dd></dl>
+<dl class="section return"><dt>Returns</dt><dd>The pipeline configuration file contents. </dd></dl>
 
 </div>
 </div>
@@ -296,7 +259,7 @@ Friends</h2></td></tr>
   </tr>
 </table>
 </div><div class="memdoc">
-<dl class="section return"><dt>Returns</dt><dd>The configuration's size in bytes, or 0 when invalid </dd></dl>
+<dl class="section return"><dt>Returns</dt><dd>The configuration's size in bytes. </dd></dl>
 
 </div>
 </div>

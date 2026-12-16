@@ -8,45 +8,27 @@ import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Base64;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import org.wpilib.math.geometry.Rotation3d;
-import org.wpilib.math.geometry.Transform3d;
 import org.wpilib.math.geometry.Translation3d;
 
 /**
- * Field structures as a triangle mesh, read from the optional {@code glbBase64} of a field map: a
- * glTF binary file, base64 encoded like {@code pngBase64}. Rays from the camera to the tag corners
- * hide tags behind opaque structures (translucent materials do not occlude vision).
- *
- * <p>The reader takes the subset a low poly field needs: nodes with a matrix or a translation,
- * rotation, and scale, triangle primitives with a {@code POSITION} accessor and optional indices,
- * and material opacity. Textures, animations, skins, Draco, and external buffers are ignored. glTF
- * is Y up. The field frame is Z up with the origin at field center and +X toward red, so the reader
- * turns each vertex from (x, y, z) into (x, -z, y). Blender's default glTF export with "+Y up"
- * produces exactly that.
- *
- * <p>A tag is hidden when the line from the camera to any of its corners crosses a triangle. Each
- * mesh has a bounding box, so most rays never reach the triangles.
+ * Field structures as a triangle mesh, read from the optional {@code glbBase64} of a field map.
+ * Translucent materials ({@code alphaMode == "BLEND"} or {@code alpha < 0.99}) do not occlude
+ * vision. Converts glTF +Y-up vertices (x, y, z) to field +Z-up (x, -z, y).
  */
 final class SimFieldGeometry {
-  /** How far off the segment ends the test starts, so a camera or tag on a surface is not hit. */
   private static final double END_MARGIN_METERS = 0.005;
-
-  /**
-   * Decoded files above this size are refused. The library caps a shared map at 256 KB with the
-   * floor drawing and the base64 overhead included, and this leaves room for both.
-   */
   static final int MAX_BYTES = 128 * 1024;
 
   private static final int MAGIC = 0x46546C67;
   private static final int CHUNK_JSON = 0x4E4F534A;
   private static final int CHUNK_BIN = 0x004E4942;
 
-  /** One mesh: triangles in field coordinates, whether it blocks vision rays, and bounds. */
   record Mesh(
       String name,
       boolean occludes,
@@ -60,11 +42,20 @@ final class SimFieldGeometry {
   }
 
   final List<Mesh> meshes = new ArrayList<>();
-
-  /** Problems found while reading, one line each, for the caller to report. Empty when clean. */
   final List<String> warnings = new ArrayList<>();
 
-  /** Reads the optional glbBase64 of a parsed field map. A map without one has no structures. */
+  @SuppressWarnings("unchecked")
+  static SimFieldGeometry parseFieldMap(String contents) {
+    if (contents == null || !contents.contains("glbBase64")) {
+      return new SimFieldGeometry();
+    }
+    Object root = Json.parse(contents);
+    if (!(root instanceof Map<?, ?> map)) {
+      return new SimFieldGeometry();
+    }
+    return parse((Map<String, Object>) map);
+  }
+
   static SimFieldGeometry parse(Map<String, Object> map) {
     SimFieldGeometry geometry = new SimFieldGeometry();
     String encoded = Json.string(map, "glbBase64", "");
@@ -98,8 +89,7 @@ final class SimFieldGeometry {
     return geometry;
   }
 
-  /** Reads a glTF binary file. Anything unexpected becomes a warning and an empty mesh list. */
-  @SuppressWarnings({"unchecked", "PMD.AvoidCatchingGenericException"}) // bad bytes throw anything
+  @SuppressWarnings({"unchecked", "PMD.AvoidCatchingGenericException"})
   void read(byte[] bytes) {
     try {
       ByteBuffer buffer = ByteBuffer.wrap(bytes).order(ByteOrder.LITTLE_ENDIAN);
@@ -276,7 +266,7 @@ final class SimFieldGeometry {
         triangles[i] = i;
       }
     }
-    triangles = java.util.Arrays.copyOf(triangles, triangles.length - triangles.length % 3);
+    triangles = Arrays.copyOf(triangles, triangles.length - triangles.length % 3);
     for (int idx : triangles) {
       if (idx < 0 || idx >= vertexCount) {
         warnings.add("mesh " + name + " has out-of-range vertex index " + idx);
@@ -305,7 +295,6 @@ final class SimFieldGeometry {
 
   // ---- ray tests ------------------------------------------------------------------------------
 
-  /** True when the open segment from one point to the other crosses any opaque triangle. */
   boolean blocks(Translation3d from, Translation3d to) {
     double[] p = {from.getX(), from.getY(), from.getZ()};
     double[] d = {to.getX() - from.getX(), to.getY() - from.getY(), to.getZ() - from.getZ()};
@@ -331,11 +320,6 @@ final class SimFieldGeometry {
     return false;
   }
 
-  /**
-   * Tags the mesh would hide from a camera standing a meter in front of them. Such a tag is buried
-   * in a structure, so the modeler needs to know. This uses the same ray test as detection, so a
-   * tag on a tower is fine as long as its face is clear.
-   */
   List<String> tagsHiddenByMeshes(SimFieldMap map) {
     List<String> problems = new ArrayList<>();
     if (meshes.isEmpty()) {
@@ -346,7 +330,7 @@ final class SimFieldGeometry {
       Translation3d normal =
           new Translation3d(1, 0, 0).rotateBy(tag.poseFieldCenter().getRotation());
       Translation3d from = tag.poseFieldCenter().getTranslation().plus(normal.times(1.0));
-      for (Translation3d corner : tagCorners(tag, half)) {
+      for (Translation3d corner : SimFieldMap.tagCorners(tag, half)) {
         if (blocks(from, corner)) {
           problems.add("tag " + tag.id() + " is hidden by the field mesh");
           break;
@@ -356,23 +340,6 @@ final class SimFieldGeometry {
     return problems;
   }
 
-  /** Corners of a tag in field-center coordinates, in the same order the sim uses. */
-  static Translation3d[] tagCorners(SimFieldMap.Tag tag, double half) {
-    double[][] offsets = {{0, half, -half}, {0, -half, -half}, {0, -half, half}, {0, half, half}};
-    Translation3d[] out = new Translation3d[4];
-    for (int i = 0; i < 4; i++) {
-      out[i] =
-          tag.poseFieldCenter()
-              .transformBy(
-                  new Transform3d(
-                      new Translation3d(offsets[i][0], offsets[i][1], offsets[i][2]),
-                      new Rotation3d()))
-              .getTranslation();
-    }
-    return out;
-  }
-
-  /** Slab test of the segment against an axis-aligned box. */
   private static boolean segmentTouchesBox(double[] p, double[] d, double[] min, double[] max) {
     double tEnter = 0;
     double tExit = 1;
@@ -394,7 +361,7 @@ final class SimFieldGeometry {
     return true;
   }
 
-  /** Moller-Trumbore. Returns the segment parameter of the hit, or NaN. Both faces count. */
+  // Moller-Trumbore (both faces); returns hit parameter or NaN.
   private static double hitTriangle(double[] p, double[] d, double[] v, int a, int b, int c) {
     double e1x = v[b] - v[a];
     double e1y = v[b + 1] - v[a + 1];
@@ -439,7 +406,6 @@ final class SimFieldGeometry {
     return new double[] {1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1};
   }
 
-  /** Column-major 4x4 product a * b, glTF's own layout. */
   private static double[] multiply(double[] a, double[] b) {
     double[] out = new double[16];
     for (int col = 0; col < 4; col++) {
@@ -454,7 +420,6 @@ final class SimFieldGeometry {
     return out;
   }
 
-  /** A node's own transform: the matrix when given, else translation, rotation, scale. */
   private static double[] localMatrix(Map<String, Object> node) {
     double[] matrix = Json.numbers(node, "matrix");
     if (matrix.length == 16) {

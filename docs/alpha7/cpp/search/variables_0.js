@@ -12,9 +12,9 @@ var searchData=
   ['alarmstring_9',['alarmString',['../structlimelight_1_1OCRTarget.html#a9430b2503f60f89bee12e520adc3ffd5',1,'limelight::OCRTarget']]],
   ['alpha_10',['alpha',['../structlimelight_1_1RobotOrientationData.html#a90c207311bb4ea722844c4ba2b4f375b',1,'limelight::RobotOrientationData']]],
   ['ambiguity_11',['ambiguity',['../structlimelight_1_1FiducialTarget.html#aaffede0face2fce8655d89de5f6aafc9',1,'limelight::FiducialTarget']]],
-  ['arducam_5fov2311_5fusb_12',['ARDUCAM_OV2311_USB',['../classlimelight_1_1sim_1_1Hardware.html#aafa96235faf034a4bc2716d7028add01',1,'limelight::sim::Hardware']]],
-  ['arducam_5fov9281_5fusb_13',['ARDUCAM_OV9281_USB',['../classlimelight_1_1sim_1_1Hardware.html#ace55977f1f3d37429b2ee24eb9635216',1,'limelight::sim::Hardware']]],
-  ['arducam_5fov9782_5fgobilda_5fglobal_14',['ARDUCAM_OV9782_GOBILDA_GLOBAL',['../classlimelight_1_1sim_1_1Hardware.html#aee41411fb3fe55d58dd28488528d92ca',1,'limelight::sim::Hardware']]],
+  ['arducam_5fov2311_5fusb_12',['ARDUCAM_OV2311_USB',['../classlimelight_1_1sim_1_1LimelightHardware.html#a21cb7f00f38e833fcf97690ce3ab1a08',1,'limelight::sim::LimelightHardware']]],
+  ['arducam_5fov9281_5fusb_13',['ARDUCAM_OV9281_USB',['../classlimelight_1_1sim_1_1LimelightHardware.html#a852819e28bf095550a136c63a66eab87',1,'limelight::sim::LimelightHardware']]],
+  ['arducam_5fov9782_5fgobilda_5fglobal_14',['ARDUCAM_OV9782_GOBILDA_GLOBAL',['../classlimelight_1_1sim_1_1LimelightHardware.html#ac25c7e2f10f4cd26b70bf298b502838c',1,'limelight::sim::LimelightHardware']]],
   ['avgtagareapercent_15',['avgtagareapercent',['../classlimelight_1_1LimelightResults.html#aff5782f1258b7fdae891b67fe1687669',1,'limelight::LimelightResults::avgTagAreaPercent'],['../classlimelight_1_1PoseEstimate.html#acd6e8ab27fcfff9ca873ffa7f3b06735',1,'limelight::PoseEstimate::avgTagAreaPercent']]],
   ['avgtagdistance_16',['avgtagdistance',['../classlimelight_1_1LimelightResults.html#aade11220b62635f1f8720a99a175a06f',1,'limelight::LimelightResults::avgTagDistance'],['../classlimelight_1_1PoseEstimate.html#a0fafaa78e769aa157b528744821b579f',1,'limelight::PoseEstimate::avgTagDistance']]]
 ];

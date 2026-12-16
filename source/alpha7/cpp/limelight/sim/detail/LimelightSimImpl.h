@@ -17,6 +17,7 @@
 #include <optional>
 #include <random>
 #include <span>
+#include <stdexcept>
 #include <string>
 #include <string_view>
 #include <utility>
@@ -35,16 +36,15 @@
 #include "wpi/math/linalg/EigenCore.hpp"
 #include "wpi/nt/DoubleArrayTopic.hpp"
 #include "wpi/nt/DoubleTopic.hpp"
-#include "wpi/nt/IntegerArrayTopic.hpp"
 #include "wpi/nt/IntegerTopic.hpp"
 #include "wpi/nt/NetworkTable.hpp"
 #include "wpi/nt/NetworkTableInstance.hpp"
 #include "wpi/nt/RawTopic.hpp"
 #include "wpi/nt/StringTopic.hpp"
-#include "wpi/nt/StructArrayTopic.hpp"
-#include "wpi/nt/StructTopic.hpp"
 #include "wpi/nt/ntcore_cpp.hpp"
 #include "wpi/system/Errors.hpp"
+#include "wpi/telemetry/Telemetry.hpp"
+#include "wpi/telemetry/TelemetryTable.hpp"
 
 namespace limelight::sim {
 
@@ -124,8 +124,9 @@ struct LimelightSim::Impl {
     }
   };
 
-  Impl(std::string_view name, const Hardware& hardware)
+  Impl(std::string_view name, const LimelightHardware& hardware)
       : m_name(name.empty() ? "limelight" : name),
+        m_telemetryPath("limelight_sim/" + m_name),
         m_hardware(hardware),
         m_cameraModel(hardware),
         m_random(std::random_device{}()),
@@ -176,8 +177,9 @@ struct LimelightSim::Impl {
 
   static bool IsFinitePose(const wpi::math::Pose3d& pose) {
     const auto& q = pose.Rotation().GetQuaternion();
-    return std::isfinite(pose.X().value() + pose.Y().value() +
-                         pose.Z().value() + q.W() + q.X() + q.Y() + q.Z());
+    return std::isfinite(pose.X().value()) && std::isfinite(pose.Y().value()) &&
+           std::isfinite(pose.Z().value()) && std::isfinite(q.W()) &&
+           std::isfinite(q.X()) && std::isfinite(q.Y()) && std::isfinite(q.Z());
   }
 
   static int ClampInt(double value, int lo, int hi, int fallback) {
@@ -187,24 +189,13 @@ struct LimelightSim::Impl {
                : fallback;
   }
 
-  void CloseVisualization() {
-    m_cameraPosePublisher.reset();
-    m_visibleTagsPublisher.reset();
-    m_visibleTagIdsPublisher.reset();
-    m_robotPosePublisher.reset();
-    m_robotPose3dPublisher.reset();
-    m_mapTagsPublisher.reset();
-    m_mapTagIdsPublisher.reset();
-    m_publishedMap.reset();
+  bool Update(const wpi::math::Pose2d& robotPose) {
+    return Update(wpi::math::Pose3d{robotPose});
   }
 
-  void Update(const wpi::math::Pose2d& robotPose) {
-    Update(wpi::math::Pose3d{robotPose});
-  }
-
-  void Update(const wpi::math::Pose3d& robotPose) {
+  bool Update(const wpi::math::Pose3d& robotPose) {
     if (!IsFinitePose(robotPose)) {
-      return;
+      return false;
     }
     int64_t nowTicks = wpi::nt::Now();
     double nowSeconds = static_cast<double>(nowTicks) / NT_TICKS_PER_SECOND;
@@ -218,19 +209,19 @@ struct LimelightSim::Impl {
     double period =
         static_cast<double>(throttle + 1) / std::max(1.0, m_frameRateHz);
     if (nowSeconds - m_lastFrameSeconds < period) {
-      return;
+      return false;
     }
     double dt = std::isfinite(m_lastFrameSeconds)
                     ? (nowSeconds - m_lastFrameSeconds)
                     : period;
     m_lastFrameSeconds = nowSeconds;
-    if (nowSeconds < m_disconnectedUntilSeconds) {
-      return;
+    if (!m_connected || nowSeconds < m_disconnectedUntilSeconds) {
+      return false;
     }
     if (m_disconnectsPerSecond > 0.0 &&
         NextDouble() < 1.0 - std::exp(-m_disconnectsPerSecond * dt)) {
       m_disconnectedUntilSeconds = nowSeconds + m_reconnectSeconds;
-      return;
+      return false;
     }
     ++m_frameIndex;
 
@@ -258,15 +249,14 @@ struct LimelightSim::Impl {
     }
     m_visibleTagIds = frame.VisibleIds();
 
-    if (m_visualization) {
-      PublishVisualization(frame);
-    }
+    UpdateVisualizationState(frame);
     std::vector<uint8_t> envelope = Encode(frame, nowSeconds);
     m_resultsPublisher.Set(envelope, nowTicks);
     std::array<double, 2> payloads{0.0, static_cast<double>(envelope.size())};
     m_payloadsPublisher.Set(payloads);
     m_codePipelineEnabledPublisher.Set(m_overrideActive ? 1 : 0);
     PublishBasicTargeting(frame);
+    return true;
   }
 
   void RecordPoseSample(double timeSeconds, const wpi::math::Pose3d& pose) {
@@ -334,11 +324,16 @@ struct LimelightSim::Impl {
         std::shared_ptr<const detail::SimFieldMap> parsed =
             ParseFieldMap(shared, "shared map");
         if (parsed) {
+          auto geometry = std::make_shared<detail::SimFieldGeometry>(
+              detail::SimFieldGeometry::ParseFieldMap(shared));
+          ReportFieldMapWarnings(*parsed, *geometry, "shared map");
           m_fieldMap = parsed;
+          m_fieldGeometry = geometry;
           m_sharedMapActive = true;
           m_sharedMapState = "active";
         } else {
           m_fieldMap = m_explicitFieldMap;
+          m_fieldGeometry = m_explicitFieldGeometry;
           m_sharedMapActive = false;
           m_sharedMapState = "parseError";
         }
@@ -350,6 +345,7 @@ struct LimelightSim::Impl {
       m_sharedMapActive = false;
       m_sharedMapState = "off";
       m_fieldMap = m_explicitFieldMap;
+      m_fieldGeometry = m_explicitFieldGeometry;
     }
     if (!m_fieldMap && !m_warnedNoMap) {
       m_warnedNoMap = true;
@@ -364,22 +360,26 @@ struct LimelightSim::Impl {
   std::shared_ptr<const detail::SimFieldMap> ParseFieldMap(
       std::string_view contents, std::string_view source) const {
     try {
-      auto parsed = std::make_shared<detail::SimFieldMap>(
+      return std::make_shared<detail::SimFieldMap>(
           detail::SimFieldMap::Parse(contents));
-      for (const std::string& warning : parsed->geometry.warnings) {
-        WPILIB_ReportWarning("LimelightSim - {}: field mesh in the {}: {}",
-                             m_name, source, warning);
-      }
-      for (const std::string& problem :
-           parsed->geometry.TagsHiddenByMeshes(parsed->tags)) {
-        WPILIB_ReportWarning("LimelightSim - {}: field mesh in the {}: {}",
-                             m_name, source, problem);
-      }
-      return parsed;
     } catch (const std::exception& ex) {
       WPILIB_ReportWarning("LimelightSim - {}: could not parse the {}: {}",
                            m_name, source, ex.what());
       return nullptr;
+    }
+  }
+
+  void ReportFieldMapWarnings(const detail::SimFieldMap& parsed,
+                              const detail::SimFieldGeometry& geometry,
+                              std::string_view source) const {
+    for (const std::string& warning : geometry.warnings) {
+      WPILIB_ReportWarning("LimelightSim - {}: field mesh in the {}: {}",
+                           m_name, source, warning);
+    }
+    for (const std::string& problem :
+         geometry.TagsHiddenByMeshes(parsed.tags)) {
+      WPILIB_ReportWarning("LimelightSim - {}: field mesh in the {}: {}",
+                           m_name, source, problem);
     }
   }
 
@@ -502,7 +502,7 @@ struct LimelightSim::Impl {
                                                 ? pipeline.tagSizeMeters / 2.0
                                                 : kTagHalfSizeFallback);
       std::array<wpi::math::Translation3d, 4> worldCorners =
-          detail::SimFieldGeometry::TagCorners(tag, half);
+          detail::SimFieldMap::TagCorners(tag, half);
       if (BlockedByStructures(cameraCenter, worldCorners)) {
         continue;
       }
@@ -512,8 +512,7 @@ struct LimelightSim::Impl {
         wpi::math::Pose3d cornerField{worldCorners[i], wpi::math::Rotation3d{}};
         std::optional<std::array<double, 2>> pixel = m_cameraModel.Project(
             cornerField.RelativeTo(cameraCenter).Translation());
-        visible = pixel.has_value() &&
-                  m_cameraModel.Inside(*pixel, -1.0, 1.0, -1.0, 1.0) &&
+        visible = pixel.has_value() && m_cameraModel.Inside(*pixel) &&
                   InsideQuad(*pixel, cropQuad);
         if (visible) {
           corners[i] = *pixel;
@@ -683,11 +682,11 @@ struct LimelightSim::Impl {
   bool BlockedByStructures(
       const wpi::math::Pose3d& cameraCenter,
       const std::array<wpi::math::Translation3d, 4>& worldCorners) const {
-    if (!m_fieldMap || m_fieldMap->geometry.meshes.empty()) {
+    if (!m_fieldGeometry || m_fieldGeometry->meshes.empty()) {
       return false;
     }
     for (const wpi::math::Translation3d& corner : worldCorners) {
-      if (m_fieldMap->geometry.Blocks(cameraCenter.Translation(), corner)) {
+      if (m_fieldGeometry->Blocks(cameraCenter.Translation(), corner)) {
         return true;
       }
     }
@@ -1033,7 +1032,7 @@ struct LimelightSim::Impl {
     const Observation* primary = PrimaryTarget(frame);
     detail::MsgPackWriter w;
     static constexpr std::array<double, 6> kZero6{};
-    w.MapHeader(39);
+    w.StartMap(39);
     w.Entry("v", valid);
     w.Entry("ts", nowSeconds * 1000.0);
     w.Entry("ts_us", static_cast<int64_t>(nowSeconds * 1e6));
@@ -1080,9 +1079,9 @@ struct LimelightSim::Impl {
     w.Entry("ta", primary == nullptr ? 0.0 : primary->area);
     w.Entry("tdist", primary == nullptr ? 0.0 : primary->poiDistance);
     w.String("Fiducial");
-    w.ArrayHeader(frame.observations.size());
+    w.StartArray(frame.observations.size());
     for (const Observation& o : frame.observations) {
-      w.MapHeader(16);
+      w.StartMap(16);
       w.Entry("fID", static_cast<int64_t>(o.tag.id));
       w.Entry("fam", o.tag.family);
       w.Entry("fielded", true);
@@ -1094,12 +1093,14 @@ struct LimelightSim::Impl {
       w.Entry("ta", o.area);
       w.String("pts");
       if (frame.sendCorners) {
-        w.ArrayHeader(4);
+        w.StartArray(4);
         for (const auto& corner : o.corners) {
           w.Doubles(corner);
         }
+        w.FinishArray();
       } else {
-        w.ArrayHeader(0);
+        w.StartArray(0);
+        w.FinishArray();
       }
       w.Entry("t6c_ts", PoseArray(&o.cameraTagEstimate));
       w.Entry("t6t_cs", PoseArray(&o.tagCameraEstimate));
@@ -1107,11 +1108,13 @@ struct LimelightSim::Impl {
       w.Entry("t6r_ts", PoseArray(&o.robotTagEstimate));
       w.Entry("t6r_fs", PoseArray(&o.robotFieldMt1));
       w.Entry("t6r_fs_orb", PoseArray(&o.robotFieldMt2));
+      w.FinishMap();
     }
+    w.FinishArray();
     w.String("imu");
     WriteImu(w, frame);
     w.String("hw");
-    w.MapHeader(7);
+    w.StartMap(7);
     w.Entry("temp", 45.0);
     w.Entry("cpu", 30.0);
     w.Entry("ram", 40.0);
@@ -1119,8 +1122,9 @@ struct LimelightSim::Impl {
     w.Entry("dfree", static_cast<int64_t>(1000));
     w.Entry("dtot", static_cast<int64_t>(4000));
     w.Entry("cid", "sim");
+    w.FinishMap();
     w.String("intrinsics");
-    w.MapHeader(7);
+    w.StartMap(7);
     w.Entry("customcal", false);
     w.Entry("hfov", m_cameraModel.HfovDegrees());
     w.Entry("vfov", m_cameraModel.VfovDegrees());
@@ -1128,6 +1132,7 @@ struct LimelightSim::Impl {
     w.Entry("resh", static_cast<double>(m_hardware.GetHeightPixels()));
     w.Entry("cameramatrix", m_hardware.GetCameraMatrix());
     w.Entry("distcoeffs", m_hardware.GetDistortion());
+    w.FinishMap();
     w.Entry("hwtype", static_cast<int64_t>(m_hardware.GetHardwareType()));
     w.Entry("codepipeline", static_cast<int64_t>(m_overrideActive ? 1 : 0));
     w.Entry("codepipelinestate", m_overrideState);
@@ -1135,14 +1140,15 @@ struct LimelightSim::Impl {
     w.Entry("codemapstate", m_sharedMapState);
     w.Entry("ntconnected", true);
     w.Entry("ignorent", false);
-    return w.Bytes();
+    w.FinishMap();
+    return w.Finish();
   }
 
   void WriteImu(detail::MsgPackWriter& w, const Frame& frame) const {
     double yaw =
         m_hardware.HasIMU() ? frame.robotPoseBlue.Rotation().Z().value() : 0.0;
     double half = yaw / 2.0;
-    w.MapHeader(3);
+    w.StartMap(3);
     std::array<double, 4> quat{std::cos(half), 0.0, 0.0, std::sin(half)};
     w.Entry("quat", quat);
     w.Entry("yaw_offset", 0.0);
@@ -1150,71 +1156,57 @@ struct LimelightSim::Impl {
     std::array<double, 10> data{yawDegrees, 0.0, 0.0, yawDegrees, 0.0,
                                 0.0,        0.0, 0.0, 0.0,        9.81};
     w.Entry("data", data);
+    w.FinishMap();
   }
 
-  void PublishVisualization(const Frame& frame) {
-    if (!m_cameraPosePublisher.has_value()) {
-      std::shared_ptr<wpi::nt::NetworkTable> viz =
-          wpi::nt::NetworkTableInstance::GetDefault().GetTable(
-              std::string{VISUALIZATION_TABLE} + "/" + m_name);
-      m_cameraPosePublisher =
-          viz->GetStructTopic<wpi::math::Pose3d>("cameraPose_fieldspace")
-              .Publish();
-      m_visibleTagsPublisher =
-          viz->GetStructArrayTopic<wpi::math::Pose3d>("visibleTags").Publish();
-      m_visibleTagIdsPublisher =
-          viz->GetIntegerArrayTopic("visibleTagIds").Publish();
-      m_robotPosePublisher =
-          viz->GetStructTopic<wpi::math::Pose2d>("robotPose").Publish();
-      m_robotPose3dPublisher =
-          viz->GetStructTopic<wpi::math::Pose3d>("robotPose3d").Publish();
-      m_mapTagsPublisher =
-          viz->GetStructArrayTopic<wpi::math::Pose3d>("mapTags").Publish();
-      m_mapTagIdsPublisher = viz->GetIntegerArrayTopic("mapTagIds").Publish();
-    }
-    PublishMapTags();
-    wpi::math::Pose3d cameraBlue = frame.robotPoseBlue.TransformBy(
-        wpi::math::Transform3d{frame.cameraPoseRobot.Translation(),
-                               frame.cameraPoseRobot.Rotation()});
-    m_cameraPosePublisher->Set(cameraBlue);
-    std::vector<wpi::math::Pose3d> tags;
-    std::vector<int64_t> ids;
-    tags.reserve(frame.observations.size());
-    ids.reserve(frame.observations.size());
+  void LogTo(wpi::telemetry::TelemetryTable& table) const {
+    table.Log("cameraPose_fieldspace", m_vizCameraPose);
+    table.Log("visibleTags",
+              std::span<const wpi::math::Pose3d>{m_vizVisibleTags});
+    table.Log("visibleTagIds", std::span<const int64_t>{m_vizVisibleTagIds});
+    table.Log("robotPose", m_vizRobotPose);
+    table.Log("robotPose3d", m_vizRobotPose3d);
+    table.Log("mapTags", std::span<const wpi::math::Pose3d>{m_vizMapTags});
+    table.Log("mapTagIds", std::span<const int64_t>{m_vizMapTagIds});
+  }
+
+  void UpdateVisualizationState(const Frame& frame) {
+    RefreshMapVisualization();
+    m_vizCameraPose = frame.robotPoseBlue.TransformBy(wpi::math::Transform3d{
+        frame.cameraPoseRobot.Translation(), frame.cameraPoseRobot.Rotation()});
+    m_vizVisibleTags.clear();
+    m_vizVisibleTagIds.clear();
+    m_vizVisibleTags.reserve(frame.observations.size());
+    m_vizVisibleTagIds.reserve(frame.observations.size());
     for (const Observation& o : frame.observations) {
-      tags.push_back(CenterToBlue(o.tag.poseFieldCenter));
-      ids.push_back(o.tag.id);
+      m_vizVisibleTags.push_back(CenterToBlue(o.tag.poseFieldCenter));
+      m_vizVisibleTagIds.push_back(o.tag.id);
     }
-    m_visibleTagsPublisher->Set(tags);
-    m_visibleTagIdsPublisher->Set(ids);
-    m_robotPosePublisher->Set(frame.robotPoseBlue.ToPose2d());
-    m_robotPose3dPublisher->Set(frame.robotPoseBlue);
+    m_vizRobotPose = frame.robotPoseBlue.ToPose2d();
+    m_vizRobotPose3d = frame.robotPoseBlue;
   }
 
-  void PublishMapTags() {
-    if (m_fieldMap == m_publishedMap) {
+  void RefreshMapVisualization() {
+    if (m_fieldMap == m_cachedVizMap) {
       return;
     }
-    m_publishedMap = m_fieldMap;
+    m_cachedVizMap = m_fieldMap;
+    m_vizMapTags.clear();
+    m_vizMapTagIds.clear();
     if (!m_fieldMap) {
-      m_mapTagsPublisher->Set(std::span<const wpi::math::Pose3d>{});
-      m_mapTagIdsPublisher->Set(std::span<const int64_t>{});
       return;
     }
-    std::vector<wpi::math::Pose3d> poses;
-    std::vector<int64_t> ids;
-    poses.reserve(m_fieldMap->tags.size());
-    ids.reserve(m_fieldMap->tags.size());
+    m_vizMapTags.reserve(m_fieldMap->tags.size());
+    m_vizMapTagIds.reserve(m_fieldMap->tags.size());
     for (const detail::SimTag& tag : m_fieldMap->tags) {
-      poses.push_back(CenterToBlue(tag.poseFieldCenter));
-      ids.push_back(tag.id);
+      m_vizMapTags.push_back(CenterToBlue(tag.poseFieldCenter));
+      m_vizMapTagIds.push_back(tag.id);
     }
-    m_mapTagsPublisher->Set(poses);
-    m_mapTagIdsPublisher->Set(ids);
   }
 
   std::string m_name;
-  Hardware m_hardware;
+  std::string m_telemetryPath;
+  LimelightHardware m_hardware;
   detail::SimCamera m_cameraModel;
   wpi::nt::RawPublisher m_resultsPublisher;
   wpi::nt::IntegerPublisher m_protocolPublisher;
@@ -1244,6 +1236,8 @@ struct LimelightSim::Impl {
 
   std::shared_ptr<const detail::SimFieldMap> m_fieldMap;
   std::shared_ptr<const detail::SimFieldMap> m_explicitFieldMap;
+  std::shared_ptr<const detail::SimFieldGeometry> m_fieldGeometry;
+  std::shared_ptr<const detail::SimFieldGeometry> m_explicitFieldGeometry;
   std::string m_lastSharedMapRaw;
   int64_t m_lastSharedMapChange = -1;
   bool m_sharedMapActive = false;
@@ -1267,8 +1261,8 @@ struct LimelightSim::Impl {
   double m_disconnectsPerSecond = 0.0;
   double m_reconnectSeconds = 2.0;
   double m_disconnectedUntilSeconds = -std::numeric_limits<double>::infinity();
+  bool m_connected = true;
 
-  bool m_visualization = true;
   bool m_warnedNoMap = false;
   bool m_warnedNoCameraPose = false;
 
@@ -1276,27 +1270,22 @@ struct LimelightSim::Impl {
   double m_lastFrameSeconds = -std::numeric_limits<double>::infinity();
   std::vector<int> m_visibleTagIds;
 
-  std::optional<wpi::nt::StructPublisher<wpi::math::Pose3d>>
-      m_cameraPosePublisher;
-  std::optional<wpi::nt::StructArrayPublisher<wpi::math::Pose3d>>
-      m_visibleTagsPublisher;
-  std::optional<wpi::nt::IntegerArrayPublisher> m_visibleTagIdsPublisher;
-  std::optional<wpi::nt::StructPublisher<wpi::math::Pose2d>>
-      m_robotPosePublisher;
-  std::optional<wpi::nt::StructPublisher<wpi::math::Pose3d>>
-      m_robotPose3dPublisher;
-  std::optional<wpi::nt::StructArrayPublisher<wpi::math::Pose3d>>
-      m_mapTagsPublisher;
-  std::optional<wpi::nt::IntegerArrayPublisher> m_mapTagIdsPublisher;
-  std::shared_ptr<const detail::SimFieldMap> m_publishedMap;
+  wpi::math::Pose3d m_vizCameraPose;
+  std::vector<wpi::math::Pose3d> m_vizVisibleTags;
+  std::vector<int64_t> m_vizVisibleTagIds;
+  wpi::math::Pose2d m_vizRobotPose;
+  wpi::math::Pose3d m_vizRobotPose3d;
+  std::vector<wpi::math::Pose3d> m_vizMapTags;
+  std::vector<int64_t> m_vizMapTagIds;
+  std::shared_ptr<const detail::SimFieldMap> m_cachedVizMap;
 };
 
 inline LimelightSim::LimelightSim(const Limelight& camera,
-                                  const Hardware& hardware)
+                                  const LimelightHardware& hardware)
     : LimelightSim(camera.GetName(), hardware) {}
 
 inline LimelightSim::LimelightSim(std::string_view name,
-                                  const Hardware& hardware)
+                                  const LimelightHardware& hardware)
     : m_impl(std::make_unique<Impl>(name, hardware)) {}
 
 inline LimelightSim::LimelightSim(LimelightSim&&) noexcept = default;
@@ -1304,15 +1293,16 @@ inline LimelightSim& LimelightSim::operator=(LimelightSim&&) noexcept = default;
 inline LimelightSim::~LimelightSim() = default;
 
 inline LimelightSim& LimelightSim::WithFieldMap(const FieldMap& map) {
-  if (map.IsValid()) {
-    std::shared_ptr<const detail::SimFieldMap> parsed =
-        m_impl->ParseFieldMap(map.GetContents(), "WithFieldMap");
-    if (parsed) {
-      m_impl->m_explicitFieldMap = parsed;
-      if (!m_impl->m_sharedMapActive) {
-        m_impl->m_fieldMap = parsed;
-      }
-    }
+  auto parsed = std::make_shared<detail::SimFieldMap>(
+      detail::SimFieldMap::Parse(map.GetContents()));
+  auto geometry = std::make_shared<detail::SimFieldGeometry>(
+      detail::SimFieldGeometry::ParseFieldMap(map.GetContents()));
+  m_impl->ReportFieldMapWarnings(*parsed, *geometry, "WithFieldMap");
+  m_impl->m_explicitFieldMap = parsed;
+  m_impl->m_explicitFieldGeometry = geometry;
+  if (!m_impl->m_sharedMapActive) {
+    m_impl->m_fieldMap = parsed;
+    m_impl->m_fieldGeometry = geometry;
   }
   return *this;
 }
@@ -1325,16 +1315,18 @@ inline LimelightSim& LimelightSim::WithCameraPose(
 
 inline LimelightSim& LimelightSim::WithPipeline(
     int index, const PipelineConfiguration& config) {
-  if (!config.IsValid()) {
-    m_impl->m_pipelines.erase(index);
-  } else {
-    m_impl->m_pipelines.insert_or_assign(
-        index, detail::SimPipeline::Parse(config.GetContents()));
+  if (index < 0 || index > 9) {
+    throw std::invalid_argument("Pipeline index must be 0-9");
   }
+  m_impl->m_pipelines.insert_or_assign(
+      index, detail::SimPipeline::Parse(config.GetContents()));
   return *this;
 }
 
 inline LimelightSim& LimelightSim::ClearPipeline(int index) {
+  if (index < 0 || index > 9) {
+    throw std::invalid_argument("Pipeline index must be 0-9");
+  }
   m_impl->m_pipelines.erase(index);
   return *this;
 }
@@ -1345,26 +1337,18 @@ inline LimelightSim& LimelightSim::WithSeed(uint64_t seed) {
 }
 
 inline LimelightSim& LimelightSim::WithMaxRange(wpi::units::meter_t distance) {
-  double meters = distance.value();
-  if (std::isfinite(meters) && meters > 0.0) {
-    m_impl->m_maxRangeMeters = meters;
-  }
+  m_impl->m_maxRangeMeters = std::max(0.1, distance.value());
   return *this;
 }
 
 inline LimelightSim& LimelightSim::WithMaxViewAngle(
     wpi::units::degree_t angle) {
-  double degrees = angle.value();
-  if (std::isfinite(degrees)) {
-    m_impl->m_maxViewAngleDegrees = std::clamp(degrees, 0.0, 90.0);
-  }
+  m_impl->m_maxViewAngleDegrees = std::clamp(angle.value(), 0.0, 90.0);
   return *this;
 }
 
 inline LimelightSim& LimelightSim::WithPixelNoise(double pixels) {
-  if (std::isfinite(pixels)) {
-    m_impl->m_pixelNoiseSigma = std::max(0.0, pixels);
-  }
+  m_impl->m_pixelNoiseSigma = std::max(0.0, pixels);
   return *this;
 }
 
@@ -1374,48 +1358,51 @@ inline LimelightSim& LimelightSim::WithLatency(
     wpi::units::millisecond_t targetingMax) {
   double cMin = captureMin.value();
   double cMax = captureMax.value();
-  if (std::isfinite(cMin) && std::isfinite(cMax)) {
-    m_impl->m_captureLatencyMinMs = std::max(0.0, std::min(cMin, cMax));
-    m_impl->m_captureLatencyMaxMs = std::max(0.0, std::max(cMin, cMax));
-  }
+  m_impl->m_captureLatencyMinMs = std::max(0.0, std::min(cMin, cMax));
+  m_impl->m_captureLatencyMaxMs = std::max(0.0, std::max(cMin, cMax));
   double tMin = targetingMin.value();
   double tMax = targetingMax.value();
-  if (std::isfinite(tMin) && std::isfinite(tMax)) {
-    m_impl->m_targetingLatencyMinMs = std::max(0.0, std::min(tMin, tMax));
-    m_impl->m_targetingLatencyMaxMs = std::max(0.0, std::max(tMin, tMax));
-  }
+  m_impl->m_targetingLatencyMinMs = std::max(0.0, std::min(tMin, tMax));
+  m_impl->m_targetingLatencyMaxMs = std::max(0.0, std::max(tMin, tMax));
   return *this;
 }
 
 inline LimelightSim& LimelightSim::WithFrameRate(
     wpi::units::hertz_t framesPerSecond) {
-  double hz = framesPerSecond.value();
-  if (std::isfinite(hz) && hz > 0.0) {
-    m_impl->m_frameRateHz = hz;
-  }
+  m_impl->m_frameRateHz = std::max(1.0, framesPerSecond.value());
   return *this;
 }
 
 inline LimelightSim& LimelightSim::WithDisconnections(
     wpi::units::hertz_t disconnectsPerSecond,
     wpi::units::second_t reconnectDuration) {
-  double rate = disconnectsPerSecond.value();
-  double dur = reconnectDuration.value();
-  if (std::isfinite(rate)) {
-    m_impl->m_disconnectsPerSecond = std::max(0.0, rate);
-  }
-  if (std::isfinite(dur)) {
-    m_impl->m_reconnectSeconds = std::max(0.0, dur);
-  }
+  m_impl->m_disconnectsPerSecond = std::max(0.0, disconnectsPerSecond.value());
+  m_impl->m_reconnectSeconds = std::max(0.0, reconnectDuration.value());
   return *this;
 }
 
-inline LimelightSim& LimelightSim::WithVisualization(bool enabled) {
-  m_impl->m_visualization = enabled;
-  if (!enabled) {
-    m_impl->CloseVisualization();
+inline void LimelightSim::SetConnected(bool connected) {
+  m_impl->m_connected = connected;
+  if (connected) {
+    m_impl->m_disconnectedUntilSeconds =
+        -std::numeric_limits<double>::infinity();
   }
+}
+
+inline LimelightSim& LimelightSim::WithTelemetryPath(std::string_view path) {
+  if (path.empty()) {
+    throw std::invalid_argument("Telemetry path must not be empty");
+  }
+  m_impl->m_telemetryPath = std::string{path};
   return *this;
+}
+
+inline void LimelightSim::LogTelemetry() const {
+  m_impl->LogTo(wpi::telemetry::GetTable(m_impl->m_telemetryPath));
+}
+
+inline void LimelightSim::LogTo(wpi::telemetry::TelemetryTable& table) const {
+  m_impl->LogTo(table);
 }
 
 inline void LimelightSim::Update(const wpi::math::Pose2d& robotPose) {

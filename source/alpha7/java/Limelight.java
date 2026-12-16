@@ -4,21 +4,22 @@
 
 package com.limelightvision;
 
+import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Arrays;
-import org.wpilib.datalog.BooleanLogEntry;
-import org.wpilib.datalog.DataLog;
-import org.wpilib.datalog.StringLogEntry;
+import java.util.Comparator;
+import java.util.Locale;
+import java.util.Objects;
 import org.wpilib.driverstation.DriverStationErrors;
 import org.wpilib.math.geometry.Pose2d;
 import org.wpilib.math.geometry.Pose3d;
+import org.wpilib.math.geometry.Quaternion;
 import org.wpilib.math.geometry.Rotation2d;
-import org.wpilib.math.geometry.Rotation3d;
-import org.wpilib.math.geometry.Translation2d;
+import org.wpilib.math.geometry.Transform3d;
 import org.wpilib.math.geometry.Translation3d;
-import org.wpilib.networktables.BooleanPublisher;
 import org.wpilib.networktables.DoubleArrayEntry;
 import org.wpilib.networktables.DoubleArrayPublisher;
 import org.wpilib.networktables.DoubleEntry;
@@ -27,27 +28,22 @@ import org.wpilib.networktables.IntegerPublisher;
 import org.wpilib.networktables.IntegerSubscriber;
 import org.wpilib.networktables.NetworkTable;
 import org.wpilib.networktables.NetworkTableInstance;
+import org.wpilib.networktables.NetworkTablesJNI;
 import org.wpilib.networktables.PubSubOption;
 import org.wpilib.networktables.RawSubscriber;
 import org.wpilib.networktables.StringPublisher;
 import org.wpilib.networktables.TimestampedRaw;
-import org.wpilib.system.DataLogManager;
 import org.wpilib.system.Filesystem;
+import org.wpilib.telemetry.Telemetry;
+import org.wpilib.telemetry.TelemetryLoggable;
+import org.wpilib.telemetry.TelemetryTable;
 import org.wpilib.util.UsageReporting;
 
 /**
  * Interface to one Limelight camera or Systemcore vision instance over NetworkTables. All 3D data
  * uses right-handed NWU (x forward, y left, z up). Use from a single thread (the robot loop).
  */
-public class Limelight implements AutoCloseable {
-  static final double[] EMPTY = new double[0];
-
-  /** Length of a pose array: [x, y, z, roll, pitch, yaw]. */
-  static final int POSE_ARRAY_LENGTH = 6;
-
-  static final double[][] EMPTY_CORNERS = new double[0][];
-  static final Pose2d[] EMPTY_POSES = new Pose2d[0];
-  static final Pose3d[] EMPTY_POSES_3D = new Pose3d[0];
+public class Limelight implements AutoCloseable, TelemetryLoggable {
   static final int[] REJECTION_FLAGS = {
     PoseEstimateConfig.REJECT_TAG_COUNT,
     PoseEstimateConfig.REJECT_AMBIGUITY,
@@ -104,11 +100,7 @@ public class Limelight implements AutoCloseable {
   /** Systemcore USB port 3 vision instance name. */
   public static final String SYSTEMCORE_USB3 = "limelightsc3";
 
-  /** Root telemetry table ({@code limelight_telemetry/<name>/}). */
-  public static final String TELEMETRY_TABLE = "limelight_telemetry";
-
   private final String name;
-  private final NetworkTable telemetryTable;
   private final RawSubscriber resultsSubscriber;
   private final IntegerSubscriber protocolVersionSubscriber;
 
@@ -135,29 +127,65 @@ public class Limelight implements AutoCloseable {
   private final DoubleArrayEntry captureRewindEntry;
 
   private LimelightResults latestResults;
-  private volatile long lastDecodedTimestamp = -1;
+  private long lastDecodedTimestamp = -1;
 
-  private volatile double staleFrameSeconds = STALE_FRAME_SECONDS;
+  private double staleFrameSeconds = STALE_FRAME_SECONDS;
   private boolean protocolWarningPrinted;
 
   private PoseEstimateConfig megaTag1Config = PoseEstimateConfig.defaultMT1();
   private PoseEstimateConfig megaTag2Config = PoseEstimateConfig.defaultMT2();
-  private TelemetryMode telemetryMode = TelemetryMode.LOG_AND_BROADCAST;
-  private DataLog telemetryLog;
-  private final PoseTelemetry[] poseTelemetry = new PoseTelemetry[PoseEstimateType.values().length];
+  private String telemetryPath;
+  private final PoseTelemetrySlot[] poseSlots =
+      new PoseTelemetrySlot[PoseEstimateType.values().length];
+  private final long[] rejectionTotals = new long[REJECTION_FLAGS.length];
+  private long processedTotal;
+  private long acceptedTotal;
+  private long rejectedTotal;
 
-  // Kept lazy so map_set is only published when setSharedMap() is called.
-  private static StringPublisher sharedMapPublisher;
-  private static DoubleArrayPublisher sharedOrientationPublisher;
+  private static final class SharedPublishers {
+    private static StringPublisher mapPublisher;
+    private static DoubleArrayPublisher orientationPublisher;
 
-  private PoseCountsTelemetry poseCountsTelemetry;
-  private StringPublisher fieldTypeTelemetry;
-  private BooleanPublisher connectedTelemetry;
-  private BooleanPublisher customCalibrationTelemetry;
-  private StringPublisher statusTelemetry;
-  private BooleanLogEntry connectedLogTelemetry;
-  private BooleanLogEntry customCalibrationLogTelemetry;
-  private StringLogEntry statusLogTelemetry;
+    static synchronized StringPublisher map() {
+      if (mapPublisher == null || !mapPublisher.isValid()) {
+        mapPublisher =
+            NetworkTableInstance.getDefault()
+                .getTable("limelightshared")
+                .getStringTopic("map_set")
+                .publish();
+      }
+      return mapPublisher;
+    }
+
+    static synchronized DoubleArrayPublisher orientation() {
+      if (orientationPublisher == null || !orientationPublisher.isValid()) {
+        orientationPublisher =
+            NetworkTableInstance.getDefault()
+                .getTable("limelightshared")
+                .getDoubleArrayTopic("robot_orientation_set")
+                .publish();
+      }
+      return orientationPublisher;
+    }
+  }
+
+  private static final class PoseTelemetrySlot {
+    boolean fromLive;
+    double receiveTimestampSeconds;
+    Pose2d[] accepted = new Pose2d[0];
+    Pose2d[] rejected = new Pose2d[0];
+    Pose3d[] cameraPoses = new Pose3d[0];
+    String rejectionReasons = "";
+
+    void clear() {
+      fromLive = false;
+      receiveTimestampSeconds = 0;
+      accepted = new Pose2d[0];
+      rejected = new Pose2d[0];
+      cameraPoses = new Pose3d[0];
+      rejectionReasons = "";
+    }
+  }
 
   /** Creates an interface to the default "limelight" camera. */
   public Limelight() {
@@ -174,12 +202,11 @@ public class Limelight implements AutoCloseable {
       name = "limelight";
     }
     this.name = name;
+    this.telemetryPath = "limelight/" + name;
     UsageReporting.reportUsage("Limelight", name);
-    LimelightResults.Builder empty = new LimelightResults.Builder();
-    empty.fromLiveSubscriber = true;
-    this.latestResults = empty.build();
+    this.latestResults = new LimelightResults();
+    this.latestResults.fromLiveSubscriber = true;
     NetworkTable table = NetworkTableInstance.getDefault().getTable(name);
-    this.telemetryTable = NetworkTableInstance.getDefault().getTable(TELEMETRY_TABLE + "/" + name);
     this.resultsSubscriber =
         table
             .getRawTopic("results_msgpack")
@@ -212,7 +239,7 @@ public class Limelight implements AutoCloseable {
     this.rewindEnablePublisher = table.getDoubleTopic("rewind_enable_set").publish();
     this.snapshotEntry = table.getDoubleTopic("snapshot").getEntry(0);
     this.resetCounterEntry = table.getDoubleTopic("reset_counter_set").getEntry(0);
-    this.captureRewindEntry = table.getDoubleArrayTopic("capture_rewind").getEntry(EMPTY);
+    this.captureRewindEntry = table.getDoubleArrayTopic("capture_rewind").getEntry(new double[0]);
   }
 
   /**
@@ -280,8 +307,7 @@ public class Limelight implements AutoCloseable {
    * @return This instance for chaining.
    */
   public Limelight withPoseEstimateConfigMT1(PoseEstimateConfig config) {
-    this.megaTag1Config =
-        (config != null) ? new PoseEstimateConfig(config) : PoseEstimateConfig.defaultMT1();
+    this.megaTag1Config = config != null ? config : PoseEstimateConfig.defaultMT1();
     return this;
   }
 
@@ -292,72 +318,76 @@ public class Limelight implements AutoCloseable {
    * @return This instance for chaining.
    */
   public Limelight withPoseEstimateConfigMT2(PoseEstimateConfig config) {
-    this.megaTag2Config =
-        (config != null) ? new PoseEstimateConfig(config) : PoseEstimateConfig.defaultMT2();
+    this.megaTag2Config = config != null ? config : PoseEstimateConfig.defaultMT2();
     return this;
   }
 
   /**
-   * Sets the automatic telemetry mode under {@link #TELEMETRY_TABLE} (null disables telemetry).
+   * Sets the telemetry path used by {@link #logTelemetry()} (default {@code limelight/<name>}).
    *
-   * @param mode Telemetry mode.
+   * @param path Telemetry path.
    * @return This instance for chaining.
+   * @throws NullPointerException if {@code path} is null.
+   * @throws IllegalArgumentException if {@code path} is empty.
    */
-  public Limelight withTelemetry(TelemetryMode mode) {
-    TelemetryMode next = mode != null ? mode : TelemetryMode.OFF;
-    if (next != telemetryMode || next == TelemetryMode.LOG_ONLY && telemetryLog != null) {
-      unpublishTelemetry();
+  public Limelight withTelemetryPath(String path) {
+    Objects.requireNonNull(path, "path");
+    if (path.isEmpty()) {
+      throw new IllegalArgumentException("Telemetry path must not be empty");
     }
-    this.telemetryMode = next;
-    this.telemetryLog = null;
+    this.telemetryPath = path;
     return this;
   }
 
-  /**
-   * Switches telemetry to {@link TelemetryMode#LOG_ONLY} writing directly to the given {@link
-   * DataLog} (null disables telemetry). Never starts {@code DataLogManager}.
-   *
-   * @param log Target DataLog, or null to disable telemetry.
-   * @return This instance for chaining.
-   */
-  public Limelight withTelemetry(DataLog log) {
-    unpublishTelemetry();
-    if (log == null) {
-      this.telemetryMode = TelemetryMode.OFF;
-      this.telemetryLog = null;
-    } else {
-      this.telemetryMode = TelemetryMode.LOG_ONLY;
-      this.telemetryLog = log;
-    }
-    return this;
+  /** Logs this camera to WPILib {@link Telemetry} under its configured telemetry path. */
+  public void logTelemetry() {
+    Telemetry.log(telemetryPath, this);
   }
 
-  private void unpublishTelemetry() {
-    for (int i = 0; i < poseTelemetry.length; i++) {
-      if (poseTelemetry[i] != null) {
-        poseTelemetry[i].unpublish();
-        poseTelemetry[i] = null;
+  @Override
+  public void logTo(TelemetryTable table) {
+    Status status = getLatestResults().status;
+    boolean connected = status == Status.OK || status == Status.DECODE_ERROR;
+    table.log("connected", connected);
+    table.log("customCalibration", latestResults.intrinsics.customCalibration);
+    table.log("status", status.toString());
+
+    boolean anyPose = false;
+    PoseEstimateType[] types = PoseEstimateType.values();
+    for (int i = 0; i < poseSlots.length; i++) {
+      PoseTelemetrySlot slot = poseSlots[i];
+      if (slot == null) {
+        continue;
+      }
+      anyPose = true;
+      TelemetryTable typeTable = table.getTable(types[i].name());
+      typeTable.log("accepted", slot.accepted, Pose2d.struct);
+      typeTable.log("rejected", slot.rejected, Pose2d.struct);
+      typeTable.log("cameraPose_fieldspace", slot.cameraPoses, Pose3d.struct);
+      typeTable.log("rejectionReasons", slot.rejectionReasons);
+    }
+    if (anyPose) {
+      TelemetryTable fieldTable = table.getTable("Field");
+      fieldTable.setType("Field2d");
+      for (int i = 0; i < poseSlots.length; i++) {
+        PoseTelemetrySlot slot = poseSlots[i];
+        if (slot == null) {
+          continue;
+        }
+        String typeName = types[i].name();
+        fieldTable.log(name + "-" + typeName, slot.accepted, Pose2d.struct);
+        fieldTable.log(name + "-" + typeName + "-rejected", slot.rejected, Pose2d.struct);
       }
     }
-    if (poseCountsTelemetry != null) {
-      poseCountsTelemetry.unpublish();
-      poseCountsTelemetry = null;
+    if (processedTotal > 0) {
+      TelemetryTable countsTable = table.getTable("counts");
+      countsTable.log("processed", processedTotal);
+      countsTable.log("accepted", acceptedTotal);
+      countsTable.log("rejected", rejectedTotal);
+      for (int i = 0; i < REJECTION_FLAGS.length; i++) {
+        countsTable.log(REJECTION_NAMES[i], rejectionTotals[i]);
+      }
     }
-    if (fieldTypeTelemetry != null) {
-      fieldTypeTelemetry.close();
-      fieldTypeTelemetry = null;
-    }
-    if (connectedTelemetry != null) {
-      connectedTelemetry.close();
-      customCalibrationTelemetry.close();
-      statusTelemetry.close();
-      connectedTelemetry = null;
-      customCalibrationTelemetry = null;
-      statusTelemetry = null;
-    }
-    connectedLogTelemetry = null;
-    customCalibrationLogTelemetry = null;
-    statusLogTelemetry = null;
   }
 
   /**
@@ -388,10 +418,11 @@ public class Limelight implements AutoCloseable {
   public LimelightResults getLatestResults() {
     warnIfProtocolNewer();
     TimestampedRaw raw = resultsSubscriber.getAtomic();
-    if (raw.timestamp != lastDecodedTimestamp && raw.value.length > 0) {
+    if (raw.timestamp != 0 && raw.timestamp != lastDecodedTimestamp) {
       latestResults = decodeFrame(raw.value, raw.timestamp);
       lastDecodedTimestamp = raw.timestamp;
     }
+    latestResults.status = computeStatus(latestResults);
     publishHealthTelemetry();
     return latestResults;
   }
@@ -418,8 +449,20 @@ public class Limelight implements AutoCloseable {
    * @param envelope Raw MessagePack results payload.
    * @return Decoded results.
    */
+  // Every decoder failure, including index and cast errors, becomes results.error.
+  @SuppressWarnings("PMD.AvoidCatchingGenericException")
   public static LimelightResults decode(byte[] envelope) {
-    return decodeToBuilder(envelope).build();
+    LimelightResults results = new LimelightResults();
+    long start = System.nanoTime();
+    try {
+      ResultsDecoder.decodeResults(new MsgPackReader(envelope), results);
+    } catch (RuntimeException e) {
+      results = new LimelightResults();
+      results.error = "llmsgpack decode error: " + e.getMessage();
+    }
+    results.status = results.error.isEmpty() ? Status.OK : Status.DECODE_ERROR;
+    results.parseLatencyMillis = (System.nanoTime() - start) / 1.0e6;
+    return results;
   }
 
   /**
@@ -430,31 +473,15 @@ public class Limelight implements AutoCloseable {
    * @return Decoded results
    */
   public static LimelightResults decode(byte[] envelope, long receiveTimestampNanos) {
-    LimelightResults.Builder builder = decodeToBuilder(envelope);
-    builder.receiveTimestampSeconds = receiveTimestampNanos / NT_TICKS_PER_SECOND;
-    return builder.build();
-  }
-
-  // Every decoder failure, including index and cast errors, becomes results.error.
-  @SuppressWarnings("PMD.AvoidCatchingGenericException")
-  private static LimelightResults.Builder decodeToBuilder(byte[] envelope) {
-    LimelightResults.Builder builder = new LimelightResults.Builder();
-    long start = System.nanoTime();
-    try {
-      ResultsDecoder.decodeResults(new MsgPackReader(envelope), builder);
-    } catch (RuntimeException e) {
-      builder = new LimelightResults.Builder();
-      builder.error = "llmsgpack decode error: " + e.getMessage();
-    }
-    builder.parseLatencyMillis = (System.nanoTime() - start) / 1.0e6;
-    return builder;
+    LimelightResults results = decode(envelope);
+    results.receiveTimestampSeconds = receiveTimestampNanos / NT_TICKS_PER_SECOND;
+    return results;
   }
 
   private static LimelightResults decodeFrame(byte[] envelope, long receiveTimestampNanos) {
-    LimelightResults.Builder builder = decodeToBuilder(envelope);
-    builder.receiveTimestampSeconds = receiveTimestampNanos / NT_TICKS_PER_SECOND;
-    builder.fromLiveSubscriber = true;
-    return builder.build();
+    LimelightResults results = decode(envelope, receiveTimestampNanos);
+    results.fromLiveSubscriber = true;
+    return results;
   }
 
   /**
@@ -463,18 +490,21 @@ public class Limelight implements AutoCloseable {
    * @return Camera health status.
    */
   public Status getStatus() {
-    getLatestResults();
-    return computeStatus();
+    return getLatestResults().status;
   }
 
   private Status computeStatus() {
-    if (latestResults.receiveTimestampSeconds == 0) {
+    return computeStatus(latestResults);
+  }
+
+  private Status computeStatus(LimelightResults results) {
+    if (results.receiveTimestampSeconds == 0) {
       return Status.NO_DATA;
     }
-    if (latestResults.getAgeSeconds() > staleFrameSeconds) {
+    if (results.getAgeSeconds() > staleFrameSeconds) {
       return Status.STALE;
     }
-    if (!latestResults.error.isEmpty()) {
+    if (!results.error.isEmpty()) {
       return Status.DECODE_ERROR;
     }
     return Status.OK;
@@ -516,196 +546,9 @@ public class Limelight implements AutoCloseable {
     snapshotEntry.close();
     resetCounterEntry.close();
     captureRewindEntry.close();
-    unpublishTelemetry();
-    telemetryMode = TelemetryMode.OFF;
-    telemetryLog = null;
-  }
-
-  /**
-   * Returns true if connected with a fresh frame and at least one valid target.
-   *
-   * @return True if a valid target is present.
-   */
-  public boolean hasTarget() {
-    LimelightResults results = getLatestResults();
-    return computeStatus() == Status.OK && results.valid;
-  }
-
-  /**
-   * Returns horizontal offset from crosshair to primary target in degrees.
-   *
-   * @return Horizontal offset in degrees.
-   */
-  public double getTXDegrees() {
-    return getLatestResults().txDegrees;
-  }
-
-  /**
-   * Returns vertical offset from crosshair to primary target in degrees.
-   *
-   * @return Vertical offset in degrees.
-   */
-  public double getTYDegrees() {
-    return getLatestResults().tyDegrees;
-  }
-
-  /**
-   * Returns horizontal offset from principal pixel to primary target in degrees.
-   *
-   * @return Horizontal offset in degrees.
-   */
-  public double getTXDegreesNoCrosshair() {
-    return getLatestResults().txDegreesNoCrosshair;
-  }
-
-  /**
-   * Returns vertical offset from principal pixel to primary target in degrees.
-   *
-   * @return Vertical offset in degrees.
-   */
-  public double getTYDegreesNoCrosshair() {
-    return getLatestResults().tyDegreesNoCrosshair;
-  }
-
-  /**
-   * Returns primary target area as a percentage of the image (0-100).
-   *
-   * @return Target area percentage.
-   */
-  public double getTargetAreaPercent() {
-    return getLatestResults().targetAreaPercent;
-  }
-
-  /**
-   * Returns 3D distance from camera to primary fiducial target in meters, or 0.
-   *
-   * @return Distance in meters.
-   */
-  public double getTargetDistanceMeters() {
-    return getLatestResults().targetDistanceMeters;
-  }
-
-  /**
-   * Returns the primary AprilTag ID, or -1 if none.
-   *
-   * @return Primary AprilTag ID.
-   */
-  public int getPrimaryTagId() {
-    return getLatestResults().getPrimaryTagId();
-  }
-
-  /**
-   * Returns the total number of detected targets in the latest frame.
-   *
-   * @return Detected target count.
-   */
-  public int getTargetCount() {
-    return getLatestResults().getTargetCount();
-  }
-
-  /**
-   * Returns the active pipeline index (0-9), or -1 before the first frame.
-   *
-   * @return Active pipeline index.
-   */
-  public int getCurrentPipelineIndex() {
-    double index = getLatestResults().pipelineIndex;
-    return Double.isFinite(index) ? (int) index : 0;
-  }
-
-  /**
-   * Returns the active pipeline type string (e.g. "pipe_fiducial").
-   *
-   * @return Active pipeline type string.
-   */
-  public String getCurrentPipelineType() {
-    return getLatestResults().pipelineType;
-  }
-
-  /**
-   * Returns targeting/pipeline latency in milliseconds.
-   *
-   * @return Targeting latency in milliseconds.
-   */
-  public double getTargetingLatencyMillis() {
-    return getLatestResults().targetingLatencyMillis;
-  }
-
-  /**
-   * Returns capture latency in milliseconds.
-   *
-   * @return Capture latency in milliseconds.
-   */
-  public double getCaptureLatencyMillis() {
-    return getLatestResults().captureLatencyMillis;
-  }
-
-  /**
-   * Returns IMU state from the latest frame.
-   *
-   * @return Latest IMU state.
-   */
-  public IMUData getIMUData() {
-    return getLatestResults().imu;
-  }
-
-  /**
-   * Returns camera frame rate in frames per second.
-   *
-   * @return Frames per second.
-   */
-  public double getFPS() {
-    return getLatestResults().hardware.fps;
-  }
-
-  /**
-   * Returns hardware/system telemetry from the latest frame.
-   *
-   * @return Latest hardware telemetry.
-   */
-  public HardwareData getHardwareData() {
-    return getLatestResults().hardware;
-  }
-
-  /**
-   * Returns active camera intrinsics scaled to the processing resolution.
-   *
-   * @return Active camera intrinsics.
-   */
-  public CameraIntrinsics getCameraIntrinsics() {
-    return getLatestResults().intrinsics;
-  }
-
-  /**
-   * Returns true if the camera is using a custom uploaded calibration.
-   *
-   * @return True if using custom calibration.
-   */
-  public boolean isUsingCustomCalibration() {
-    return getLatestResults().intrinsics.customCalibration;
-  }
-
-  /**
-   * Returns data published by a Python SnapScript via llpython.
-   *
-   * @return Python script output array.
-   */
-  public double[] getPythonScriptData() {
-    return getLatestResults().pythonOutput.clone();
   }
 
   // ---- Pose Estimates ----
-
-  static double[] poseArray(LimelightResults results, PoseEstimateType type) {
-    return switch (type) {
-      case MT1_WPIBLUE -> results.robotPoseMT1WpiBlue;
-      case MT1_WPIRED -> results.robotPoseMT1WpiRed;
-      case MT1_CENTERED -> results.robotPoseMT1;
-      case MT2_WPIBLUE -> results.robotPoseMT2WpiBlue;
-      case MT2_WPIRED -> results.robotPoseMT2WpiRed;
-      case MT2_CENTERED -> results.robotPoseMT2;
-    };
-  }
 
   private static double[] reportedStdDevs(LimelightResults results, PoseEstimateType type) {
     return switch (type) {
@@ -714,15 +557,11 @@ public class Limelight implements AutoCloseable {
     };
   }
 
-  static boolean usesMT2(PoseEstimateType type) {
-    return switch (type) {
-      case MT1_WPIBLUE, MT1_WPIRED, MT1_CENTERED -> false;
-      case MT2_WPIBLUE, MT2_WPIRED, MT2_CENTERED -> true;
-    };
-  }
-
   private PoseEstimateConfig configFor(PoseEstimateType type) {
-    return usesMT2(type) ? megaTag2Config : megaTag1Config;
+    return switch (type) {
+      case MT1_WPIBLUE, MT1_WPIRED, MT1_CENTERED -> megaTag1Config;
+      case MT2_WPIBLUE, MT2_WPIRED, MT2_CENTERED -> megaTag2Config;
+    };
   }
 
   /**
@@ -745,69 +584,57 @@ public class Limelight implements AutoCloseable {
    * @return Filtered pose estimate.
    */
   public PoseEstimate getPoseEstimate(PoseEstimateType type, LimelightResults results) {
-    PoseEstimate.Builder builder = new PoseEstimate.Builder();
-    if (type != null) {
-      builder.type = type;
-    }
-    if (results == null || type == null) {
-      builder.rejectionFlags = PoseEstimateConfig.REJECT_MISSING_POSE;
-      return builder.build();
-    }
-    builder.frameIndex = results.frameIndex;
-    builder.latencyMillis = results.captureLatencyMillis + results.targetingLatencyMillis;
-    builder.timestampSeconds = results.receiveTimestampSeconds - (builder.latencyMillis / 1000.0);
-    builder.reportedTagCount = results.reportedTagCount;
-    builder.fieldedTagCount = countFieldedFiducials(results.fiducialTargets);
-    builder.tagSpanMeters = results.tagSpanMeters;
-    builder.avgTagDistanceMeters = results.avgTagDistanceMeters;
-    builder.avgTagAreaPercent = results.avgTagAreaPercent;
-    builder.reportedStdDevs = reportedStdDevs(results, type);
-    builder.rawFiducials = results.fiducialTargets;
+    Objects.requireNonNull(type, "type");
+    Objects.requireNonNull(results, "results");
+    PoseEstimate estimate = new PoseEstimate();
+    estimate.type = type;
+    estimate.frameIndex = results.frameIndex;
+    estimate.latencyMillis = results.captureLatencyMillis + results.targetingLatencyMillis;
+    estimate.timestampSeconds = results.receiveTimestampSeconds - (estimate.latencyMillis / 1000.0);
+    estimate.reportedTagCount = results.reportedTagCount;
+    estimate.fieldedTagCount = countFieldedFiducials(results.fiducialTargets);
+    estimate.tagSpanMeters = results.tagSpanMeters;
+    estimate.avgTagDistanceMeters = results.avgTagDistanceMeters;
+    estimate.avgTagAreaPercent = results.avgTagAreaPercent;
+    estimate.reportedStdDevs = reportedStdDevs(results, type);
+    estimate.rawFiducials = results.fiducialTargets;
 
     if (!results.error.isEmpty()) {
-      builder.rejectionFlags |= PoseEstimateConfig.REJECT_DECODE_ERROR;
+      estimate.rejectionFlags |= PoseEstimateConfig.REJECT_DECODE_ERROR;
     }
     if (results.receiveTimestampSeconds <= 0
-        || builder.timestampSeconds <= 0
+        || estimate.timestampSeconds <= 0
         || results.captureLatencyMillis < 0
         || results.targetingLatencyMillis < 0) {
-      builder.rejectionFlags |= PoseEstimateConfig.REJECT_NO_TIMESTAMP;
+      estimate.rejectionFlags |= PoseEstimateConfig.REJECT_NO_TIMESTAMP;
     }
     if (results.fromLiveSubscriber
         && results.receiveTimestampSeconds > 0
         && results.getAgeSeconds() > staleFrameSeconds) {
-      builder.rejectionFlags |= PoseEstimateConfig.REJECT_STALE;
+      estimate.rejectionFlags |= PoseEstimateConfig.REJECT_STALE;
     }
-    if (builder.fieldedTagCount == 0 && builder.rawFiducials.length > 0) {
-      builder.rejectionFlags |= PoseEstimateConfig.REJECT_NO_FIELDED_TAGS;
+    if (estimate.fieldedTagCount == 0 && estimate.rawFiducials.length > 0) {
+      estimate.rejectionFlags |= PoseEstimateConfig.REJECT_NO_FIELDED_TAGS;
     }
 
-    // A missing pose array or the all-zero sentinel means no estimate.
-    double[] poseArray = poseArray(results, type);
-    if (poseArray.length < 6
-        || poseArray[0] == 0
-            && poseArray[1] == 0
-            && poseArray[2] == 0
-            && poseArray[3] == 0
-            && poseArray[4] == 0
-            && poseArray[5] == 0) {
-      builder.rejectionFlags |= PoseEstimateConfig.REJECT_MISSING_POSE;
-      PoseEstimate estimate = builder.build();
+    // A missing pose or the all-zero sentinel means no estimate.
+    Pose3d pose3d = results.getRobotPose(type);
+    if (pose3d.equals(Pose3d.ZERO)) {
+      estimate.rejectionFlags |= PoseEstimateConfig.REJECT_MISSING_POSE;
       publishPoseTelemetry(estimate, results);
       return estimate;
     }
 
-    builder.pose = toPose2d(poseArray);
+    estimate.pose = pose3d.toPose2d();
     PoseEstimateConfig config = configFor(type);
-    config.applyTo(builder);
+    config.applyTo(estimate);
 
-    if (hasNonfiniteData(builder)) {
-      builder.rejectionFlags |= PoseEstimateConfig.REJECT_NONFINITE;
+    if (hasNonfiniteData(estimate)) {
+      estimate.rejectionFlags |= PoseEstimateConfig.REJECT_NONFINITE;
     }
-    if (builder.fieldedTagCount > 0 && builder.avgTagDistanceMeters <= 0) {
-      builder.rejectionFlags |= PoseEstimateConfig.REJECT_BAD_METADATA;
+    if (estimate.fieldedTagCount > 0 && estimate.avgTagDistanceMeters <= 0) {
+      estimate.rejectionFlags |= PoseEstimateConfig.REJECT_BAD_METADATA;
     }
-    PoseEstimate estimate = builder.build();
     publishPoseTelemetry(estimate, results);
     return estimate;
   }
@@ -823,18 +650,13 @@ public class Limelight implements AutoCloseable {
     warnIfProtocolNewer();
     TimestampedRaw[] frames = resultsSubscriber.readQueue();
     LimelightResults[] out = new LimelightResults[frames.length];
-    int count = 0;
-    for (TimestampedRaw frame : frames) {
-      if (frame.value.length == 0) {
-        continue;
-      }
+    for (int i = 0; i < frames.length; i++) {
+      TimestampedRaw frame = frames[i];
       LimelightResults results = decodeFrame(frame.value, frame.timestamp);
-      out[count++] = results;
+      results.status = computeStatus(results);
+      out[i] = results;
       latestResults = results;
       lastDecodedTimestamp = frame.timestamp;
-    }
-    if (count != out.length) {
-      out = Arrays.copyOf(out, count);
     }
     publishHealthTelemetry();
     return out;
@@ -860,10 +682,11 @@ public class Limelight implements AutoCloseable {
   }
 
   /**
-   * Consumes the frame queue and returns only accepted pose estimates (oldest first).
+   * Consumes the frame queue and returns only accepted pose estimates sorted by capture timestamp
+   * (oldest first).
    *
    * @param type Pose estimate type.
-   * @return Accepted pose estimates in arrival order.
+   * @return Accepted pose estimates in capture-timestamp order.
    */
   public PoseEstimate[] readAcceptedPoseEstimates(PoseEstimateType type) {
     PoseEstimate[] all = readPoseEstimateQueue(type);
@@ -873,7 +696,9 @@ public class Limelight implements AutoCloseable {
         all[count++] = estimate;
       }
     }
-    return count == all.length ? all : Arrays.copyOf(all, count);
+    PoseEstimate[] accepted = count == all.length ? all : Arrays.copyOf(all, count);
+    Arrays.sort(accepted, Comparator.comparingDouble(e -> e.timestampSeconds));
+    return accepted;
   }
 
   /**
@@ -897,25 +722,6 @@ public class Limelight implements AutoCloseable {
     return resultsSubscriber.readQueue();
   }
 
-  /**
-   * Returns the 3D robot pose for the given estimate type.
-   *
-   * @param type Pose estimate type.
-   * @return 3D robot pose.
-   */
-  public Pose3d getRobotPose(PoseEstimateType type) {
-    return getLatestResults().getRobotPose(type);
-  }
-
-  /**
-   * Returns the camera pose in robot space.
-   *
-   * @return Camera pose in robot space.
-   */
-  public Pose3d getCameraPoseRobotSpace() {
-    return toPose3d(getLatestResults().cameraPoseRobotSpace);
-  }
-
   private static int countFieldedFiducials(FiducialTarget[] fiducials) {
     int count = 0;
     for (FiducialTarget fiducial : fiducials) {
@@ -926,7 +732,7 @@ public class Limelight implements AutoCloseable {
     return count;
   }
 
-  private static boolean hasNonfiniteData(PoseEstimate.Builder estimate) {
+  private static boolean hasNonfiniteData(PoseEstimate estimate) {
     if (!(Double.isFinite(estimate.pose.getX())
         && Double.isFinite(estimate.pose.getY())
         && Double.isFinite(estimate.pose.getRotation().getRadians())
@@ -951,17 +757,7 @@ public class Limelight implements AutoCloseable {
     return Double.isFinite(value) && value > 0;
   }
 
-  private DataLog resolveDataLog() {
-    if (telemetryLog != null) {
-      return telemetryLog;
-    }
-    return DataLogManager.getLogDir().isEmpty() ? null : DataLogManager.getLog();
-  }
-
   private void publishPoseTelemetry(PoseEstimate estimate, LimelightResults results) {
-    if (telemetryMode == TelemetryMode.OFF) {
-      return;
-    }
     if (results.fromLiveSubscriber
         && (results.receiveTimestampSeconds == 0
             || results.getAgeSeconds() > staleFrameSeconds
@@ -970,121 +766,91 @@ public class Limelight implements AutoCloseable {
       return;
     }
     int i = estimate.type.ordinal();
-    if (poseTelemetry[i] == null) {
-      if (telemetryMode == TelemetryMode.LOG_AND_BROADCAST) {
-        NetworkTable fieldTable = sharedFieldTable();
-        if (fieldTypeTelemetry == null) {
-          fieldTypeTelemetry = fieldTable.getStringTopic(".type").publish();
-          fieldTypeTelemetry.set("Field2d");
-        }
-        poseTelemetry[i] = new PoseTelemetry(telemetryTable, fieldTable, name, estimate.type);
-      } else {
-        DataLog log = resolveDataLog();
-        if (log == null) {
-          return;
-        }
-        poseTelemetry[i] = new PoseTelemetry(log, name, estimate.type);
-      }
+    PoseTelemetrySlot slot = poseSlots[i];
+    if (slot == null) {
+      slot = new PoseTelemetrySlot();
+      poseSlots[i] = slot;
     }
-    poseTelemetry[i].publish(estimate, results.cameraPoseRobotSpace);
+    slot.fromLive = results.fromLiveSubscriber;
+    slot.receiveTimestampSeconds = results.receiveTimestampSeconds;
+    boolean drawRejected =
+        estimate.fieldedTagCount > 0
+            && estimate.rejectionFlags != 0
+            && (estimate.rejectionFlags & PoseEstimateConfig.REJECT_MISSING_POSE) == 0
+            && Double.isFinite(estimate.pose.getX())
+            && Double.isFinite(estimate.pose.getY())
+            && Double.isFinite(estimate.pose.getRotation().getRadians());
+    slot.accepted = estimate.isValid() ? new Pose2d[] {estimate.pose} : new Pose2d[0];
+    slot.rejected = drawRejected ? new Pose2d[] {estimate.pose} : new Pose2d[0];
+    Pose3d robotPose3d = results.getRobotPose(estimate.type);
+    if (estimate.isValid()
+        && isFinitePose3d(robotPose3d)
+        && isFinitePose3d(results.cameraPoseRobotSpace)) {
+      slot.cameraPoses =
+          new Pose3d[] {
+            robotPose3d.transformBy(
+                new Transform3d(
+                    results.cameraPoseRobotSpace.getTranslation(),
+                    results.cameraPoseRobotSpace.getRotation()))
+          };
+    } else {
+      slot.cameraPoses = new Pose3d[0];
+    }
+    slot.rejectionReasons = PoseEstimateConfig.describeRejection(estimate.rejectionFlags);
   }
 
   private void countPoseEstimate(PoseEstimate estimate) {
-    if (telemetryMode == TelemetryMode.OFF) {
-      return;
-    }
-    if (poseCountsTelemetry == null) {
-      if (telemetryMode == TelemetryMode.LOG_AND_BROADCAST) {
-        poseCountsTelemetry = new PoseCountsTelemetry(telemetryTable);
-      } else {
-        DataLog log = resolveDataLog();
-        if (log == null) {
-          return;
+    processedTotal++;
+    if (estimate.isValid()) {
+      acceptedTotal++;
+    } else {
+      rejectedTotal++;
+      for (int i = 0; i < REJECTION_FLAGS.length; i++) {
+        if ((estimate.rejectionFlags & REJECTION_FLAGS[i]) != 0) {
+          rejectionTotals[i]++;
         }
-        poseCountsTelemetry = new PoseCountsTelemetry(log, name);
       }
     }
-    poseCountsTelemetry.count(estimate);
   }
 
   private void publishHealthTelemetry() {
-    if (telemetryMode == TelemetryMode.OFF) {
-      return;
-    }
-    Status status = computeStatus();
-    boolean connected = status == Status.OK || status == Status.DECODE_ERROR;
-    if (telemetryMode == TelemetryMode.LOG_AND_BROADCAST) {
-      if (connectedTelemetry == null) {
-        connectedTelemetry = telemetryTable.getBooleanTopic("connected").publish();
-        customCalibrationTelemetry = telemetryTable.getBooleanTopic("customCalibration").publish();
-        statusTelemetry = telemetryTable.getStringTopic("status").publish();
-      }
-      connectedTelemetry.set(connected);
-      customCalibrationTelemetry.set(latestResults.intrinsics.customCalibration);
-      statusTelemetry.set(status.toString());
-    } else {
-      if (connectedLogTelemetry == null) {
-        DataLog log = resolveDataLog();
-        if (log == null) {
-          return;
-        }
-        String prefix = "/" + TELEMETRY_TABLE + "/" + name + "/";
-        connectedLogTelemetry = new BooleanLogEntry(log, prefix + "connected");
-        customCalibrationLogTelemetry = new BooleanLogEntry(log, prefix + "customCalibration");
-        statusLogTelemetry = new StringLogEntry(log, prefix + "status");
-      }
-      connectedLogTelemetry.update(connected);
-      customCalibrationLogTelemetry.update(latestResults.intrinsics.customCalibration);
-      statusLogTelemetry.update(status.toString());
-    }
-    if (status != Status.OK) {
-      for (PoseTelemetry telemetry : poseTelemetry) {
-        if (telemetry != null) {
-          telemetry.clear();
-        }
+    boolean cameraHealthy = computeStatus() == Status.OK;
+    double nowSeconds = NetworkTablesJNI.now() / NT_TICKS_PER_SECOND;
+    for (PoseTelemetrySlot slot : poseSlots) {
+      if (slot != null
+          && slot.fromLive
+          && (!cameraHealthy
+              || slot.receiveTimestampSeconds == 0
+              || nowSeconds - slot.receiveTimestampSeconds > staleFrameSeconds)) {
+        slot.clear();
       }
     }
   }
 
-  private static NetworkTable sharedFieldTable() {
-    return NetworkTableInstance.getDefault().getTable(TELEMETRY_TABLE + "/Field");
-  }
-
-  static double[] fieldPose(Pose2d pose) {
-    return new double[] {pose.getX(), pose.getY(), pose.getRotation().getDegrees()};
+  private static boolean isFinitePose3d(Pose3d pose) {
+    if (pose == null) {
+      return false;
+    }
+    Quaternion q = pose.getRotation().getQuaternion();
+    return Double.isFinite(pose.getX())
+        && Double.isFinite(pose.getY())
+        && Double.isFinite(pose.getZ())
+        && Double.isFinite(q.getW())
+        && Double.isFinite(q.getX())
+        && Double.isFinite(q.getY())
+        && Double.isFinite(q.getZ());
   }
 
   // ---- Control ----
 
-  private static synchronized StringPublisher getSharedMapPublisher() {
-    if (sharedMapPublisher == null || !sharedMapPublisher.isValid()) {
-      sharedMapPublisher =
-          NetworkTableInstance.getDefault()
-              .getTable("limelightshared")
-              .getStringTopic("map_set")
-              .publish();
-    }
-    return sharedMapPublisher;
-  }
-
-  private static synchronized DoubleArrayPublisher getSharedOrientationPublisher() {
-    if (sharedOrientationPublisher == null || !sharedOrientationPublisher.isValid()) {
-      sharedOrientationPublisher =
-          NetworkTableInstance.getDefault()
-              .getTable("limelightshared")
-              .getDoubleArrayTopic("robot_orientation_set")
-              .publish();
-    }
-    return sharedOrientationPublisher;
-  }
-
   /**
-   * Switches to the given pipeline index (0-9).
+   * Switches to the given pipeline index (0-9) and flushes NetworkTables.
    *
    * @param pipelineIndex Pipeline index (0-9).
    */
   public void setPipelineIndex(int pipelineIndex) {
     pipelinePublisher.set(Math.clamp(pipelineIndex, 0, 9));
+    flushNT();
   }
 
   /**
@@ -1103,125 +869,68 @@ public class Limelight implements AutoCloseable {
    * @param enable Whether to enable the override immediately.
    */
   public void setPipelineConfigurationOverride(PipelineConfiguration config, boolean enable) {
-    if (config == null || !config.isValid()) {
-      reportWarning("Limelight - ignoring invalid pipeline configuration override");
-      return;
-    }
+    Objects.requireNonNull(config, "config");
     codePipelinePublisher.set(config.contents);
     setUsePipelineConfigurationOverride(enable);
-    flushNT();
   }
 
   /** Clears the pipeline configuration override and flushes NetworkTables. */
   public void clearPipelineConfigurationOverride() {
     codePipelinePublisher.set("");
     setUsePipelineConfigurationOverride(false);
-    flushNT();
   }
 
   /**
-   * Enables or disables the published pipeline configuration override.
+   * Enables or disables the published pipeline configuration override and flushes NetworkTables.
    *
    * @param use True to enable the override.
    */
   public void setUsePipelineConfigurationOverride(boolean use) {
     codePipelineEnablePublisher.set(use ? 1 : 0);
+    flushNT();
   }
 
   /**
-   * Returns true if the camera reports the pipeline override is active.
-   *
-   * @return True if pipeline override is active.
-   */
-  public boolean isPipelineConfigurationOverrideEnabled() {
-    return getLatestResults().pipelineConfigurationOverrideActive;
-  }
-
-  /**
-   * Returns the pipeline configuration override state from the latest frame.
-   *
-   * @return Pipeline override state.
-   */
-  public PipelineConfigurationOverrideState getPipelineConfigurationOverrideState() {
-    return getLatestResults().pipelineConfigurationOverrideState;
-  }
-
-  /**
-   * Returns true if the camera is localizing with the shared field map.
-   *
-   * @return True if shared field map is active.
-   */
-  public boolean isSharedMapActive() {
-    return getLatestResults().sharedMapActive;
-  }
-
-  /**
-   * Returns the shared field map state from the latest frame.
-   *
-   * @return Shared field map state.
-   */
-  public SharedMapState getSharedMapState() {
-    return getLatestResults().sharedMapState;
-  }
-
-  /**
-   * Publishes a shared field map for all cameras and flushes NetworkTables.
+   * Publishes a shared field map for all cameras.
    *
    * @param fieldMap Field map to publish.
    */
   public static void setSharedMap(FieldMap fieldMap) {
-    if (fieldMap == null || !fieldMap.isValid()) {
-      reportWarning("Limelight - ignoring invalid shared field map");
-      return;
-    }
-    getSharedMapPublisher().set(fieldMap.contents);
-    flushNT();
+    Objects.requireNonNull(fieldMap, "fieldMap");
+    SharedPublishers.map().set(fieldMap.contents);
   }
 
-  /** Clears the shared field map and flushes NetworkTables. */
+  /** Clears the shared field map. */
   public static void clearSharedMap() {
-    getSharedMapPublisher().set("");
-    flushNT();
+    SharedPublishers.map().set("");
   }
 
-  @SuppressWarnings("PMD.AvoidCatchingGenericException")
-  static Path deployPath(String deployRelativePath, String extension, String what) {
+  static String readDeployFile(
+      String deployRelativePath, String extension, int maxBytes, String what) {
+    Objects.requireNonNull(deployRelativePath, "deployRelativePath");
+    if (deployRelativePath.isEmpty()) {
+      throw new IllegalArgumentException(what + " path must not be empty");
+    }
     String name =
-        deployRelativePath.toLowerCase(java.util.Locale.ROOT).endsWith(extension)
+        deployRelativePath.toLowerCase(Locale.ROOT).endsWith(extension)
             ? deployRelativePath
             : deployRelativePath + extension;
+    Path relative = Path.of(name);
+    if (relative.isAbsolute()) {
+      throw new IllegalArgumentException(
+          what + " path must be relative to the deploy directory: " + name);
+    }
+    Path path = Filesystem.getDeployDirectory().toPath().resolve(relative);
     try {
-      Path relative = Path.of(name);
-      if (relative.isAbsolute()) {
-        reportWarning(
-            "Limelight - " + what + " path must be relative to the deploy directory: " + name);
-        return null;
+      if (!Files.isRegularFile(path)) {
+        throw new IOException("Not a regular file: " + path);
       }
-      return Filesystem.getDeployDirectory().toPath().resolve(relative);
-    } catch (Exception e) {
-      reportWarning("Limelight - could not resolve the deploy directory: " + e);
-      return null;
-    }
-  }
-
-  static boolean isFileTooLarge(Path path, long maxBytes) {
-    try {
-      return path != null && Files.isRegularFile(path) && Files.size(path) > maxBytes;
-    } catch (java.io.IOException e) {
-      return false;
-    }
-  }
-
-  @SuppressWarnings("PMD.AvoidCatchingGenericException")
-  static String readFileForNT(Path path, String what) {
-    if (path == null) {
-      return null;
-    }
-    try {
+      if (Files.size(path) > maxBytes) {
+        throw new IllegalArgumentException(what + " exceeds " + maxBytes + " bytes");
+      }
       return Files.readString(path, StandardCharsets.UTF_8);
-    } catch (Exception e) {
-      reportWarning("Limelight - could not read " + what + " file " + path + ": " + e);
-      return null;
+    } catch (IOException e) {
+      throw new UncheckedIOException("Could not read " + what + " file " + path, e);
     }
   }
 
@@ -1318,19 +1027,18 @@ public class Limelight implements AutoCloseable {
   }
 
   /**
-   * Sets this camera individual robot yaw (degrees) for MegaTag2 and opts out of shared
-   * orientation.
+   * Sets this camera's individual robot yaw (degrees) for MegaTag2, opts out of shared orientation,
+   * and flushes NetworkTables.
    *
    * @param yawDegrees Robot yaw in degrees.
-   * @param flush True to flush NetworkTables immediately.
    */
-  public void setRobotOrientation(double yawDegrees, boolean flush) {
-    setRobotOrientation(yawDegrees, 0, 0, 0, 0, 0, flush);
+  public void setRobotOrientation(double yawDegrees) {
+    setRobotOrientation(yawDegrees, 0, 0, 0, 0, 0);
   }
 
   /**
-   * Sets this camera individual full robot orientation (deg, deg/s) for MegaTag2 and opts out of
-   * shared orientation.
+   * Sets this camera's individual full robot orientation (deg, deg/s) for MegaTag2, opts out of
+   * shared orientation, and flushes NetworkTables.
    *
    * @param yaw Yaw in degrees.
    * @param yawRate Yaw rate in degrees per second.
@@ -1338,21 +1046,12 @@ public class Limelight implements AutoCloseable {
    * @param pitchRate Pitch rate in degrees per second.
    * @param roll Roll in degrees.
    * @param rollRate Roll rate in degrees per second.
-   * @param flush True to flush NetworkTables immediately.
    */
   public void setRobotOrientation(
-      double yaw,
-      double yawRate,
-      double pitch,
-      double pitchRate,
-      double roll,
-      double rollRate,
-      boolean flush) {
+      double yaw, double yawRate, double pitch, double pitchRate, double roll, double rollRate) {
     setUseSharedOrientation(false);
     robotOrientationPublisher.set(new double[] {yaw, yawRate, pitch, pitchRate, roll, rollRate});
-    if (flush) {
-      flushNT();
-    }
+    flushNT();
   }
 
   /**
@@ -1399,7 +1098,7 @@ public class Limelight implements AutoCloseable {
    */
   public static void setSharedRobotOrientation(
       double yaw, double yawRate, double pitch, double pitchRate, double roll, double rollRate) {
-    getSharedOrientationPublisher()
+    SharedPublishers.orientation()
         .set(new double[] {yaw, yawRate, pitch, pitchRate, roll, rollRate});
     flushNT();
   }
@@ -1482,7 +1181,8 @@ public class Limelight implements AutoCloseable {
   }
 
   /**
-   * Overrides the camera pose in robot space (meters, degrees). All zeros clears the override.
+   * Overrides the camera pose in robot space (meters, degrees) and flushes NetworkTables. All zeros
+   * clears the override.
    *
    * @param forward Forward offset in meters.
    * @param left Left offset in meters.
@@ -1490,29 +1190,20 @@ public class Limelight implements AutoCloseable {
    * @param roll Roll in degrees.
    * @param pitch Pitch in degrees.
    * @param yaw Yaw in degrees.
-   * @param flush True to flush NetworkTables immediately.
    */
   public void setCameraPoseRobotSpaceOverride(
-      double forward,
-      double left,
-      double up,
-      double roll,
-      double pitch,
-      double yaw,
-      boolean flush) {
+      double forward, double left, double up, double roll, double pitch, double yaw) {
     cameraPosePublisher.set(new double[] {forward, left, up, roll, pitch, yaw});
-    if (flush) {
-      flushNT();
-    }
+    flushNT();
   }
 
   /**
-   * Overrides the camera pose in robot space. All zeros clears the override.
+   * Overrides the camera pose in robot space and flushes NetworkTables. All zeros clears the
+   * override.
    *
    * @param cameraPoseRobotSpace Camera pose in robot space.
-   * @param flush True to flush NetworkTables immediately.
    */
-  public void setCameraPoseRobotSpaceOverride(Pose3d cameraPoseRobotSpace, boolean flush) {
+  public void setCameraPoseRobotSpaceOverride(Pose3d cameraPoseRobotSpace) {
     if (cameraPoseRobotSpace == null) {
       return;
     }
@@ -1522,8 +1213,7 @@ public class Limelight implements AutoCloseable {
         cameraPoseRobotSpace.getZ(),
         Math.toDegrees(cameraPoseRobotSpace.getRotation().getX()),
         Math.toDegrees(cameraPoseRobotSpace.getRotation().getY()),
-        Math.toDegrees(cameraPoseRobotSpace.getRotation().getZ()),
-        flush);
+        Math.toDegrees(cameraPoseRobotSpace.getRotation().getZ()));
   }
 
   /** Clears the camera pose override and flushes NetworkTables. */
@@ -1581,37 +1271,5 @@ public class Limelight implements AutoCloseable {
   /** Flushes the default NetworkTables instance immediately. */
   public static void flushNT() {
     NetworkTableInstance.getDefault().flush();
-  }
-
-  // ---- Geometry utilities ----
-
-  /**
-   * Converts a 6-element [x, y, z, roll, pitch, yaw] array (meters, degrees) to a Pose3d.
-   *
-   * @param inData 6-element pose array (meters, degrees).
-   * @return Equivalent Pose3d, or origin pose if null or short.
-   */
-  public static Pose3d toPose3d(double[] inData) {
-    if (inData == null || inData.length < 6) {
-      return new Pose3d();
-    }
-    return new Pose3d(
-        new Translation3d(inData[0], inData[1], inData[2]),
-        new Rotation3d(
-            Math.toRadians(inData[3]), Math.toRadians(inData[4]), Math.toRadians(inData[5])));
-  }
-
-  /**
-   * Converts a 6-element [x, y, z, roll, pitch, yaw] array (meters, degrees) to a Pose2d.
-   *
-   * @param inData 6-element pose array (meters, degrees).
-   * @return Equivalent Pose2d, or origin pose if null or short.
-   */
-  public static Pose2d toPose2d(double[] inData) {
-    if (inData == null || inData.length < 6) {
-      return new Pose2d();
-    }
-    return new Pose2d(
-        new Translation2d(inData[0], inData[1]), new Rotation2d(Math.toRadians(inData[5])));
   }
 }

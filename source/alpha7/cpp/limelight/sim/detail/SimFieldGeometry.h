@@ -20,26 +20,12 @@
 #include <vector>
 
 #include "limelight/sim/detail/Json.h"
-#include "wpi/math/geometry/Pose3d.hpp"
-#include "wpi/math/geometry/Rotation3d.hpp"
-#include "wpi/math/geometry/Transform3d.hpp"
+#include "limelight/sim/detail/SimFieldMap.h"
 #include "wpi/math/geometry/Translation3d.hpp"
 #include "wpi/units/length.hpp"
 #include "wpi/util/Base64.hpp"
 
 namespace limelight::sim::detail {
-
-/**
- * One AprilTag entry from a field map. The point of interest is an optional
- * offset from the tag center in the tag frame (forward, left, up, in meters).
- */
-struct SimTag {
-  int id = -1;
-  std::string family;
-  double sizeMeters = 0.1651;
-  wpi::math::Pose3d poseFieldCenter;
-  std::vector<double> poi;
-};
 
 /**
  * Field structures as a triangle mesh, read from the optional glbBase64 of a
@@ -64,6 +50,17 @@ class SimFieldGeometry {
 
   std::vector<Mesh> meshes;
   std::vector<std::string> warnings;
+
+  static SimFieldGeometry ParseFieldMap(std::string_view contents) {
+    if (contents.find("glbBase64") == std::string_view::npos) {
+      return SimFieldGeometry{};
+    }
+    JsonValue root = ParseJson(contents);
+    if (!root.is_object()) {
+      return SimFieldGeometry{};
+    }
+    return Parse(root.get_object());
+  }
 
   static SimFieldGeometry Parse(const JsonObject& map) {
     SimFieldGeometry geometry;
@@ -228,7 +225,8 @@ class SimFieldGeometry {
               .RotateBy(tag.poseFieldCenter.Rotation());
       wpi::math::Translation3d from =
           tag.poseFieldCenter.Translation() + normal * 1.0;
-      for (const wpi::math::Translation3d& corner : TagCorners(tag, half)) {
+      for (const wpi::math::Translation3d& corner :
+           SimFieldMap::TagCorners(tag, half)) {
         if (Blocks(from, corner)) {
           problems.push_back("tag " + std::to_string(tag.id) +
                              " is hidden by the field mesh");
@@ -237,26 +235,6 @@ class SimFieldGeometry {
       }
     }
     return problems;
-  }
-
-  static std::array<wpi::math::Translation3d, 4> TagCorners(const SimTag& tag,
-                                                            double half) {
-    const std::array<std::array<double, 3>, 4> offsets{{{0.0, half, -half},
-                                                        {0.0, -half, -half},
-                                                        {0.0, -half, half},
-                                                        {0.0, half, half}}};
-    std::array<wpi::math::Translation3d, 4> out;
-    for (size_t i = 0; i < 4; ++i) {
-      out[i] =
-          tag.poseFieldCenter
-              .TransformBy(wpi::math::Transform3d{
-                  wpi::math::Translation3d{wpi::units::meter_t{offsets[i][0]},
-                                           wpi::units::meter_t{offsets[i][1]},
-                                           wpi::units::meter_t{offsets[i][2]}},
-                  wpi::math::Rotation3d{}})
-              .Translation();
-    }
-    return out;
   }
 
  private:

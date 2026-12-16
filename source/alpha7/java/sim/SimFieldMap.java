@@ -9,31 +9,24 @@ import java.util.List;
 import java.util.Map;
 import org.wpilib.math.geometry.Pose3d;
 import org.wpilib.math.geometry.Rotation3d;
+import org.wpilib.math.geometry.Transform3d;
 import org.wpilib.math.geometry.Translation3d;
 import org.wpilib.math.linalg.Matrix;
 import org.wpilib.math.numbers.N3;
 
 /** A parsed .fmap file: the tags in field-center coordinates and the field size. */
 final class SimFieldMap {
-  /**
-   * One tag from the map. The point of interest is an optional offset from the tag center in the
-   * tag frame: forward out of the face, left, up, in meters. Empty when the map has none.
-   */
   record Tag(int id, String family, double sizeMeters, Pose3d poseFieldCenter, double[] poi) {}
 
   final List<Tag> tags = new ArrayList<>();
   final double fieldLengthMeters;
   final double fieldWidthMeters;
 
-  /** Field structures from the optional glbBase64 mesh. Empty when the map has none. */
-  SimFieldGeometry geometry = new SimFieldGeometry();
-
   private SimFieldMap(double fieldLengthMeters, double fieldWidthMeters) {
     this.fieldLengthMeters = fieldLengthMeters;
     this.fieldWidthMeters = fieldWidthMeters;
   }
 
-  /** Parses .fmap contents. Throws IllegalArgumentException when the file is not a field map. */
   @SuppressWarnings("unchecked")
   static SimFieldMap parse(String contents) {
     Object root = Json.parse(contents);
@@ -43,7 +36,6 @@ final class SimFieldMap {
     Map<String, Object> m = (Map<String, Object>) map;
     SimFieldMap out =
         new SimFieldMap(Json.number(m, "fieldlength", 16.541), Json.number(m, "fieldwidth", 8.069));
-    out.geometry = SimFieldGeometry.parse(m);
     Object fiducials = m.get("fiducials");
     if (!(fiducials instanceof List<?> list)) {
       throw new IllegalArgumentException("field map has no fiducials array");
@@ -74,11 +66,22 @@ final class SimFieldMap {
     return out;
   }
 
-  /**
-   * Orthonormalizes the upper-left 3x3 rotation block of a row-major 4x4 transform so rounded
-   * decimal entries in custom .fmap files do not fail WPILib's strict Rotation3d orthogonality
-   * check.
-   */
+  static Translation3d[] tagCorners(Tag tag, double half) {
+    double[][] offsets = {{0, half, -half}, {0, -half, -half}, {0, -half, half}, {0, half, half}};
+    Translation3d[] out = new Translation3d[4];
+    for (int i = 0; i < 4; i++) {
+      out[i] =
+          tag.poseFieldCenter()
+              .transformBy(
+                  new Transform3d(
+                      new Translation3d(offsets[i][0], offsets[i][1], offsets[i][2]),
+                      new Rotation3d()))
+              .getTranslation();
+    }
+    return out;
+  }
+
+  // Orthonormalize 3x3 block so rounded .fmap entries pass Rotation3d checks.
   private static Matrix<N3, N3> orthonormalizeRotation(double[] transform) {
     double x0 = transform[0];
     double x1 = transform[4];

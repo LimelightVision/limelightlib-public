@@ -42,12 +42,6 @@ var namespacelimelight =
       [ "FORCE_BLINK", "namespacelimelight.html#ad12bbb9877a7f5c12d3b884d9694a8c9a7c4be5c64584605f02f8b27dcf54721f", null ],
       [ "FORCE_ON", "namespacelimelight.html#ad12bbb9877a7f5c12d3b884d9694a8c9a98229e484e8eaf35fafe232b46339924", null ]
     ] ],
-    [ "LoadStatus", "namespacelimelight.html#a2569f2d25f404656f5db5f90ce788d9e", [
-      [ "OK", "namespacelimelight.html#a2569f2d25f404656f5db5f90ce788d9eae0aa021e21dddbd6d8cecec71e9cf564", null ],
-      [ "NO_CONTENTS", "namespacelimelight.html#a2569f2d25f404656f5db5f90ce788d9ea8e223fab53a3fcb8e2767b8d03957026", null ],
-      [ "READ_FAILED", "namespacelimelight.html#a2569f2d25f404656f5db5f90ce788d9ea82fbe87835b941addda10c26ff6e98d6", null ],
-      [ "TOO_LARGE", "namespacelimelight.html#a2569f2d25f404656f5db5f90ce788d9ea5a28a0d6dc6d88bf608c575966a85809", null ]
-    ] ],
     [ "PipelineConfigurationOverrideState", "namespacelimelight.html#a81bd7999a2e707e38898a925114053ea", [
       [ "OFF", "namespacelimelight.html#a81bd7999a2e707e38898a925114053eaa88559a0cfd8250c9d65970cc145c92d4", null ],
       [ "ACTIVE", "namespacelimelight.html#a81bd7999a2e707e38898a925114053eaa18ff74f43da410c5529f7d6fca84f115", null ],
@@ -76,14 +70,6 @@ var namespacelimelight =
       [ "STALE", "namespacelimelight.html#a99f4514031e5c156442101bc5be5688ba4d855a061b3066dc14a3b12ed26b5456", null ],
       [ "DECODE_ERROR", "namespacelimelight.html#a99f4514031e5c156442101bc5be5688bae0b52f1984ce67b81d11ae5698bf39c3", null ]
     ] ],
-    [ "TelemetryMode", "namespacelimelight.html#a08ebb9eedd436cda3c9e8e3e6d954dc3", [
-      [ "OFF", "namespacelimelight.html#a08ebb9eedd436cda3c9e8e3e6d954dc3a88559a0cfd8250c9d65970cc145c92d4", null ],
-      [ "LOG_ONLY", "namespacelimelight.html#a08ebb9eedd436cda3c9e8e3e6d954dc3a1b51d7fd255c794f1d3f9a845c32c6e9", null ],
-      [ "LOG_AND_BROADCAST", "namespacelimelight.html#a08ebb9eedd436cda3c9e8e3e6d954dc3a8dddae94847d4f6f2d2d1384dd2f46e5", null ]
-    ] ],
-    [ "ToPose3d", "namespacelimelight.html#aa4f2adad95f8ec26454fe5dd30762ea2", null ],
-    [ "ToPose2d", "namespacelimelight.html#a2f008cb251d6fcbe614256a619c8935c", null ],
-    [ "kPoseArrayLength", "namespacelimelight.html#a41cd7705b03ad01f93dc4e9ff211c25a", null ],
     [ "NT_TICKS_PER_SECOND", "namespacelimelight.html#a23cf560a925ac7c5db221961deb8eab0", null ],
     [ "kPoseEstimateTypeCount", "namespacelimelight.html#ab7280d82732fb53986a9a15be464614a", null ]
 ];

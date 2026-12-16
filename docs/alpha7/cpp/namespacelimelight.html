@@ -25,7 +25,7 @@
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">LimelightLib 2<span id="projectnumber">&#160;2027.1.6-alpha7</span>
+   <div id="projectname">LimelightLib 2<span id="projectnumber">&#160;2027.1.7-alpha7</span>
    </div>
    <div id="projectbrief">Limelight interface for WPILib C++ projects</div>
   </td>
@@ -94,7 +94,6 @@ $(document).ready(function(){initNavTree('namespacelimelight.html',''); initResi
 <a href="#namespaces">Namespaces</a> &#124;
 <a href="#nested-classes">Classes</a> &#124;
 <a href="#enum-members">Enumerations</a> &#124;
-<a href="#func-members">Functions</a> &#124;
 <a href="#var-members">Variables</a>  </div>
   <div class="headertitle"><div class="title">limelight Namespace Reference</div></div>
 </div><!--header-->
@@ -126,7 +125,7 @@ Classes</h2></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">An AprilTag/fiducial target.  <a href="structlimelight_1_1FiducialTarget.html#details">More...</a><br /></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classlimelight_1_1FieldMap.html">FieldMap</a></td></tr>
-<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Shared .fmap field map for <a class="el" href="classlimelight_1_1Limelight.html#a970e4410d388ae0c0b6267accf32432e" title="Publishes a shared field map for all cameras and flushes NetworkTables.">Limelight::SetSharedMap()</a>.  <a href="classlimelight_1_1FieldMap.html#details">More...</a><br /></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Shared .fmap field map for <a class="el" href="classlimelight_1_1Limelight.html#a970e4410d388ae0c0b6267accf32432e" title="Publishes a shared field map for all cameras.">Limelight::SetSharedMap()</a>.  <a href="classlimelight_1_1FieldMap.html#details">More...</a><br /></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structlimelight_1_1HardwareData.html">HardwareData</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Camera hardware and system stats.  <a href="structlimelight_1_1HardwareData.html#details">More...</a><br /></td></tr>
@@ -153,7 +152,7 @@ Classes</h2></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">A robot pose estimate with the metadata needed for pose-estimator fusion.  <a href="classlimelight_1_1PoseEstimate.html#details">More...</a><br /></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classlimelight_1_1PoseEstimateConfig.html">PoseEstimateConfig</a></td></tr>
-<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Reusable rejection filter and standard-deviation scaling configuration for pose estimates.  <a href="classlimelight_1_1PoseEstimateConfig.html#details">More...</a><br /></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Immutable rejection filter and standard-deviation scaling configuration for pose estimates.  <a href="classlimelight_1_1PoseEstimateConfig.html#details">More...</a><br /></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structlimelight_1_1RetroTarget.html">RetroTarget</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">A color/retroreflective target.  <a href="structlimelight_1_1RetroTarget.html#details">More...</a><br /></td></tr>
@@ -198,13 +197,6 @@ Enumerations</h2></td></tr>
  }</td></tr>
 <tr class="memdesc:ad12bbb9877a7f5c12d3b884d9694a8c9"><td class="mdescLeft">&#160;</td><td class="mdescRight">LED behavior modes.  <a href="namespacelimelight.html#ad12bbb9877a7f5c12d3b884d9694a8c9">More...</a><br /></td></tr>
 <tr class="separator:ad12bbb9877a7f5c12d3b884d9694a8c9"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a2569f2d25f404656f5db5f90ce788d9e" id="r_a2569f2d25f404656f5db5f90ce788d9e"><td class="memItemLeft" align="right" valign="top">enum class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacelimelight.html#a2569f2d25f404656f5db5f90ce788d9e">LoadStatus</a> { <a class="el" href="namespacelimelight.html#a2569f2d25f404656f5db5f90ce788d9eae0aa021e21dddbd6d8cecec71e9cf564">OK</a>
-, <a class="el" href="namespacelimelight.html#a2569f2d25f404656f5db5f90ce788d9ea8e223fab53a3fcb8e2767b8d03957026">NO_CONTENTS</a>
-, <a class="el" href="namespacelimelight.html#a2569f2d25f404656f5db5f90ce788d9ea82fbe87835b941addda10c26ff6e98d6">READ_FAILED</a>
-, <a class="el" href="namespacelimelight.html#a2569f2d25f404656f5db5f90ce788d9ea5a28a0d6dc6d88bf608c575966a85809">TOO_LARGE</a>
- }</td></tr>
-<tr class="memdesc:a2569f2d25f404656f5db5f90ce788d9e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Result of loading a <a class="el" href="classlimelight_1_1PipelineConfiguration.html" title=".vpr pipeline override for Limelight::SetPipelineConfigurationOverride().">limelight::PipelineConfiguration</a> or <a class="el" href="classlimelight_1_1FieldMap.html" title="Shared .fmap field map for Limelight::SetSharedMap().">limelight::FieldMap</a>.  <a href="namespacelimelight.html#a2569f2d25f404656f5db5f90ce788d9e">More...</a><br /></td></tr>
-<tr class="separator:a2569f2d25f404656f5db5f90ce788d9e"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a81bd7999a2e707e38898a925114053ea" id="r_a81bd7999a2e707e38898a925114053ea"><td class="memItemLeft" align="right" valign="top">enum class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacelimelight.html#a81bd7999a2e707e38898a925114053ea">PipelineConfigurationOverrideState</a> { <br />
 &#160;&#160;<a class="el" href="namespacelimelight.html#a81bd7999a2e707e38898a925114053eaa88559a0cfd8250c9d65970cc145c92d4">OFF</a>
 , <a class="el" href="namespacelimelight.html#a81bd7999a2e707e38898a925114053eaa18ff74f43da410c5529f7d6fca84f115">ACTIVE</a>
@@ -243,27 +235,9 @@ Enumerations</h2></td></tr>
  }</td></tr>
 <tr class="memdesc:a99f4514031e5c156442101bc5be5688b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Camera connection and frame health status.  <a href="namespacelimelight.html#a99f4514031e5c156442101bc5be5688b">More...</a><br /></td></tr>
 <tr class="separator:a99f4514031e5c156442101bc5be5688b"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a08ebb9eedd436cda3c9e8e3e6d954dc3" id="r_a08ebb9eedd436cda3c9e8e3e6d954dc3"><td class="memItemLeft" align="right" valign="top">enum class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacelimelight.html#a08ebb9eedd436cda3c9e8e3e6d954dc3">TelemetryMode</a> { <a class="el" href="namespacelimelight.html#a08ebb9eedd436cda3c9e8e3e6d954dc3a88559a0cfd8250c9d65970cc145c92d4">OFF</a>
-, <a class="el" href="namespacelimelight.html#a08ebb9eedd436cda3c9e8e3e6d954dc3a1b51d7fd255c794f1d3f9a845c32c6e9">LOG_ONLY</a>
-, <a class="el" href="namespacelimelight.html#a08ebb9eedd436cda3c9e8e3e6d954dc3a8dddae94847d4f6f2d2d1384dd2f46e5">LOG_AND_BROADCAST</a>
- }</td></tr>
-<tr class="memdesc:a08ebb9eedd436cda3c9e8e3e6d954dc3"><td class="mdescLeft">&#160;</td><td class="mdescRight">Controls where Limelight sends its automatic telemetry.  <a href="namespacelimelight.html#a08ebb9eedd436cda3c9e8e3e6d954dc3">More...</a><br /></td></tr>
-<tr class="separator:a08ebb9eedd436cda3c9e8e3e6d954dc3"><td class="memSeparator" colspan="2">&#160;</td></tr>
-</table><table class="memberdecls">
-<tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="func-members" name="func-members"></a>
-Functions</h2></td></tr>
-<tr class="memitem:aa4f2adad95f8ec26454fe5dd30762ea2" id="r_aa4f2adad95f8ec26454fe5dd30762ea2"><td class="memItemLeft" align="right" valign="top">wpi::math::Pose3d&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacelimelight.html#aa4f2adad95f8ec26454fe5dd30762ea2">ToPose3d</a> (std::span&lt; const double &gt; inData)</td></tr>
-<tr class="memdesc:aa4f2adad95f8ec26454fe5dd30762ea2"><td class="mdescLeft">&#160;</td><td class="mdescRight">Converts a pose array to a Pose3d.  <br /></td></tr>
-<tr class="separator:aa4f2adad95f8ec26454fe5dd30762ea2"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a2f008cb251d6fcbe614256a619c8935c" id="r_a2f008cb251d6fcbe614256a619c8935c"><td class="memItemLeft" align="right" valign="top">wpi::math::Pose2d&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacelimelight.html#a2f008cb251d6fcbe614256a619c8935c">ToPose2d</a> (std::span&lt; const double &gt; inData)</td></tr>
-<tr class="memdesc:a2f008cb251d6fcbe614256a619c8935c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Converts a pose array to a Pose2d.  <br /></td></tr>
-<tr class="separator:a2f008cb251d6fcbe614256a619c8935c"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="var-members" name="var-members"></a>
 Variables</h2></td></tr>
-<tr class="memitem:a41cd7705b03ad01f93dc4e9ff211c25a" id="r_a41cd7705b03ad01f93dc4e9ff211c25a"><td class="memItemLeft" align="right" valign="top">constexpr size_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacelimelight.html#a41cd7705b03ad01f93dc4e9ff211c25a">kPoseArrayLength</a> = 6</td></tr>
-<tr class="memdesc:a41cd7705b03ad01f93dc4e9ff211c25a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Length of a pose array: [x, y, z, roll, pitch, yaw].  <br /></td></tr>
-<tr class="separator:a41cd7705b03ad01f93dc4e9ff211c25a"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a23cf560a925ac7c5db221961deb8eab0" id="r_a23cf560a925ac7c5db221961deb8eab0"><td class="memItemLeft" align="right" valign="top">constexpr double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacelimelight.html#a23cf560a925ac7c5db221961deb8eab0">NT_TICKS_PER_SECOND</a> = 1.0e9</td></tr>
 <tr class="memdesc:a23cf560a925ac7c5db221961deb8eab0"><td class="mdescLeft">&#160;</td><td class="mdescRight">NetworkTables timestamp ticks per second (nanoseconds).  <br /></td></tr>
 <tr class="separator:a23cf560a925ac7c5db221961deb8eab0"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -377,40 +351,6 @@ Variables</h2></td></tr>
 <tr><td class="fieldname"><a id="ad12bbb9877a7f5c12d3b884d9694a8c9a7c4be5c64584605f02f8b27dcf54721f" name="ad12bbb9877a7f5c12d3b884d9694a8c9a7c4be5c64584605f02f8b27dcf54721f"></a>FORCE_BLINK&#160;</td><td class="fielddoc"><p>LEDs forced to blink. </p>
 </td></tr>
 <tr><td class="fieldname"><a id="ad12bbb9877a7f5c12d3b884d9694a8c9a98229e484e8eaf35fafe232b46339924" name="ad12bbb9877a7f5c12d3b884d9694a8c9a98229e484e8eaf35fafe232b46339924"></a>FORCE_ON&#160;</td><td class="fielddoc"><p>LEDs forced on. </p>
-</td></tr>
-</table>
-
-</div>
-</div>
-<a id="a2569f2d25f404656f5db5f90ce788d9e" name="a2569f2d25f404656f5db5f90ce788d9e"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a2569f2d25f404656f5db5f90ce788d9e">&#9670;&#160;</a></span>LoadStatus</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">enum class <a class="el" href="namespacelimelight.html#a2569f2d25f404656f5db5f90ce788d9e">limelight::LoadStatus</a></td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel">strong</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-<p>Result of loading a <a class="el" href="classlimelight_1_1PipelineConfiguration.html" title=".vpr pipeline override for Limelight::SetPipelineConfigurationOverride().">limelight::PipelineConfiguration</a> or <a class="el" href="classlimelight_1_1FieldMap.html" title="Shared .fmap field map for Limelight::SetSharedMap().">limelight::FieldMap</a>. </p>
-<table class="fieldtable">
-<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="a2569f2d25f404656f5db5f90ce788d9eae0aa021e21dddbd6d8cecec71e9cf564" name="a2569f2d25f404656f5db5f90ce788d9eae0aa021e21dddbd6d8cecec71e9cf564"></a>OK&#160;</td><td class="fielddoc"><p>Loaded and within the size cap. </p>
-</td></tr>
-<tr><td class="fieldname"><a id="a2569f2d25f404656f5db5f90ce788d9ea8e223fab53a3fcb8e2767b8d03957026" name="a2569f2d25f404656f5db5f90ce788d9ea8e223fab53a3fcb8e2767b8d03957026"></a>NO_CONTENTS&#160;</td><td class="fielddoc"><p>No contents or no file name were given (empty) </p>
-</td></tr>
-<tr><td class="fieldname"><a id="a2569f2d25f404656f5db5f90ce788d9ea82fbe87835b941addda10c26ff6e98d6" name="a2569f2d25f404656f5db5f90ce788d9ea82fbe87835b941addda10c26ff6e98d6"></a>READ_FAILED&#160;</td><td class="fielddoc"><p>The deploy-directory file could not be read. </p>
-</td></tr>
-<tr><td class="fieldname"><a id="a2569f2d25f404656f5db5f90ce788d9ea5a28a0d6dc6d88bf608c575966a85809" name="a2569f2d25f404656f5db5f90ce788d9ea5a28a0d6dc6d88bf608c575966a85809"></a>TOO_LARGE&#160;</td><td class="fielddoc"><p>The contents exceed the size cap. </p>
 </td></tr>
 </table>
 
@@ -561,122 +501,7 @@ Variables</h2></td></tr>
 
 </div>
 </div>
-<a id="a08ebb9eedd436cda3c9e8e3e6d954dc3" name="a08ebb9eedd436cda3c9e8e3e6d954dc3"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a08ebb9eedd436cda3c9e8e3e6d954dc3">&#9670;&#160;</a></span>TelemetryMode</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">enum class <a class="el" href="namespacelimelight.html#a08ebb9eedd436cda3c9e8e3e6d954dc3">limelight::TelemetryMode</a></td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel">strong</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-<p>Controls where <a class="el" href="classlimelight_1_1Limelight.html" title="Interface to one Limelight camera or Systemcore vision instance over NetworkTables.">Limelight</a> sends its automatic telemetry. </p>
-<table class="fieldtable">
-<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="a08ebb9eedd436cda3c9e8e3e6d954dc3a88559a0cfd8250c9d65970cc145c92d4" name="a08ebb9eedd436cda3c9e8e3e6d954dc3a88559a0cfd8250c9d65970cc145c92d4"></a>OFF&#160;</td><td class="fielddoc"><p>Disables all telemetry publishing and logging. </p>
-</td></tr>
-<tr><td class="fieldname"><a id="a08ebb9eedd436cda3c9e8e3e6d954dc3a1b51d7fd255c794f1d3f9a845c32c6e9" name="a08ebb9eedd436cda3c9e8e3e6d954dc3a1b51d7fd255c794f1d3f9a845c32c6e9"></a>LOG_ONLY&#160;</td><td class="fielddoc"><p>Writes telemetry directly to a WPILib DataLog without publishing over NetworkTables. </p>
-</td></tr>
-<tr><td class="fieldname"><a id="a08ebb9eedd436cda3c9e8e3e6d954dc3a8dddae94847d4f6f2d2d1384dd2f46e5" name="a08ebb9eedd436cda3c9e8e3e6d954dc3a8dddae94847d4f6f2d2d1384dd2f46e5"></a>LOG_AND_BROADCAST&#160;</td><td class="fielddoc"><p>Publishes telemetry over NetworkTables (which DataLogManager records automatically when started). </p>
-</td></tr>
-</table>
-
-</div>
-</div>
-<h2 class="groupheader">Function Documentation</h2>
-<a id="aa4f2adad95f8ec26454fe5dd30762ea2" name="aa4f2adad95f8ec26454fe5dd30762ea2"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#aa4f2adad95f8ec26454fe5dd30762ea2">&#9670;&#160;</a></span>ToPose3d()</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">wpi::math::Pose3d limelight::ToPose3d </td>
-          <td>(</td>
-          <td class="paramtype">std::span&lt; const double &gt;&#160;</td>
-          <td class="paramname"><em>inData</em></td><td>)</td>
-          <td></td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-<p>Converts a pose array to a Pose3d. </p>
-<p>The array has 6 values: [x, y, z, roll, pitch, yaw]. Units are meters and degrees. </p><dl class="section return"><dt>Returns</dt><dd>The pose. Returns an empty Pose3d if the array is not valid </dd></dl>
-
-</div>
-</div>
-<a id="a2f008cb251d6fcbe614256a619c8935c" name="a2f008cb251d6fcbe614256a619c8935c"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a2f008cb251d6fcbe614256a619c8935c">&#9670;&#160;</a></span>ToPose2d()</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">wpi::math::Pose2d limelight::ToPose2d </td>
-          <td>(</td>
-          <td class="paramtype">std::span&lt; const double &gt;&#160;</td>
-          <td class="paramname"><em>inData</em></td><td>)</td>
-          <td></td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-<p>Converts a pose array to a Pose2d. </p>
-<p>The array has 6 values: [x, y, z, roll, pitch, yaw]. Units are meters and degrees. Uses only the x, y, and yaw values. </p><dl class="section return"><dt>Returns</dt><dd>The pose. Returns an empty Pose2d if the array is not valid </dd></dl>
-
-</div>
-</div>
 <h2 class="groupheader">Variable Documentation</h2>
-<a id="a41cd7705b03ad01f93dc4e9ff211c25a" name="a41cd7705b03ad01f93dc4e9ff211c25a"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a41cd7705b03ad01f93dc4e9ff211c25a">&#9670;&#160;</a></span>kPoseArrayLength</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">constexpr size_t limelight::kPoseArrayLength = 6</td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel">inline</span><span class="mlabel">constexpr</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-<p>Length of a pose array: [x, y, z, roll, pitch, yaw]. </p>
-
-</div>
-</div>
 <a id="a23cf560a925ac7c5db221961deb8eab0" name="a23cf560a925ac7c5db221961deb8eab0"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a23cf560a925ac7c5db221961deb8eab0">&#9670;&#160;</a></span>NT_TICKS_PER_SECOND</h2>
 

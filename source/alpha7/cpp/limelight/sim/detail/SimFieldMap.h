@@ -4,6 +4,7 @@
 
 #pragma once
 
+#include <array>
 #include <cmath>
 #include <stdexcept>
 #include <string>
@@ -12,14 +13,26 @@
 #include <vector>
 
 #include "limelight/sim/detail/Json.h"
-#include "limelight/sim/detail/SimFieldGeometry.h"
 #include "wpi/math/geometry/Pose3d.hpp"
 #include "wpi/math/geometry/Rotation3d.hpp"
+#include "wpi/math/geometry/Transform3d.hpp"
 #include "wpi/math/geometry/Translation3d.hpp"
 #include "wpi/math/linalg/EigenCore.hpp"
 #include "wpi/units/length.hpp"
 
 namespace limelight::sim::detail {
+
+/**
+ * One AprilTag entry from a field map. The point of interest is an optional
+ * offset from the tag center in the tag frame (forward, left, up, in meters).
+ */
+struct SimTag {
+  int id = -1;
+  std::string family;
+  double sizeMeters = 0.1651;
+  wpi::math::Pose3d poseFieldCenter;
+  std::vector<double> poi;
+};
 
 /** A parsed .fmap file: the tags in field-center coordinates and field size. */
 struct SimFieldMap {
@@ -28,7 +41,6 @@ struct SimFieldMap {
   std::vector<Tag> tags;
   double fieldLengthMeters = 16.541;
   double fieldWidthMeters = 8.069;
-  SimFieldGeometry geometry;
 
   static SimFieldMap Parse(std::string_view contents) {
     JsonValue root = ParseJson(contents);
@@ -39,7 +51,6 @@ struct SimFieldMap {
     SimFieldMap out;
     out.fieldLengthMeters = JsonNumber(m, "fieldlength", 16.541);
     out.fieldWidthMeters = JsonNumber(m, "fieldwidth", 8.069);
-    out.geometry = SimFieldGeometry::Parse(m);
     const JsonValue* fiducials = JsonFind(m, "fiducials");
     if (fiducials == nullptr || !fiducials->is_array()) {
       throw std::invalid_argument("field map has no fiducials array");
@@ -67,6 +78,26 @@ struct SimFieldMap {
                              JsonString(t, "family", "apriltag3_36h11_classic"),
                              JsonNumber(t, "size", 165.1) / 1000.0, pose,
                              std::move(poi)});
+    }
+    return out;
+  }
+
+  static std::array<wpi::math::Translation3d, 4> TagCorners(const SimTag& tag,
+                                                            double half) {
+    const std::array<std::array<double, 3>, 4> offsets{{{0.0, half, -half},
+                                                        {0.0, -half, -half},
+                                                        {0.0, -half, half},
+                                                        {0.0, half, half}}};
+    std::array<wpi::math::Translation3d, 4> out;
+    for (size_t i = 0; i < 4; ++i) {
+      out[i] =
+          tag.poseFieldCenter
+              .TransformBy(wpi::math::Transform3d{
+                  wpi::math::Translation3d{wpi::units::meter_t{offsets[i][0]},
+                                           wpi::units::meter_t{offsets[i][1]},
+                                           wpi::units::meter_t{offsets[i][2]}},
+                  wpi::math::Rotation3d{}})
+              .Translation();
     }
     return out;
   }

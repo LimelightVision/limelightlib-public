@@ -25,7 +25,7 @@
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">LimelightLib 2<span id="projectnumber">&#160;2027.1.6-alpha7</span>
+   <div id="projectname">LimelightLib 2<span id="projectnumber">&#160;2027.1.7-alpha7</span>
    </div>
    <div id="projectbrief">Limelight interface for WPILib C++ projects</div>
   </td>
@@ -99,17 +99,13 @@ $(document).ready(function(){initNavTree('classlimelight_1_1FieldMap.html',''); 
 </div><!--header-->
 <div class="contents">
 
-<p>Shared .fmap field map for <a class="el" href="classlimelight_1_1Limelight.html#a970e4410d388ae0c0b6267accf32432e" title="Publishes a shared field map for all cameras and flushes NetworkTables.">Limelight::SetSharedMap()</a>.  
+<p>Shared .fmap field map for <a class="el" href="classlimelight_1_1Limelight.html#a970e4410d388ae0c0b6267accf32432e" title="Publishes a shared field map for all cameras.">Limelight::SetSharedMap()</a>.  
  <a href="classlimelight_1_1FieldMap.html#details">More...</a></p>
 
 <p><code>#include &lt;FieldMap.h&gt;</code></p>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
-<tr class="memitem:a6d890e0666f3b11ad2963105a99bbd33" id="r_a6d890e0666f3b11ad2963105a99bbd33"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classlimelight_1_1FieldMap.html#a6d890e0666f3b11ad2963105a99bbd33">IsValid</a> () const</td></tr>
-<tr class="separator:a6d890e0666f3b11ad2963105a99bbd33"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a235bde247c75e34384c530b1acbb2925" id="r_a235bde247c75e34384c530b1acbb2925"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacelimelight.html#a2569f2d25f404656f5db5f90ce788d9e">LoadStatus</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classlimelight_1_1FieldMap.html#a235bde247c75e34384c530b1acbb2925">GetLoadStatus</a> () const</td></tr>
-<tr class="separator:a235bde247c75e34384c530b1acbb2925"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:afa1521d508dc5677c714f04d8523b4bb" id="r_afa1521d508dc5677c714f04d8523b4bb"><td class="memItemLeft" align="right" valign="top">std::string_view&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classlimelight_1_1FieldMap.html#afa1521d508dc5677c714f04d8523b4bb">GetContents</a> () const</td></tr>
 <tr class="separator:afa1521d508dc5677c714f04d8523b4bb"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ac45c0c673fff5f8ce0f84b0fa2582883" id="r_ac45c0c673fff5f8ce0f84b0fa2582883"><td class="memItemLeft" align="right" valign="top">size_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classlimelight_1_1FieldMap.html#ac45c0c673fff5f8ce0f84b0fa2582883">GetSizeBytes</a> () const</td></tr>
@@ -118,7 +114,7 @@ Public Member Functions</h2></td></tr>
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="pub-static-methods" name="pub-static-methods"></a>
 Static Public Member Functions</h2></td></tr>
 <tr class="memitem:a575a3449b42cfd4575b61ee292d74f1a" id="r_a575a3449b42cfd4575b61ee292d74f1a"><td class="memItemLeft" align="right" valign="top">static <a class="el" href="classlimelight_1_1FieldMap.html">FieldMap</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classlimelight_1_1FieldMap.html#a575a3449b42cfd4575b61ee292d74f1a">FromString</a> (std::string_view contents)</td></tr>
-<tr class="memdesc:a575a3449b42cfd4575b61ee292d74f1a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Wraps .fmap contents.  <br /></td></tr>
+<tr class="memdesc:a575a3449b42cfd4575b61ee292d74f1a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Wraps .fmap contents, validating against <a class="el" href="classlimelight_1_1Limelight.html#a4b73c930dfe7c1d41d3189d31f62dbd1" title="Maximum size in bytes of a shared field map.">Limelight::MAX_SHARED_MAP_BYTES</a>.  <br /></td></tr>
 <tr class="separator:a575a3449b42cfd4575b61ee292d74f1a"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:adc9d4b0ef1d74b4dddf3f7613a2a6011" id="r_adc9d4b0ef1d74b4dddf3f7613a2a6011"><td class="memItemLeft" align="right" valign="top">static <a class="el" href="classlimelight_1_1FieldMap.html">FieldMap</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classlimelight_1_1FieldMap.html#adc9d4b0ef1d74b4dddf3f7613a2a6011">FromDeployDirectory</a> (std::string_view deployRelativePath)</td></tr>
 <tr class="memdesc:adc9d4b0ef1d74b4dddf3f7613a2a6011"><td class="mdescLeft">&#160;</td><td class="mdescRight">Loads an .fmap file relative to the robot deploy directory (adds .fmap if omitted).  <br /></td></tr>
@@ -130,7 +126,7 @@ Friends</h2></td></tr>
 <tr class="separator:ac8b328600e13866fc9f718d7810f3e25"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
-<div class="textblock"><p>Shared .fmap field map for <a class="el" href="classlimelight_1_1Limelight.html#a970e4410d388ae0c0b6267accf32432e" title="Publishes a shared field map for all cameras and flushes NetworkTables.">Limelight::SetSharedMap()</a>. </p>
+<div class="textblock"><p>Shared .fmap field map for <a class="el" href="classlimelight_1_1Limelight.html#a970e4410d388ae0c0b6267accf32432e" title="Publishes a shared field map for all cameras.">Limelight::SetSharedMap()</a>. </p>
 </div><h2 class="groupheader">Member Function Documentation</h2>
 <a id="a575a3449b42cfd4575b61ee292d74f1a" name="a575a3449b42cfd4575b61ee292d74f1a"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a575a3449b42cfd4575b61ee292d74f1a">&#9670;&#160;</a></span>FromString()</h2>
@@ -156,15 +152,20 @@ Friends</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p>Wraps .fmap contents. </p>
-<p>Checks the <a class="el" href="classlimelight_1_1Limelight.html#a4b73c930dfe7c1d41d3189d31f62dbd1" title="Maximum size in bytes of a shared field map.">Limelight::MAX_SHARED_MAP_BYTES</a> size cap one time.</p>
+<p>Wraps .fmap contents, validating against <a class="el" href="classlimelight_1_1Limelight.html#a4b73c930dfe7c1d41d3189d31f62dbd1" title="Maximum size in bytes of a shared field map.">Limelight::MAX_SHARED_MAP_BYTES</a>. </p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramname">contents</td><td>The .fmap field map file contents </td></tr>
+    <tr><td class="paramname">contents</td><td>The .fmap field map file contents. </td></tr>
   </table>
   </dd>
 </dl>
-<dl class="section return"><dt>Returns</dt><dd>The wrapped field map. Not valid when the contents are empty or too large </dd></dl>
+<dl class="section return"><dt>Returns</dt><dd>The wrapped field map. </dd></dl>
+<dl class="exception"><dt>Exceptions</dt><dd>
+  <table class="exception">
+    <tr><td class="paramname">std::invalid_argument</td><td>if contents is empty or exceeds <a class="el" href="classlimelight_1_1Limelight.html#a4b73c930dfe7c1d41d3189d31f62dbd1" title="Maximum size in bytes of a shared field map.">Limelight::MAX_SHARED_MAP_BYTES</a> bytes. </td></tr>
+  </table>
+  </dd>
+</dl>
 
 </div>
 </div>
@@ -193,58 +194,20 @@ Friends</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Loads an .fmap file relative to the robot deploy directory (adds .fmap if omitted). </p>
-
-</div>
-</div>
-<a id="a6d890e0666f3b11ad2963105a99bbd33" name="a6d890e0666f3b11ad2963105a99bbd33"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a6d890e0666f3b11ad2963105a99bbd33">&#9670;&#160;</a></span>IsValid()</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">bool limelight::FieldMap::IsValid </td>
-          <td>(</td>
-          <td class="paramname"></td><td>)</td>
-          <td> const</td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-<dl class="section return"><dt>Returns</dt><dd>True if this holds a usable field map </dd></dl>
-
-</div>
-</div>
-<a id="a235bde247c75e34384c530b1acbb2925" name="a235bde247c75e34384c530b1acbb2925"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a235bde247c75e34384c530b1acbb2925">&#9670;&#160;</a></span>GetLoadStatus()</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname"><a class="el" href="namespacelimelight.html#a2569f2d25f404656f5db5f90ce788d9e">LoadStatus</a> limelight::FieldMap::GetLoadStatus </td>
-          <td>(</td>
-          <td class="paramname"></td><td>)</td>
-          <td> const</td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-<dl class="section return"><dt>Returns</dt><dd>Why this field map is or is not usable </dd></dl>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">deployRelativePath</td><td>Relative path in the deploy directory. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>Loaded field map. </dd></dl>
+<dl class="exception"><dt>Exceptions</dt><dd>
+  <table class="exception">
+    <tr><td class="paramname">std::invalid_argument</td><td>if the path is empty or absolute, or the file is empty or exceeds <a class="el" href="classlimelight_1_1Limelight.html#a4b73c930dfe7c1d41d3189d31f62dbd1" title="Maximum size in bytes of a shared field map.">Limelight::MAX_SHARED_MAP_BYTES</a> bytes. </td></tr>
+    <tr><td class="paramname">std::runtime_error</td><td>if the file cannot be read. </td></tr>
+  </table>
+  </dd>
+</dl>
 
 </div>
 </div>
@@ -270,7 +233,7 @@ Friends</h2></td></tr>
   </tr>
 </table>
 </div><div class="memdoc">
-<dl class="section return"><dt>Returns</dt><dd>The field map file contents, or an empty string when this instance is not valid. </dd></dl>
+<dl class="section return"><dt>Returns</dt><dd>The field map file contents. </dd></dl>
 
 </div>
 </div>
@@ -296,7 +259,7 @@ Friends</h2></td></tr>
   </tr>
 </table>
 </div><div class="memdoc">
-<dl class="section return"><dt>Returns</dt><dd>The field map's size in bytes, or 0 when invalid </dd></dl>
+<dl class="section return"><dt>Returns</dt><dd>The field map's size in bytes. </dd></dl>
 
 </div>
 </div>

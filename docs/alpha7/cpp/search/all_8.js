@@ -7,7 +7,7 @@ var searchData=
   ['imudata_2eh_4',['IMUData.h',['../IMUData_8h.html',1,'']]],
   ['imumode_5',['imumode',['../structlimelight_1_1RobotOrientationData.html#af916f68b76a15915028310497d4203f3',1,'limelight::RobotOrientationData::imuMode'],['../namespacelimelight.html#a455b1b33a8e4588648a5c371331464aa',1,'limelight::IMUMode']]],
   ['imumode_2eh_6',['IMUMode.h',['../IMUMode_8h.html',1,'']]],
-  ['innomaker_5fov9281_5fusb_7',['INNOMAKER_OV9281_USB',['../classlimelight_1_1sim_1_1Hardware.html#a1577ab8c8fe18505ad912d1845f9496b',1,'limelight::sim::Hardware']]],
+  ['innomaker_5fov9281_5fusb_7',['INNOMAKER_OV9281_USB',['../classlimelight_1_1sim_1_1LimelightHardware.html#a7e5ecfcccf896bf1392679e0a6ca28b4',1,'limelight::sim::LimelightHardware']]],
   ['internal_8',['INTERNAL',['../namespacelimelight.html#a455b1b33a8e4588648a5c371331464aaa182fa1c42a2468f8488e6dcf75a81b81',1,'limelight']]],
   ['internal_5fexternal_5fassist_9',['INTERNAL_EXTERNAL_ASSIST',['../namespacelimelight.html#a455b1b33a8e4588648a5c371331464aaa77c5597f1a3c0da4b6137e1c9821363d',1,'limelight']]],
   ['internal_5fmt1_5fassist_10',['INTERNAL_MT1_ASSIST',['../namespacelimelight.html#a455b1b33a8e4588648a5c371331464aaa9f593a23b113f1d30a380745781a8809',1,'limelight']]],
@@ -16,8 +16,5 @@ var searchData=
   ['isconnected_13',['IsConnected',['../classlimelight_1_1Limelight.html#aa61f797c7b131f3c6059d893b994985d',1,'limelight::Limelight']]],
   ['iscounter_14',['isCounter',['../structlimelight_1_1OCRTarget.html#a8bb27daeb3de1d98f42e747bcf96c844',1,'limelight::OCRTarget']]],
   ['ismt2_15',['IsMT2',['../classlimelight_1_1PoseEstimate.html#ac8bc03122f92b7c3b3756a7967c95ef9',1,'limelight::PoseEstimate']]],
-  ['ispipelineconfigurationoverrideenabled_16',['IsPipelineConfigurationOverrideEnabled',['../classlimelight_1_1Limelight.html#ac8481eb13ff4dccd45eaeb12ea5335bd',1,'limelight::Limelight']]],
-  ['issharedmapactive_17',['IsSharedMapActive',['../classlimelight_1_1Limelight.html#a647d682727c7d560cadeb0cad3a32ee2',1,'limelight::Limelight']]],
-  ['isusingcustomcalibration_18',['IsUsingCustomCalibration',['../classlimelight_1_1Limelight.html#a81daef22ef9cc6a2424571154e84f081',1,'limelight::Limelight']]],
-  ['isvalid_19',['isvalid',['../classlimelight_1_1FieldMap.html#a6d890e0666f3b11ad2963105a99bbd33',1,'limelight::FieldMap::IsValid()'],['../classlimelight_1_1PipelineConfiguration.html#a073fdd87caf7b25e499d36879d65f06d',1,'limelight::PipelineConfiguration::IsValid()'],['../classlimelight_1_1PoseEstimate.html#a58fb40bc724a92452e80d0529bc01e42',1,'limelight::PoseEstimate::IsValid()']]]
+  ['isvalid_16',['IsValid',['../classlimelight_1_1PoseEstimate.html#a58fb40bc724a92452e80d0529bc01e42',1,'limelight::PoseEstimate']]]
 ];

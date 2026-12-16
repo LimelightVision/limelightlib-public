@@ -6,8 +6,7 @@ package com.limelightvision;
 
 /** Rewind buffer state. */
 public class RewindData {
-  /** Creates an empty RewindData. */
-  public RewindData() {}
+  RewindData() {}
 
   /** True if rewind recording is enabled. */
   public boolean enabled;

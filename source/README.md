@@ -1,13 +1,8 @@
 # LimelightLib portable sources
 
-These are the library files behind the LimelightLib vendordep, one folder per
-WPILib train. Prefer the vendordep. Use these files only when you need to
-modify the library or cannot use vendordeps.
-
-| Folder | WPILib | NetworkTables timestamps |
-|---|---|---|
-| `alpha7/` | 2027 alpha-7 and newer | nanoseconds |
-| `alpha5-6/` | 2027 alpha-5 and alpha-6 | microseconds |
+These are the library files behind the LimelightLib vendordep (WPILib 2027
+alpha-7 and newer, under `alpha7/`). Prefer the vendordep. Use these files only
+when you need to modify the library or cannot use vendordeps.
 
 ## Java
 

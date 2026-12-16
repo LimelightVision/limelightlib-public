@@ -20,14 +20,12 @@
 #include "limelight/DownscaleOverride.h"
 #include "limelight/FiducialTarget.h"
 #include "limelight/FieldMap.h"
-#include "limelight/Geometry.h"
 #include "limelight/HardwareData.h"
 #include "limelight/IMUData.h"
 #include "limelight/IMUMode.h"
 #include "limelight/LEDMode.h"
 #include "limelight/LimelightResults.h"
 #include "limelight/LimelightTarget.h"
-#include "limelight/LoadStatus.h"
 #include "limelight/OCRTarget.h"
 #include "limelight/PipelineConfiguration.h"
 #include "limelight/PipelineConfigurationOverrideState.h"
@@ -39,12 +37,11 @@
 #include "limelight/RobotOrientationData.h"
 #include "limelight/SharedMapState.h"
 #include "limelight/Status.h"
-#include "limelight/TelemetryMode.h"
-#include "wpi/datalog/DataLog.hpp"
 #include "wpi/math/geometry/Pose3d.hpp"
 #include "wpi/math/geometry/Rotation2d.hpp"
 #include "wpi/math/geometry/Translation3d.hpp"
 #include "wpi/nt/RawTopic.hpp"
+#include "wpi/telemetry/TelemetryLoggable.hpp"
 #include "wpi/units/angle.hpp"
 #include "wpi/units/angular_velocity.hpp"
 #include "wpi/units/length.hpp"
@@ -57,7 +54,7 @@ namespace limelight {
  * NetworkTables. All 3D data uses right-handed NWU (x forward, y left, z up).
  * Use from a single thread (the robot loop).
  */
-class Limelight {
+class Limelight : public wpi::telemetry::TelemetryLoggable {
  public:
   /** Default stale frame threshold. */
   static constexpr wpi::units::second_t STALE_FRAME_SECONDS{0.25};
@@ -80,9 +77,6 @@ class Limelight {
   /** Systemcore USB port 3 vision instance name. */
   static constexpr std::string_view SYSTEMCORE_USB3 = "limelightsc3";
 
-  /** Root telemetry table (`limelight_telemetry/<name>/`). */
-  static constexpr std::string_view TELEMETRY_TABLE = "limelight_telemetry";
-
   /** Creates an interface to the default "limelight" camera. */
   Limelight();
 
@@ -104,8 +98,8 @@ class Limelight {
   Limelight(Limelight&&) noexcept;
   Limelight& operator=(Limelight&&) noexcept;
 
-  /** Releases NetworkTables subscriptions and unpublishes telemetry topics. */
-  ~Limelight();
+  /** Releases NetworkTables subscriptions and publishers. */
+  ~Limelight() override;
 
   /** Sets the maximum frame age before GetStatus() reports Status::STALE. */
   Limelight& WithStaleFrameThreshold(wpi::units::second_t seconds);
@@ -117,19 +111,18 @@ class Limelight {
   Limelight& WithPoseEstimateConfigMT2(const PoseEstimateConfig& config);
 
   /**
-   * Sets the automatic telemetry mode under TELEMETRY_TABLE. In
-   * TelemetryMode::LOG_ONLY, writes to wpi::DataLogManager::GetLog() (which
-   * starts DataLogManager if not already started); use
-   * WithTelemetry(wpi::log::DataLog&) to write directly without touching
-   * DataLogManager.
+   * Sets the telemetry path used by LogTelemetry() (default
+   * `limelight/<name>`).
+   *
+   * @throws std::invalid_argument if path is empty.
    */
-  Limelight& WithTelemetry(TelemetryMode mode);
+  Limelight& WithTelemetryPath(std::string_view path);
 
-  /**
-   * Switches telemetry to TelemetryMode::LOG_ONLY writing directly to the given
-   * DataLog without starting DataLogManager. The log must outlive this camera.
+  /** Logs this camera to WPILib Telemetry under its configured telemetry path.
    */
-  Limelight& WithTelemetry(wpi::log::DataLog& log);
+  void LogTelemetry() const;
+
+  void LogTo(wpi::telemetry::TelemetryTable& table) const override;
 
   /** Returns the camera's NetworkTables name. */
   const std::string& GetName() const;
@@ -167,63 +160,6 @@ class Limelight {
    */
   bool IsConnected() const;
 
-  /** Returns true if connected with a fresh frame and at least one target. */
-  bool HasTarget() const;
-
-  /** Returns horizontal offset from crosshair to primary target. */
-  wpi::units::degree_t GetTX() const;
-
-  /** Returns vertical offset from crosshair to primary target. */
-  wpi::units::degree_t GetTY() const;
-
-  /** Returns horizontal offset from principal pixel to primary target. */
-  wpi::units::degree_t GetTXNoCrosshair() const;
-
-  /** Returns vertical offset from principal pixel to primary target. */
-  wpi::units::degree_t GetTYNoCrosshair() const;
-
-  /** Returns primary target area as a percentage of the image (0-100). */
-  double GetTargetAreaPercent() const;
-
-  /** Returns 3D distance from camera to primary fiducial target, or 0. */
-  wpi::units::meter_t GetTargetDistance() const;
-
-  /** Returns the primary AprilTag ID, or -1 if none. */
-  int GetPrimaryTagId() const;
-
-  /** Returns the total number of detected targets in the latest frame. */
-  int GetTargetCount() const;
-
-  /** Returns the active pipeline index (0-9), or -1 before the first frame. */
-  int GetCurrentPipelineIndex() const;
-
-  /** Returns the active pipeline type string (e.g. "pipe_fiducial"). */
-  std::string GetCurrentPipelineType() const;
-
-  /** Returns targeting/pipeline latency. */
-  wpi::units::millisecond_t GetTargetingLatency() const;
-
-  /** Returns capture latency. */
-  wpi::units::millisecond_t GetCaptureLatency() const;
-
-  /** Returns IMU state from the latest frame. */
-  IMUData GetIMUData() const;
-
-  /** Returns camera frame rate in frames per second. */
-  double GetFPS() const;
-
-  /** Returns hardware/system telemetry from the latest frame. */
-  HardwareData GetHardwareData() const;
-
-  /** Returns active camera intrinsics scaled to the processing resolution. */
-  CameraIntrinsics GetCameraIntrinsics() const;
-
-  /** Returns true if the camera is using a custom uploaded calibration. */
-  bool IsUsingCustomCalibration() const;
-
-  /** Returns data published by a Python SnapScript via llpython. */
-  std::vector<double> GetPythonScriptData() const;
-
   // ---- Pose Estimates ----
 
   /**
@@ -249,7 +185,7 @@ class Limelight {
 
   /**
    * Consumes the frame queue and returns only pose estimates that passed
-   * validation and filtering (oldest first).
+   * validation and filtering, sorted by capture timestamp (oldest first).
    */
   std::vector<PoseEstimate> ReadAcceptedPoseEstimates(PoseEstimateType type);
 
@@ -262,52 +198,32 @@ class Limelight {
   /** Consumes and returns all buffered raw envelopes without decoding. */
   std::vector<wpi::nt::TimestampedRaw> ReadRawFrameQueue();
 
-  /** Returns the 3D robot pose for the given estimate type. */
-  wpi::math::Pose3d GetRobotPose(PoseEstimateType type) const;
-
-  /** Returns the camera pose in robot space. */
-  wpi::math::Pose3d GetCameraPoseRobotSpace() const;
-
   /** Builds and filters a pose estimate of the given type from one frame. */
   PoseEstimate GetPoseEstimate(PoseEstimateType type,
                                const LimelightResults& results) const;
 
   // ---- Control ----
 
-  /** Switches to the given pipeline index (0-9). */
+  /** Switches to the given pipeline index (0-9) and flushes NetworkTables. */
   void SetPipelineIndex(int pipelineIndex);
 
-  /**
-   * Publishes a pipeline configuration override and flushes NetworkTables.
-   * Invalid configurations are ignored with a warning.
-   */
+  /** Publishes a pipeline configuration override and flushes NetworkTables. */
   void SetPipelineConfigurationOverride(const PipelineConfiguration& config,
                                         bool enable = true);
 
   /** Clears the pipeline configuration override and flushes NetworkTables. */
   void ClearPipelineConfigurationOverride();
 
-  /** Enables or disables the published pipeline configuration override. */
+  /**
+   * Enables or disables the published pipeline configuration override and
+   * flushes NetworkTables.
+   */
   void SetUsePipelineConfigurationOverride(bool use);
 
-  /** Returns true if the camera reports the pipeline override is active. */
-  bool IsPipelineConfigurationOverrideEnabled() const;
-
-  /** Returns the pipeline configuration override state from the latest frame.
-   */
-  PipelineConfigurationOverrideState GetPipelineConfigurationOverrideState()
-      const;
-
-  /** Returns true if the camera is localizing with the shared field map. */
-  bool IsSharedMapActive() const;
-
-  /** Returns the shared field map state from the latest frame. */
-  SharedMapState GetSharedMapState() const;
-
-  /** Publishes a shared field map for all cameras and flushes NetworkTables. */
+  /** Publishes a shared field map for all cameras. */
   static void SetSharedMap(const FieldMap& fieldMap);
 
-  /** Clears the shared field map and flushes NetworkTables. */
+  /** Clears the shared field map. */
   static void ClearSharedMap();
 
   /** Sets the priority AprilTag ID for targeting. */
@@ -344,23 +260,22 @@ class Limelight {
   void ClearFiducial3DOffsetOverride();
 
   /**
-   * Sets this camera's individual robot yaw for MegaTag2 and opts it out of
-   * SetSharedRobotOrientation(). Prefer SetSharedRobotOrientation() on most
-   * robots.
+   * Sets this camera's individual robot yaw for MegaTag2, opts it out of
+   * SetSharedRobotOrientation(), and flushes NetworkTables. Prefer
+   * SetSharedRobotOrientation() on most robots.
    */
-  void SetRobotOrientation(wpi::units::degree_t yaw, bool flush);
+  void SetRobotOrientation(wpi::units::degree_t yaw);
 
   /**
-   * Sets this camera's individual full robot orientation for MegaTag2 and opts
-   * it out of SetSharedRobotOrientation().
+   * Sets this camera's individual full robot orientation for MegaTag2, opts it
+   * out of SetSharedRobotOrientation(), and flushes NetworkTables.
    */
   void SetRobotOrientation(wpi::units::degree_t yaw,
                            wpi::units::degrees_per_second_t yawRate,
                            wpi::units::degree_t pitch,
                            wpi::units::degrees_per_second_t pitchRate,
                            wpi::units::degree_t roll,
-                           wpi::units::degrees_per_second_t rollRate,
-                           bool flush);
+                           wpi::units::degrees_per_second_t rollRate);
 
   /** Sets whether this camera follows SetSharedRobotOrientation(). */
   void SetUseSharedOrientation(bool useShared);
@@ -407,19 +322,21 @@ class Limelight {
   /** Clears the AprilTag downscaling override. */
   void ClearFiducialDownscalingOverride();
 
-  /** Overrides the camera pose in robot space. All zeros clears the override.
+  /** Overrides the camera pose in robot space and flushes NetworkTables. All
+   * zeros clears the override.
    */
   void SetCameraPoseRobotSpaceOverride(wpi::units::meter_t forward,
                                        wpi::units::meter_t left,
                                        wpi::units::meter_t up,
                                        wpi::units::degree_t roll,
                                        wpi::units::degree_t pitch,
-                                       wpi::units::degree_t yaw, bool flush);
+                                       wpi::units::degree_t yaw);
 
-  /** Overrides the camera pose in robot space. All zeros clears the override.
+  /** Overrides the camera pose in robot space and flushes NetworkTables. All
+   * zeros clears the override.
    */
   void SetCameraPoseRobotSpaceOverride(
-      const wpi::math::Pose3d& cameraPoseRobotSpace, bool flush);
+      const wpi::math::Pose3d& cameraPoseRobotSpace);
 
   /** Clears the camera pose override and flushes NetworkTables. */
   void ClearCameraPoseRobotSpaceOverride();

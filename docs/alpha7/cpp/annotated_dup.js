@@ -2,7 +2,7 @@ var annotated_dup =
 [
     [ "limelight", "namespacelimelight.html", [
       [ "sim", "namespacelimelight_1_1sim.html", [
-        [ "Hardware", "classlimelight_1_1sim_1_1Hardware.html", "classlimelight_1_1sim_1_1Hardware" ],
+        [ "LimelightHardware", "classlimelight_1_1sim_1_1LimelightHardware.html", "classlimelight_1_1sim_1_1LimelightHardware" ],
         [ "LimelightSim", "classlimelight_1_1sim_1_1LimelightSim.html", "classlimelight_1_1sim_1_1LimelightSim" ]
       ] ],
       [ "BarcodeTarget", "structlimelight_1_1BarcodeTarget.html", "structlimelight_1_1BarcodeTarget" ],

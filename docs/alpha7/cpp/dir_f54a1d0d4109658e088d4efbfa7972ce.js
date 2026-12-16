@@ -9,7 +9,6 @@ var dir_f54a1d0d4109658e088d4efbfa7972ce =
     [ "DownscaleOverride.h", "DownscaleOverride_8h.html", "DownscaleOverride_8h" ],
     [ "FiducialTarget.h", "FiducialTarget_8h.html", "FiducialTarget_8h" ],
     [ "FieldMap.h", "FieldMap_8h.html", "FieldMap_8h" ],
-    [ "Geometry.h", "Geometry_8h.html", "Geometry_8h" ],
     [ "HardwareData.h", "HardwareData_8h.html", "HardwareData_8h" ],
     [ "IMUData.h", "IMUData_8h.html", "IMUData_8h" ],
     [ "IMUMode.h", "IMUMode_8h.html", "IMUMode_8h" ],
@@ -17,7 +16,6 @@ var dir_f54a1d0d4109658e088d4efbfa7972ce =
     [ "Limelight.h", "limelight_2Limelight_8h.html", "limelight_2Limelight_8h" ],
     [ "LimelightResults.h", "LimelightResults_8h.html", "LimelightResults_8h" ],
     [ "LimelightTarget.h", "LimelightTarget_8h.html", "LimelightTarget_8h" ],
-    [ "LoadStatus.h", "LoadStatus_8h.html", "LoadStatus_8h" ],
     [ "OCRTarget.h", "OCRTarget_8h.html", "OCRTarget_8h" ],
     [ "PipelineConfiguration.h", "PipelineConfiguration_8h.html", "PipelineConfiguration_8h" ],
     [ "PipelineConfigurationOverrideState.h", "PipelineConfigurationOverrideState_8h.html", "PipelineConfigurationOverrideState_8h" ],
@@ -28,6 +26,5 @@ var dir_f54a1d0d4109658e088d4efbfa7972ce =
     [ "RewindData.h", "RewindData_8h.html", "RewindData_8h" ],
     [ "RobotOrientationData.h", "RobotOrientationData_8h.html", "RobotOrientationData_8h" ],
     [ "SharedMapState.h", "SharedMapState_8h.html", "SharedMapState_8h" ],
-    [ "Status.h", "Status_8h.html", "Status_8h" ],
-    [ "TelemetryMode.h", "TelemetryMode_8h.html", "TelemetryMode_8h" ]
+    [ "Status.h", "Status_8h.html", "Status_8h" ]
 ];
