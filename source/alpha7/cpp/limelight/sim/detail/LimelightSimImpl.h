@@ -189,13 +189,13 @@ struct LimelightSim::Impl {
                : fallback;
   }
 
-  bool Update(const wpi::math::Pose2d& robotPose) {
-    return Update(wpi::math::Pose3d{robotPose});
+  void Update(const wpi::math::Pose2d& robotPose) {
+    Update(wpi::math::Pose3d{robotPose});
   }
 
-  bool Update(const wpi::math::Pose3d& robotPose) {
+  void Update(const wpi::math::Pose3d& robotPose) {
     if (!IsFinitePose(robotPose)) {
-      return false;
+      return;
     }
     int64_t nowTicks = wpi::nt::Now();
     double nowSeconds = static_cast<double>(nowTicks) / NT_TICKS_PER_SECOND;
@@ -209,19 +209,19 @@ struct LimelightSim::Impl {
     double period =
         static_cast<double>(throttle + 1) / std::max(1.0, m_frameRateHz);
     if (nowSeconds - m_lastFrameSeconds < period) {
-      return false;
+      return;
     }
     double dt = std::isfinite(m_lastFrameSeconds)
                     ? (nowSeconds - m_lastFrameSeconds)
                     : period;
     m_lastFrameSeconds = nowSeconds;
     if (!m_connected || nowSeconds < m_disconnectedUntilSeconds) {
-      return false;
+      return;
     }
     if (m_disconnectsPerSecond > 0.0 &&
         NextDouble() < 1.0 - std::exp(-m_disconnectsPerSecond * dt)) {
       m_disconnectedUntilSeconds = nowSeconds + m_reconnectSeconds;
-      return false;
+      return;
     }
     ++m_frameIndex;
 
@@ -256,7 +256,6 @@ struct LimelightSim::Impl {
     m_payloadsPublisher.Set(payloads);
     m_codePipelineEnabledPublisher.Set(m_overrideActive ? 1 : 0);
     PublishBasicTargeting(frame);
-    return true;
   }
 
   void RecordPoseSample(double timeSeconds, const wpi::math::Pose3d& pose) {
@@ -385,12 +384,10 @@ struct LimelightSim::Impl {
 
   wpi::math::Pose3d CurrentCameraPose() {
     std::vector<double> published = m_cameraPoseSubscriber.Get();
-    bool allZero =
-        std::ranges::all_of(published, [](double v) { return v == 0.0; });
     if (published.size() >= 6 &&
         std::ranges::all_of(published,
                             [](double v) { return std::isfinite(v); }) &&
-        !allZero) {
+        !IsZero(published)) {
       return wpi::math::Pose3d{
           wpi::math::Translation3d{wpi::units::meter_t{published[0]},
                                    wpi::units::meter_t{published[1]},
@@ -1352,18 +1349,23 @@ inline LimelightSim& LimelightSim::WithPixelNoise(double pixels) {
   return *this;
 }
 
-inline LimelightSim& LimelightSim::WithLatency(
-    wpi::units::millisecond_t captureMin, wpi::units::millisecond_t captureMax,
-    wpi::units::millisecond_t targetingMin,
-    wpi::units::millisecond_t targetingMax) {
-  double cMin = captureMin.value();
-  double cMax = captureMax.value();
-  m_impl->m_captureLatencyMinMs = std::max(0.0, std::min(cMin, cMax));
-  m_impl->m_captureLatencyMaxMs = std::max(0.0, std::max(cMin, cMax));
-  double tMin = targetingMin.value();
-  double tMax = targetingMax.value();
-  m_impl->m_targetingLatencyMinMs = std::max(0.0, std::min(tMin, tMax));
-  m_impl->m_targetingLatencyMaxMs = std::max(0.0, std::max(tMin, tMax));
+inline LimelightSim& LimelightSim::WithCaptureLatency(
+    wpi::units::millisecond_t minLatency,
+    wpi::units::millisecond_t maxLatency) {
+  double lo = minLatency.value();
+  double hi = maxLatency.value();
+  m_impl->m_captureLatencyMinMs = std::max(0.0, std::min(lo, hi));
+  m_impl->m_captureLatencyMaxMs = std::max(0.0, std::max(lo, hi));
+  return *this;
+}
+
+inline LimelightSim& LimelightSim::WithTargetingLatency(
+    wpi::units::millisecond_t minLatency,
+    wpi::units::millisecond_t maxLatency) {
+  double lo = minLatency.value();
+  double hi = maxLatency.value();
+  m_impl->m_targetingLatencyMinMs = std::max(0.0, std::min(lo, hi));
+  m_impl->m_targetingLatencyMaxMs = std::max(0.0, std::max(lo, hi));
   return *this;
 }
 

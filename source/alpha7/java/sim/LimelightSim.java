@@ -40,8 +40,10 @@ import org.wpilib.telemetry.TelemetryTable;
 
 /**
  * Simulated Limelight camera for desktop simulation. Publishes {@code results_msgpack} envelopes
- * and reads the same NetworkTables control keys as a physical camera. Only AprilTag pipelines are
- * simulated; other pipeline types report no targets.
+ * and reads the same NetworkTables control keys as a physical camera. Timing uses WPILib's
+ * simulated NetworkTables/HAL clock, so {@code SimHooks.pauseTiming()} and {@code
+ * SimHooks.stepTiming()} advance frames deterministically. Only AprilTag pipelines are simulated;
+ * other pipeline types report no targets.
  */
 public final class LimelightSim implements AutoCloseable, TelemetryLoggable {
   private static final double TAG_HALF_SIZE_FALLBACK = 0.1651 / 2;
@@ -276,7 +278,7 @@ public final class LimelightSim implements AutoCloseable, TelemetryLoggable {
    * @param meters Maximum detection range in meters.
    * @return This instance for chaining.
    */
-  public LimelightSim withMaxRange(double meters) {
+  public LimelightSim withMaxRangeMeters(double meters) {
     maxRangeMeters = Math.max(0.1, meters);
     return this;
   }
@@ -287,7 +289,7 @@ public final class LimelightSim implements AutoCloseable, TelemetryLoggable {
    * @param degrees Maximum viewing angle in degrees.
    * @return This instance for chaining.
    */
-  public LimelightSim withMaxViewAngle(double degrees) {
+  public LimelightSim withMaxViewAngleDegrees(double degrees) {
     maxViewAngleDegrees = Math.clamp(degrees, 0.0, 90.0);
     return this;
   }
@@ -304,31 +306,39 @@ public final class LimelightSim implements AutoCloseable, TelemetryLoggable {
   }
 
   /**
-   * Sets capture and targeting latency ranges in ms (defaults 4-8 and 10-25).
+   * Sets the capture latency range in milliseconds (default 4-8 ms).
    *
-   * @param captureMinMs Minimum capture latency in milliseconds.
-   * @param captureMaxMs Maximum capture latency in milliseconds.
-   * @param targetingMinMs Minimum targeting latency in milliseconds.
-   * @param targetingMaxMs Maximum targeting latency in milliseconds.
+   * @param minMillis Minimum capture latency in milliseconds.
+   * @param maxMillis Maximum capture latency in milliseconds.
    * @return This instance for chaining.
    */
-  public LimelightSim withLatency(
-      double captureMinMs, double captureMaxMs, double targetingMinMs, double targetingMaxMs) {
-    captureLatencyMinMs = Math.max(0.0, Math.min(captureMinMs, captureMaxMs));
-    captureLatencyMaxMs = Math.max(0.0, Math.max(captureMinMs, captureMaxMs));
-    targetingLatencyMinMs = Math.max(0.0, Math.min(targetingMinMs, targetingMaxMs));
-    targetingLatencyMaxMs = Math.max(0.0, Math.max(targetingMinMs, targetingMaxMs));
+  public LimelightSim withCaptureLatencyMillis(double minMillis, double maxMillis) {
+    captureLatencyMinMs = Math.max(0.0, Math.min(minMillis, maxMillis));
+    captureLatencyMaxMs = Math.max(0.0, Math.max(minMillis, maxMillis));
     return this;
   }
 
   /**
-   * Overrides the hardware preset nominal frame rate.
+   * Sets the targeting latency range in milliseconds (default 10-25 ms).
    *
-   * @param framesPerSecond Frame rate in FPS.
+   * @param minMillis Minimum targeting latency in milliseconds.
+   * @param maxMillis Maximum targeting latency in milliseconds.
    * @return This instance for chaining.
    */
-  public LimelightSim withFrameRate(double framesPerSecond) {
-    frameRate = Math.max(1.0, framesPerSecond);
+  public LimelightSim withTargetingLatencyMillis(double minMillis, double maxMillis) {
+    targetingLatencyMinMs = Math.max(0.0, Math.min(minMillis, maxMillis));
+    targetingLatencyMaxMs = Math.max(0.0, Math.max(minMillis, maxMillis));
+    return this;
+  }
+
+  /**
+   * Overrides the hardware preset nominal frame rate in Hz.
+   *
+   * @param frameRateHz Frame rate in Hz.
+   * @return This instance for chaining.
+   */
+  public LimelightSim withFrameRateHz(double frameRateHz) {
+    frameRate = Math.max(1.0, frameRateHz);
     return this;
   }
 
@@ -626,11 +636,7 @@ public final class LimelightSim implements AutoCloseable, TelemetryLoggable {
 
   private Pose3d currentCameraPose() {
     double[] published = cameraPoseSubscriber.get();
-    boolean allZero = true;
-    for (double v : published) {
-      allZero &= v == 0;
-    }
-    if (published.length >= 6 && allFinite(published) && !allZero) {
+    if (published.length >= 6 && allFinite(published) && !isZero(published)) {
       return new Pose3d(
           new Translation3d(published[0], published[1], published[2]),
           new Rotation3d(
@@ -723,7 +729,7 @@ public final class LimelightSim implements AutoCloseable, TelemetryLoggable {
     }
   }
 
-  static final class Observation {
+  private static final class Observation {
     SimFieldMap.Tag tag;
     Pose3d tagCamera;
     Pose3d tagRobot;
@@ -1117,7 +1123,7 @@ public final class LimelightSim implements AutoCloseable, TelemetryLoggable {
   }
 
   // Reverses the tag's lean relative to a head-on frame facing the camera.
-  static Pose3d mirroredTagCamera(Observation o) {
+  private static Pose3d mirroredTagCamera(Observation o) {
     Translation3d t = o.tagCamera.getTranslation();
     Translation3d x = t.times(-1.0 / t.getNorm());
     Translation3d up = new Translation3d(0, 0, 1).rotateBy(o.tagCamera.getRotation());

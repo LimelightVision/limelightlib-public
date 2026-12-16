@@ -26,7 +26,9 @@ namespace limelight::sim {
 /**
  * Simulated Limelight camera for desktop simulation. Publishes real
  * `results_msgpack` envelopes and reads the same NetworkTables control keys as
- * a physical camera. Only AprilTag pipelines are simulated; other pipeline
+ * a physical camera. Timing uses WPILib's simulated NetworkTables/HAL clock, so
+ * `wpi::sim::PauseTiming()` and `wpi::sim::StepTiming()` advance frames
+ * deterministically. Only AprilTag pipelines are simulated; other pipeline
  * types report no targets.
  */
 class LimelightSim : public wpi::telemetry::TelemetryLoggable {
@@ -41,7 +43,7 @@ class LimelightSim : public wpi::telemetry::TelemetryLoggable {
   LimelightSim& operator=(const LimelightSim&) = delete;
   LimelightSim(LimelightSim&&) noexcept;
   LimelightSim& operator=(LimelightSim&&) noexcept;
-  ~LimelightSim();
+  ~LimelightSim() override;
 
   /** Sets the field map directly (used when no shared map is published). */
   LimelightSim& WithFieldMap(const FieldMap& map);
@@ -69,12 +71,13 @@ class LimelightSim : public wpi::telemetry::TelemetryLoggable {
    * = exact). */
   LimelightSim& WithPixelNoise(double pixels);
 
-  /** Sets capture and targeting latency ranges (defaults 4-8 ms and 10-25 ms).
-   */
-  LimelightSim& WithLatency(wpi::units::millisecond_t captureMin,
-                            wpi::units::millisecond_t captureMax,
-                            wpi::units::millisecond_t targetingMin,
-                            wpi::units::millisecond_t targetingMax);
+  /** Sets the capture latency range (default 4-8 ms). */
+  LimelightSim& WithCaptureLatency(wpi::units::millisecond_t minLatency,
+                                   wpi::units::millisecond_t maxLatency);
+
+  /** Sets the targeting latency range (default 10-25 ms). */
+  LimelightSim& WithTargetingLatency(wpi::units::millisecond_t minLatency,
+                                     wpi::units::millisecond_t maxLatency);
 
   /** Overrides the hardware preset's nominal frame rate. */
   LimelightSim& WithFrameRate(wpi::units::hertz_t framesPerSecond);

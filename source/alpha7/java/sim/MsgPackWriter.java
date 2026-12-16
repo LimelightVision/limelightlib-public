@@ -9,7 +9,7 @@ import java.util.Arrays;
 
 /**
  * Minimal MessagePack writer for building results envelopes. Writes the subset the camera uses:
- * maps, arrays, strings, doubles, integers, booleans, and nil.
+ * maps, arrays, strings, doubles, integers, and booleans.
  */
 final class MsgPackWriter {
   private byte[] buffer = new byte[4096];

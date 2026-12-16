@@ -2,12 +2,12 @@ var searchData=
 [
   ['waveshare_5fov9281_5fusb_0',['WAVESHARE_OV9281_USB',['../classlimelight_1_1sim_1_1LimelightHardware.html#adbab223f0beab50ca77691586f56fc57',1,'limelight::sim::LimelightHardware']]],
   ['withcamerapose_1',['WithCameraPose',['../classlimelight_1_1sim_1_1LimelightSim.html#acb7481c53de2c312a373e46d606b94d9',1,'limelight::sim::LimelightSim']]],
-  ['withdisconnections_2',['WithDisconnections',['../classlimelight_1_1sim_1_1LimelightSim.html#a4c977e3621e46daf185910292503a1ed',1,'limelight::sim::LimelightSim']]],
-  ['withfieldbounds_3',['WithFieldBounds',['../classlimelight_1_1PoseEstimateConfig.html#ae14217c5d433c496d99f1c0336f0d12c',1,'limelight::PoseEstimateConfig']]],
-  ['withfieldboundsmargin_4',['WithFieldBoundsMargin',['../classlimelight_1_1PoseEstimateConfig.html#ad9da1c704bbc607864557d4e54d81454',1,'limelight::PoseEstimateConfig']]],
-  ['withfieldmap_5',['WithFieldMap',['../classlimelight_1_1sim_1_1LimelightSim.html#a370b1e63d2ec66a05365986e076f91b1',1,'limelight::sim::LimelightSim']]],
-  ['withframerate_6',['WithFrameRate',['../classlimelight_1_1sim_1_1LimelightSim.html#a232ed73e19d5578fda13788891d5b898',1,'limelight::sim::LimelightSim']]],
-  ['withlatency_7',['WithLatency',['../classlimelight_1_1sim_1_1LimelightSim.html#a113f7ce0ab8d390331dbbb45ae699ead',1,'limelight::sim::LimelightSim']]],
+  ['withcapturelatency_2',['WithCaptureLatency',['../classlimelight_1_1sim_1_1LimelightSim.html#aab2342142a5d62a849fc0c695dddbdb9',1,'limelight::sim::LimelightSim']]],
+  ['withdisconnections_3',['WithDisconnections',['../classlimelight_1_1sim_1_1LimelightSim.html#a4c977e3621e46daf185910292503a1ed',1,'limelight::sim::LimelightSim']]],
+  ['withfieldbounds_4',['WithFieldBounds',['../classlimelight_1_1PoseEstimateConfig.html#ae14217c5d433c496d99f1c0336f0d12c',1,'limelight::PoseEstimateConfig']]],
+  ['withfieldboundsmargin_5',['WithFieldBoundsMargin',['../classlimelight_1_1PoseEstimateConfig.html#ad9da1c704bbc607864557d4e54d81454',1,'limelight::PoseEstimateConfig']]],
+  ['withfieldmap_6',['WithFieldMap',['../classlimelight_1_1sim_1_1LimelightSim.html#a370b1e63d2ec66a05365986e076f91b1',1,'limelight::sim::LimelightSim']]],
+  ['withframerate_7',['WithFrameRate',['../classlimelight_1_1sim_1_1LimelightSim.html#a232ed73e19d5578fda13788891d5b898',1,'limelight::sim::LimelightSim']]],
   ['withmaxavgtagdistance_8',['WithMaxAvgTagDistance',['../classlimelight_1_1PoseEstimateConfig.html#aaa44d2ed1bf26f8e31551c8463391b39',1,'limelight::PoseEstimateConfig']]],
   ['withmaxrange_9',['WithMaxRange',['../classlimelight_1_1sim_1_1LimelightSim.html#af62eff5c3644812cfe24d30a7b2236ce',1,'limelight::sim::LimelightSim']]],
   ['withmaxsingletagambiguity_10',['WithMaxSingleTagAmbiguity',['../classlimelight_1_1PoseEstimateConfig.html#a2e2ed7887912ca8fd5c33873e5d77bdc',1,'limelight::PoseEstimateConfig']]],
@@ -25,5 +25,6 @@ var searchData=
   ['withstddevtagcountdivision_22',['WithStdDevTagCountDivision',['../classlimelight_1_1PoseEstimateConfig.html#a6ff6466daffd9ea4f63b5874b73854f1',1,'limelight::PoseEstimateConfig']]],
   ['withstddevtheta_23',['withstddevtheta',['../classlimelight_1_1PoseEstimateConfig.html#a88ad0c4d897a1406ef76331863bb240c',1,'limelight::PoseEstimateConfig::WithStdDevTheta(wpi::units::radian_t base) const'],['../classlimelight_1_1PoseEstimateConfig.html#a3e663ac5c29689c3900436c9fde91550',1,'limelight::PoseEstimateConfig::WithStdDevTheta(wpi::units::radian_t base, wpi::units::radian_t min, wpi::units::radian_t max) const']]],
   ['withstddevxy_24',['withstddevxy',['../classlimelight_1_1PoseEstimateConfig.html#aa95d9a8717297b2b15311a4ccbf3139b',1,'limelight::PoseEstimateConfig::WithStdDevXY(wpi::units::meter_t base) const'],['../classlimelight_1_1PoseEstimateConfig.html#a60a95fa6ba8fbd3e39a252520794e074',1,'limelight::PoseEstimateConfig::WithStdDevXY(wpi::units::meter_t base, wpi::units::meter_t min, wpi::units::meter_t max) const']]],
-  ['withtelemetrypath_25',['withtelemetrypath',['../classlimelight_1_1Limelight.html#a8883b19dbed6f83f10c6e4523abc27df',1,'limelight::Limelight::WithTelemetryPath()'],['../classlimelight_1_1sim_1_1LimelightSim.html#aff14889ab5e4766b09c40dac13302c41',1,'limelight::sim::LimelightSim::WithTelemetryPath()']]]
+  ['withtargetinglatency_25',['WithTargetingLatency',['../classlimelight_1_1sim_1_1LimelightSim.html#a1c98557a2827c2c3a94bcc9b807238ea',1,'limelight::sim::LimelightSim']]],
+  ['withtelemetrypath_26',['withtelemetrypath',['../classlimelight_1_1Limelight.html#a8883b19dbed6f83f10c6e4523abc27df',1,'limelight::Limelight::WithTelemetryPath()'],['../classlimelight_1_1sim_1_1LimelightSim.html#aff14889ab5e4766b09c40dac13302c41',1,'limelight::sim::LimelightSim::WithTelemetryPath()']]]
 ];

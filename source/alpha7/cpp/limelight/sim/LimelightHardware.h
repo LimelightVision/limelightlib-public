@@ -5,22 +5,69 @@
 #pragma once
 
 #include <array>
+#include <cmath>
+#include <numbers>
+#include <stdexcept>
 #include <string_view>
 
+#include "wpi/units/angle.hpp"
 #include "wpi/units/frequency.hpp"
 
 namespace limelight::sim {
 
 /**
- * Camera hardware presets for the simulation. Each preset carries an idealized
- * calibration derived from the camera firmware's default calibration for that
- * model: the model's focal length and radial distortion at the processing
- * resolution, with a centered principal point and zero tangential distortion,
- * plus a nominal frame rate. The simulation projects tags with this calibration
- * and reports it in the results envelope.
+ * Camera hardware presets and custom camera definitions for the simulation.
+ * Each preset carries an idealized calibration derived from the camera
+ * firmware's default calibration for that model: the model's focal length and
+ * radial distortion at the processing resolution, with a centered principal
+ * point and zero tangential distortion, plus a nominal frame rate. The
+ * simulation projects tags with this calibration and reports it in the results
+ * envelope.
  */
 class LimelightHardware {
  public:
+  /**
+   * Creates a custom distortion-free pinhole camera from resolution, horizontal
+   * field of view, and frame rate.
+   *
+   * @param widthPixels Processing resolution width in pixels (must be
+   * positive).
+   * @param heightPixels Processing resolution height in pixels (must be
+   * positive).
+   * @param horizontalFov Horizontal field of view (must be in (0, 180) deg).
+   * @param frameRate Nominal frame rate (must be positive).
+   * @throws std::invalid_argument if any parameter is out of range.
+   */
+  LimelightHardware(int widthPixels, int heightPixels,
+                    wpi::units::degree_t horizontalFov,
+                    wpi::units::hertz_t frameRate)
+      : LimelightHardware(
+            "Custom", 0, widthPixels, heightPixels, frameRate, false,
+            PinholeMatrix(widthPixels, heightPixels, horizontalFov.value()),
+            std::array<double, 5>{0.0, 0.0, 0.0, 0.0, 0.0}) {}
+
+  /**
+   * Creates a custom calibrated camera with an explicit 3x3 OpenCV camera
+   * matrix and 5-element distortion vector.
+   *
+   * @param widthPixels Processing resolution width in pixels (must be
+   * positive).
+   * @param heightPixels Processing resolution height in pixels (must be
+   * positive).
+   * @param frameRate Nominal frame rate (must be positive).
+   * @param cameraMatrix 3x3 row-major camera matrix.
+   * @param distortion OpenCV distortion coefficients [k1, k2, p1, p2, k3].
+   * @param hasIMU True if the camera has a built-in IMU.
+   * @param hardwareType Hardware type number reported in the results envelope.
+   * @throws std::invalid_argument if dimensions or frame rate are non-positive.
+   */
+  constexpr LimelightHardware(int widthPixels, int heightPixels,
+                              wpi::units::hertz_t frameRate,
+                              std::array<double, 9> cameraMatrix,
+                              std::array<double, 5> distortion,
+                              bool hasIMU = false, int hardwareType = 0)
+      : LimelightHardware("Custom", hardwareType, widthPixels, heightPixels,
+                          frameRate, hasIMU, cameraMatrix, distortion) {}
   /** Limelight 3. */
   static const LimelightHardware LIMELIGHT_3;
   /** Limelight 3A. */
@@ -77,9 +124,7 @@ class LimelightHardware {
   /** @return Human-readable camera name. */
   constexpr std::string_view GetLabel() const { return m_label; }
 
-  /** @return LimelightHardware type number the camera reports in the results
-   * envelope.
-   */
+  /** @return Hardware type number reported in the results envelope. */
   constexpr int GetHardwareType() const { return m_hardwareType; }
 
   /** @return Processing resolution width in pixels. */
@@ -105,6 +150,23 @@ class LimelightHardware {
   }
 
  private:
+  static std::array<double, 9> PinholeMatrix(int widthPixels, int heightPixels,
+                                             double horizontalFovDegrees) {
+    if (widthPixels <= 0 || heightPixels <= 0) {
+      throw std::invalid_argument("Camera resolution must be positive");
+    }
+    if (horizontalFovDegrees <= 0.0 || horizontalFovDegrees >= 180.0) {
+      throw std::invalid_argument(
+          "Horizontal FOV must be between 0 and 180 degrees");
+    }
+    double focal =
+        (0.5 * widthPixels) /
+        std::tan((horizontalFovDegrees * std::numbers::pi / 180.0) / 2.0);
+    double cx = 0.5 * widthPixels - 0.5;
+    double cy = 0.5 * heightPixels - 0.5;
+    return {focal, 0.0, cx, 0.0, focal, cy, 0.0, 0.0, 1.0};
+  }
+
   constexpr LimelightHardware(std::string_view label, int hardwareType,
                               int widthPixels, int heightPixels,
                               wpi::units::hertz_t frameRate, bool imu,
@@ -117,7 +179,14 @@ class LimelightHardware {
         m_frameRate(frameRate),
         m_imu(imu),
         m_cameraMatrix(cameraMatrix),
-        m_distortion(distortion) {}
+        m_distortion(distortion) {
+    if (widthPixels <= 0 || heightPixels <= 0) {
+      throw std::invalid_argument("Camera resolution must be positive");
+    }
+    if (frameRate.value() <= 0.0) {
+      throw std::invalid_argument("Camera frame rate must be positive");
+    }
+  }
 
   std::string_view m_label;
   int m_hardwareType;

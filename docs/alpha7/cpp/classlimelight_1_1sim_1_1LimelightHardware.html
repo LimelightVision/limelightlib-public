@@ -25,7 +25,7 @@
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">LimelightLib 2<span id="projectnumber">&#160;2027.1.7-alpha7</span>
+   <div id="projectname">LimelightLib 2<span id="projectnumber">&#160;2027.1.8-alpha7</span>
    </div>
    <div id="projectbrief">Limelight interface for WPILib C++ projects</div>
   </td>
@@ -98,13 +98,19 @@ $(document).ready(function(){initNavTree('classlimelight_1_1sim_1_1LimelightHard
 </div><!--header-->
 <div class="contents">
 
-<p>Camera hardware presets for the simulation.  
+<p>Camera hardware presets and custom camera definitions for the simulation.  
  <a href="classlimelight_1_1sim_1_1LimelightHardware.html#details">More...</a></p>
 
 <p><code>#include &lt;LimelightHardware.h&gt;</code></p>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
+<tr class="memitem:ab24c9b3e1540e8614fea0e290059f12a" id="r_ab24c9b3e1540e8614fea0e290059f12a"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classlimelight_1_1sim_1_1LimelightHardware.html#ab24c9b3e1540e8614fea0e290059f12a">LimelightHardware</a> (int widthPixels, int heightPixels, wpi::units::degree_t horizontalFov, wpi::units::hertz_t frameRate)</td></tr>
+<tr class="memdesc:ab24c9b3e1540e8614fea0e290059f12a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Creates a custom distortion-free pinhole camera from resolution, horizontal field of view, and frame rate.  <br /></td></tr>
+<tr class="separator:ab24c9b3e1540e8614fea0e290059f12a"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a17b8c7879216bc7869dc5ff420e8542b" id="r_a17b8c7879216bc7869dc5ff420e8542b"><td class="memItemLeft" align="right" valign="top">constexpr&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classlimelight_1_1sim_1_1LimelightHardware.html#a17b8c7879216bc7869dc5ff420e8542b">LimelightHardware</a> (int widthPixels, int heightPixels, wpi::units::hertz_t frameRate, std::array&lt; double, 9 &gt; cameraMatrix, std::array&lt; double, 5 &gt; distortion, bool hasIMU=false, int hardwareType=0)</td></tr>
+<tr class="memdesc:a17b8c7879216bc7869dc5ff420e8542b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Creates a custom calibrated camera with an explicit 3x3 OpenCV camera matrix and 5-element distortion vector.  <br /></td></tr>
+<tr class="separator:a17b8c7879216bc7869dc5ff420e8542b"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a9a537209ecca6439cecfb6384ac7271e" id="r_a9a537209ecca6439cecfb6384ac7271e"><td class="memItemLeft" align="right" valign="top">constexpr std::string_view&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classlimelight_1_1sim_1_1LimelightHardware.html#a9a537209ecca6439cecfb6384ac7271e">GetLabel</a> () const</td></tr>
 <tr class="separator:a9a537209ecca6439cecfb6384ac7271e"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a1aae1e708b240ca2f9c7e2de8a0a4dbb" id="r_a1aae1e708b240ca2f9c7e2de8a0a4dbb"><td class="memItemLeft" align="right" valign="top">constexpr int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classlimelight_1_1sim_1_1LimelightHardware.html#a1aae1e708b240ca2f9c7e2de8a0a4dbb">GetHardwareType</a> () const</td></tr>
@@ -204,9 +210,161 @@ Static Public Attributes</h2></td></tr>
 <tr class="separator:aa263a1a4eb7b4d4f80f55219d32b548e"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
-<div class="textblock"><p>Camera hardware presets for the simulation. </p>
+<div class="textblock"><p>Camera hardware presets and custom camera definitions for the simulation. </p>
 <p>Each preset carries an idealized calibration derived from the camera firmware's default calibration for that model: the model's focal length and radial distortion at the processing resolution, with a centered principal point and zero tangential distortion, plus a nominal frame rate. The simulation projects tags with this calibration and reports it in the results envelope. </p>
-</div><h2 class="groupheader">Member Function Documentation</h2>
+</div><h2 class="groupheader">Constructor &amp; Destructor Documentation</h2>
+<a id="ab24c9b3e1540e8614fea0e290059f12a" name="ab24c9b3e1540e8614fea0e290059f12a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab24c9b3e1540e8614fea0e290059f12a">&#9670;&#160;</a></span>LimelightHardware() <span class="overload">[1/2]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">limelight::sim::LimelightHardware::LimelightHardware </td>
+          <td>(</td>
+          <td class="paramtype">int&#160;</td>
+          <td class="paramname"><em>widthPixels</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int&#160;</td>
+          <td class="paramname"><em>heightPixels</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">wpi::units::degree_t&#160;</td>
+          <td class="paramname"><em>horizontalFov</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">wpi::units::hertz_t&#160;</td>
+          <td class="paramname"><em>frameRate</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Creates a custom distortion-free pinhole camera from resolution, horizontal field of view, and frame rate. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">widthPixels</td><td>Processing resolution width in pixels (must be positive). </td></tr>
+    <tr><td class="paramname">heightPixels</td><td>Processing resolution height in pixels (must be positive). </td></tr>
+    <tr><td class="paramname">horizontalFov</td><td>Horizontal field of view (must be in (0, 180) deg). </td></tr>
+    <tr><td class="paramname">frameRate</td><td>Nominal frame rate (must be positive). </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="exception"><dt>Exceptions</dt><dd>
+  <table class="exception">
+    <tr><td class="paramname">std::invalid_argument</td><td>if any parameter is out of range. </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="a17b8c7879216bc7869dc5ff420e8542b" name="a17b8c7879216bc7869dc5ff420e8542b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a17b8c7879216bc7869dc5ff420e8542b">&#9670;&#160;</a></span>LimelightHardware() <span class="overload">[2/2]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">constexpr limelight::sim::LimelightHardware::LimelightHardware </td>
+          <td>(</td>
+          <td class="paramtype">int&#160;</td>
+          <td class="paramname"><em>widthPixels</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int&#160;</td>
+          <td class="paramname"><em>heightPixels</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">wpi::units::hertz_t&#160;</td>
+          <td class="paramname"><em>frameRate</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::array&lt; double, 9 &gt;&#160;</td>
+          <td class="paramname"><em>cameraMatrix</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::array&lt; double, 5 &gt;&#160;</td>
+          <td class="paramname"><em>distortion</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">bool&#160;</td>
+          <td class="paramname"><em>hasIMU</em> = <code>false</code>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int&#160;</td>
+          <td class="paramname"><em>hardwareType</em> = <code>0</code>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span><span class="mlabel">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Creates a custom calibrated camera with an explicit 3x3 OpenCV camera matrix and 5-element distortion vector. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">widthPixels</td><td>Processing resolution width in pixels (must be positive). </td></tr>
+    <tr><td class="paramname">heightPixels</td><td>Processing resolution height in pixels (must be positive). </td></tr>
+    <tr><td class="paramname">frameRate</td><td>Nominal frame rate (must be positive). </td></tr>
+    <tr><td class="paramname">cameraMatrix</td><td>3x3 row-major camera matrix. </td></tr>
+    <tr><td class="paramname">distortion</td><td>OpenCV distortion coefficients [k1, k2, p1, p2, k3]. </td></tr>
+    <tr><td class="paramname">hasIMU</td><td>True if the camera has a built-in IMU. </td></tr>
+    <tr><td class="paramname">hardwareType</td><td>Hardware type number reported in the results envelope. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="exception"><dt>Exceptions</dt><dd>
+  <table class="exception">
+    <tr><td class="paramname">std::invalid_argument</td><td>if dimensions or frame rate are non-positive. </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<h2 class="groupheader">Member Function Documentation</h2>
 <a id="a9a537209ecca6439cecfb6384ac7271e" name="a9a537209ecca6439cecfb6384ac7271e"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a9a537209ecca6439cecfb6384ac7271e">&#9670;&#160;</a></span>GetLabel()</h2>
 
@@ -255,7 +413,7 @@ Static Public Attributes</h2></td></tr>
   </tr>
 </table>
 </div><div class="memdoc">
-<dl class="section return"><dt>Returns</dt><dd><a class="el" href="classlimelight_1_1sim_1_1LimelightHardware.html" title="Camera hardware presets for the simulation.">LimelightHardware</a> type number the camera reports in the results envelope. </dd></dl>
+<dl class="section return"><dt>Returns</dt><dd>Hardware type number reported in the results envelope. </dd></dl>
 
 </div>
 </div>

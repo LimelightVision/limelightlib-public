@@ -36,9 +36,7 @@ struct SimTag {
 
 /** A parsed .fmap file: the tags in field-center coordinates and field size. */
 struct SimFieldMap {
-  using Tag = SimTag;
-
-  std::vector<Tag> tags;
+  std::vector<SimTag> tags;
   double fieldLengthMeters = 16.541;
   double fieldWidthMeters = 8.069;
 
@@ -74,10 +72,10 @@ struct SimFieldMap {
       if (poi.size() != 3) {
         poi.clear();
       }
-      out.tags.push_back(Tag{JsonInt(t, "id", -1),
-                             JsonString(t, "family", "apriltag3_36h11_classic"),
-                             JsonNumber(t, "size", 165.1) / 1000.0, pose,
-                             std::move(poi)});
+      out.tags.push_back(
+          SimTag{JsonInt(t, "id", -1),
+                 JsonString(t, "family", "apriltag3_36h11_classic"),
+                 JsonNumber(t, "size", 165.1) / 1000.0, pose, std::move(poi)});
     }
     return out;
   }

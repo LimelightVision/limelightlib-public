@@ -1,5 +1,7 @@
 var classlimelight_1_1sim_1_1LimelightHardware =
 [
+    [ "LimelightHardware", "classlimelight_1_1sim_1_1LimelightHardware.html#ab24c9b3e1540e8614fea0e290059f12a", null ],
+    [ "LimelightHardware", "classlimelight_1_1sim_1_1LimelightHardware.html#a17b8c7879216bc7869dc5ff420e8542b", null ],
     [ "GetLabel", "classlimelight_1_1sim_1_1LimelightHardware.html#a9a537209ecca6439cecfb6384ac7271e", null ],
     [ "GetHardwareType", "classlimelight_1_1sim_1_1LimelightHardware.html#a1aae1e708b240ca2f9c7e2de8a0a4dbb", null ],
     [ "GetWidthPixels", "classlimelight_1_1sim_1_1LimelightHardware.html#a49beeb5e37e93b77de743c42a523f699", null ],
