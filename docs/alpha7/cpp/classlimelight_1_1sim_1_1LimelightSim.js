@@ -1,5 +1,10 @@
 var classlimelight_1_1sim_1_1LimelightSim =
 [
+    [ "Origin", "classlimelight_1_1sim_1_1LimelightSim.html#a8a57c683a81821d8b0fb5fadbf885757", [
+      [ "WPIBLUE", "classlimelight_1_1sim_1_1LimelightSim.html#a8a57c683a81821d8b0fb5fadbf885757ae72784c0c462d9a6befd2e56d69bb023", null ],
+      [ "WPIRED", "classlimelight_1_1sim_1_1LimelightSim.html#a8a57c683a81821d8b0fb5fadbf885757a5e47044b3ef187a02d61876813f3d4ab", null ],
+      [ "CENTERED", "classlimelight_1_1sim_1_1LimelightSim.html#a8a57c683a81821d8b0fb5fadbf885757a21c97af368df9b59d1244bd698506814", null ]
+    ] ],
     [ "LimelightSim", "classlimelight_1_1sim_1_1LimelightSim.html#ac41cbdb0b483a92b16a7b2f72fcb1702", null ],
     [ "LimelightSim", "classlimelight_1_1sim_1_1LimelightSim.html#a65ddf2da8adc7769b8fca843ad8b1283", null ],
     [ "LimelightSim", "classlimelight_1_1sim_1_1LimelightSim.html#a4b8b46bf2adec7e18282324560f7c1c7", null ],
@@ -20,6 +25,7 @@ var classlimelight_1_1sim_1_1LimelightSim =
     [ "WithFrameRate", "classlimelight_1_1sim_1_1LimelightSim.html#a232ed73e19d5578fda13788891d5b898", null ],
     [ "WithDisconnections", "classlimelight_1_1sim_1_1LimelightSim.html#a4c977e3621e46daf185910292503a1ed", null ],
     [ "SetConnected", "classlimelight_1_1sim_1_1LimelightSim.html#a532f692030f27cfe0a9f97b10d28e719", null ],
+    [ "WithOrigin", "classlimelight_1_1sim_1_1LimelightSim.html#a65f69d643ef231cc9e6e6c6aefe1c743", null ],
     [ "WithTelemetryPath", "classlimelight_1_1sim_1_1LimelightSim.html#aff14889ab5e4766b09c40dac13302c41", null ],
     [ "LogTelemetry", "classlimelight_1_1sim_1_1LimelightSim.html#ab530f4dca4a691664bfe98595902a2e4", null ],
     [ "LogTo", "classlimelight_1_1sim_1_1LimelightSim.html#a55b6a9dfb414d112359042b138d267bd", null ],

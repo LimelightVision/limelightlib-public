@@ -1,5 +1,4 @@
 var searchData=
 [
-  ['pipelineconfigurationoverridestate_0',['PipelineConfigurationOverrideState',['../namespacelimelight.html#a81bd7999a2e707e38898a925114053ea',1,'limelight']]],
-  ['poseestimatetype_1',['PoseEstimateType',['../namespacelimelight.html#a255aff3b61615749d53ad8349a797328',1,'limelight']]]
+  ['origin_0',['Origin',['../classlimelight_1_1sim_1_1LimelightSim.html#a8a57c683a81821d8b0fb5fadbf885757',1,'limelight::sim::LimelightSim']]]
 ];

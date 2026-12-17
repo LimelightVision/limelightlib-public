@@ -44,21 +44,21 @@ final class SimFieldGeometry {
   final List<Mesh> meshes = new ArrayList<>();
   final List<String> warnings = new ArrayList<>();
 
-  @SuppressWarnings("unchecked")
   static SimFieldGeometry parseFieldMap(String contents) {
     if (contents == null || !contents.contains("glbBase64")) {
       return new SimFieldGeometry();
     }
-    Object root = Json.parse(contents);
-    if (!(root instanceof Map<?, ?> map)) {
-      return new SimFieldGeometry();
-    }
-    return parse((Map<String, Object>) map);
+    String encoded = extractTopLevelStringField(contents, "glbBase64");
+    return encoded.isEmpty() ? new SimFieldGeometry() : parseEncoded(encoded);
   }
 
   static SimFieldGeometry parse(Map<String, Object> map) {
-    SimFieldGeometry geometry = new SimFieldGeometry();
     String encoded = Json.string(map, "glbBase64", "");
+    return encoded.isEmpty() ? new SimFieldGeometry() : parseEncoded(encoded);
+  }
+
+  private static SimFieldGeometry parseEncoded(String encoded) {
+    SimFieldGeometry geometry = new SimFieldGeometry();
     if (encoded.isEmpty()) {
       return geometry;
     }
@@ -330,7 +330,7 @@ final class SimFieldGeometry {
       Translation3d normal =
           new Translation3d(1, 0, 0).rotateBy(tag.poseFieldCenter().getRotation());
       Translation3d from = tag.poseFieldCenter().getTranslation().plus(normal.times(1.0));
-      for (Translation3d corner : SimFieldMap.tagCorners(tag, half)) {
+      for (Translation3d corner : tagCorners(tag, half)) {
         if (blocks(from, corner)) {
           problems.add("tag " + tag.id() + " is hidden by the field mesh");
           break;
@@ -338,6 +338,20 @@ final class SimFieldGeometry {
       }
     }
     return problems;
+  }
+
+  static Translation3d[] tagCorners(SimFieldMap.Tag tag, double half) {
+    double[][] offsets = {{half, -half}, {-half, -half}, {-half, half}, {half, half}};
+    Translation3d[] out = new Translation3d[4];
+    for (int i = 0; i < 4; i++) {
+      out[i] =
+          tag.poseFieldCenter()
+              .getTranslation()
+              .plus(
+                  new Translation3d(0, offsets[i][0], offsets[i][1])
+                      .rotateBy(tag.poseFieldCenter().getRotation()));
+    }
+    return out;
   }
 
   private static boolean segmentTouchesBox(double[] p, double[] d, double[] min, double[] max) {
@@ -552,5 +566,72 @@ final class SimFieldGeometry {
           };
     }
     return out;
+  }
+
+  private static String extractTopLevelStringField(String json, String targetKey) {
+    int n = json.length();
+    int i = skipWs(json, 0);
+    if (i >= n || json.charAt(i) != '{') {
+      return "";
+    }
+    int depth = 0;
+    boolean expectKey = false;
+    while (i < n) {
+      char c = json.charAt(i);
+      if (c == '"') {
+        int end = findStringEnd(json, i);
+        if (end < 0) {
+          return "";
+        }
+        if (depth == 1 && expectKey) {
+          String key = json.substring(i + 1, end);
+          int afterColon = skipWs(json, end + 1);
+          if (afterColon < n && json.charAt(afterColon) == ':') {
+            int valStart = skipWs(json, afterColon + 1);
+            if (targetKey.equals(key) && valStart < n && json.charAt(valStart) == '"') {
+              int valEnd = findStringEnd(json, valStart);
+              return valEnd < 0 ? "" : json.substring(valStart + 1, valEnd);
+            }
+          }
+          expectKey = false;
+        }
+        i = end + 1;
+        continue;
+      }
+      if (c == '{' || c == '[') {
+        depth++;
+        if (depth == 1 && c == '{') {
+          expectKey = true;
+        }
+      } else if (c == '}' || c == ']') {
+        depth--;
+      } else if (c == ',' && depth == 1) {
+        expectKey = true;
+      }
+      i++;
+    }
+    return "";
+  }
+
+  private static int skipWs(String s, int i) {
+    while (i < s.length() && Character.isWhitespace(s.charAt(i))) {
+      i++;
+    }
+    return i;
+  }
+
+  private static int findStringEnd(String s, int quoteStart) {
+    int i = quoteStart + 1;
+    while (i < s.length()) {
+      char c = s.charAt(i);
+      if (c == '\\') {
+        i += 2;
+      } else if (c == '"') {
+        return i;
+      } else {
+        i++;
+      }
+    }
+    return -1;
   }
 }

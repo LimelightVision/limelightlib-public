@@ -1,5 +1,5 @@
 var searchData=
 [
-  ['sharedmapstate_0',['SharedMapState',['../namespacelimelight.html#add4c113a006e408016a3beed0467b6a4',1,'limelight']]],
-  ['status_1',['Status',['../namespacelimelight.html#a99f4514031e5c156442101bc5be5688b',1,'limelight']]]
+  ['pipelineconfigurationoverridestate_0',['PipelineConfigurationOverrideState',['../namespacelimelight.html#a81bd7999a2e707e38898a925114053ea',1,'limelight']]],
+  ['poseestimatetype_1',['PoseEstimateType',['../namespacelimelight.html#a255aff3b61615749d53ad8349a797328',1,'limelight']]]
 ];

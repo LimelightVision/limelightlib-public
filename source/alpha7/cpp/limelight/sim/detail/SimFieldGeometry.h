@@ -225,8 +225,7 @@ class SimFieldGeometry {
               .RotateBy(tag.poseFieldCenter.Rotation());
       wpi::math::Translation3d from =
           tag.poseFieldCenter.Translation() + normal * 1.0;
-      for (const wpi::math::Translation3d& corner :
-           SimFieldMap::TagCorners(tag, half)) {
+      for (const wpi::math::Translation3d& corner : TagCorners(tag, half)) {
         if (Blocks(from, corner)) {
           problems.push_back("tag " + std::to_string(tag.id) +
                              " is hidden by the field mesh");
@@ -235,6 +234,22 @@ class SimFieldGeometry {
       }
     }
     return problems;
+  }
+
+  static std::array<wpi::math::Translation3d, 4> TagCorners(const SimTag& tag,
+                                                            double half) {
+    const std::array<std::array<double, 2>, 4> offsets{
+        {{half, -half}, {-half, -half}, {-half, half}, {half, half}}};
+    std::array<wpi::math::Translation3d, 4> out;
+    for (size_t i = 0; i < 4; ++i) {
+      out[i] =
+          tag.poseFieldCenter.Translation() +
+          wpi::math::Translation3d{wpi::units::meter_t{0.0},
+                                   wpi::units::meter_t{offsets[i][0]},
+                                   wpi::units::meter_t{offsets[i][1]}}
+              .RotateBy(tag.poseFieldCenter.Rotation());
+    }
+    return out;
   }
 
  private:

@@ -6,8 +6,8 @@ var indexSectionsWithContent =
   3: "bcdfhiloprs",
   4: "cdfghilnorstuw~",
   5: "abcdefghiklmnopqrstuvwy",
-  6: "dilps",
-  7: "adefimnopsux",
+  6: "dilops",
+  7: "acdefimnopsuwx",
   8: "l"
 };
 

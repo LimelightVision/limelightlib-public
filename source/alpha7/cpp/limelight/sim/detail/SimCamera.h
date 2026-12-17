@@ -6,19 +6,21 @@
 
 #include <array>
 #include <cmath>
-#include <numbers>
+#include <limits>
 #include <optional>
 #include <span>
 
 #include "limelight/sim/LimelightHardware.h"
 #include "wpi/math/geometry/Translation3d.hpp"
+#include "wpi/units/angle.hpp"
 
 namespace limelight::sim::detail {
 
 /**
- * Pinhole camera model with OpenCV distortion. Points are given in the
- * camera's NWU frame: x forward, y left, z up. Pixels are image coordinates
- * with the origin at the top-left corner.
+ * Pinhole camera model with OpenCV distortion. 3D points are in the camera's
+ * right-handed NWU frame (x forward, y left, z up), pixels use top-left origin
+ * (+u right, +v down), and targeting angles (tx, ty) use the centered Limelight
+ * optical frame (+tx right, +ty up).
  */
 class SimCamera {
  public:
@@ -48,11 +50,15 @@ class SimCamera {
   double FocalLengthPixels() const { return (m_fx + m_fy) / 2.0; }
 
   double HfovDegrees() const {
-    return 2.0 * std::atan(width / (2.0 * m_fx)) * kRadToDeg;
+    return wpi::units::degree_t{
+        wpi::units::radian_t{2.0 * std::atan(width / (2.0 * m_fx))}}
+        .value();
   }
 
   double VfovDegrees() const {
-    return 2.0 * std::atan(height / (2.0 * m_fy)) * kRadToDeg;
+    return wpi::units::degree_t{
+        wpi::units::radian_t{2.0 * std::atan(height / (2.0 * m_fy))}}
+        .value();
   }
 
   std::optional<std::array<double, 2>> Project(
@@ -102,19 +108,23 @@ class SimCamera {
 
   std::array<double, 2> PixelToDegrees(double u, double v) const {
     std::array<double, 3> ray = Unproject(u, v);
-    return {std::atan(-ray[1]) * kRadToDeg, std::atan(ray[2]) * kRadToDeg};
+    return {
+        wpi::units::degree_t{wpi::units::radian_t{std::atan(-ray[1])}}.value(),
+        wpi::units::degree_t{wpi::units::radian_t{std::atan(ray[2])}}.value()};
   }
 
   double TxDegrees(const wpi::math::Translation3d& pointCameraSpace) const {
-    return std::atan2(-pointCameraSpace.Y().value(),
-                      pointCameraSpace.X().value()) *
-           kRadToDeg;
+    return wpi::units::degree_t{
+        wpi::units::radian_t{std::atan2(-pointCameraSpace.Y().value(),
+                                        pointCameraSpace.X().value())}}
+        .value();
   }
 
   double TyDegrees(const wpi::math::Translation3d& pointCameraSpace) const {
-    return std::atan2(pointCameraSpace.Z().value(),
-                      pointCameraSpace.X().value()) *
-           kRadToDeg;
+    return wpi::units::degree_t{
+        wpi::units::radian_t{std::atan2(pointCameraSpace.Z().value(),
+                                        pointCameraSpace.X().value())}}
+        .value();
   }
 
   bool Inside(const std::array<double, 2>& pixel) const {
@@ -135,9 +145,11 @@ class SimCamera {
   }
 
  private:
-  static constexpr double kRadToDeg = 180.0 / std::numbers::pi;
-
   double ComputeMaxMonotonicR2() const {
+    if (m_k1 == 0.0 && m_k2 == 0.0 && m_p1 == 0.0 && m_p2 == 0.0 &&
+        m_k3 == 0.0) {
+      return std::numeric_limits<double>::infinity();
+    }
     constexpr double kMaxR = 4.0;
     constexpr double kStep = 0.01;
     for (double r = kStep; r <= kMaxR; r += kStep) {

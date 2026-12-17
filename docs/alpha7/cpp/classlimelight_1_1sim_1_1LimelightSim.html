@@ -25,7 +25,7 @@
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">LimelightLib 2<span id="projectnumber">&#160;2027.1.8-alpha7</span>
+   <div id="projectname">LimelightLib 2<span id="projectnumber">&#160;2027.1.9-alpha7</span>
    </div>
    <div id="projectbrief">Limelight interface for WPILib C++ projects</div>
   </td>
@@ -91,6 +91,7 @@ $(document).ready(function(){initNavTree('classlimelight_1_1sim_1_1LimelightSim.
 
 <div class="header">
   <div class="summary">
+<a href="#pub-types">Public Types</a> &#124;
 <a href="#pub-methods">Public Member Functions</a> &#124;
 <a href="classlimelight_1_1sim_1_1LimelightSim-members.html">List of all members</a>  </div>
   <div class="headertitle"><div class="title">limelight::sim::LimelightSim Class Reference</div></div>
@@ -102,6 +103,15 @@ $(document).ready(function(){initNavTree('classlimelight_1_1sim_1_1LimelightSim.
 
 <p><code>#include &lt;LimelightSim.h&gt;</code></p>
 <table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="pub-types" name="pub-types"></a>
+Public Types</h2></td></tr>
+<tr class="memitem:a8a57c683a81821d8b0fb5fadbf885757" id="r_a8a57c683a81821d8b0fb5fadbf885757"><td class="memItemLeft" align="right" valign="top">enum class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classlimelight_1_1sim_1_1LimelightSim.html#a8a57c683a81821d8b0fb5fadbf885757">Origin</a> { <a class="el" href="classlimelight_1_1sim_1_1LimelightSim.html#a8a57c683a81821d8b0fb5fadbf885757ae72784c0c462d9a6befd2e56d69bb023">WPIBLUE</a>
+, <a class="el" href="classlimelight_1_1sim_1_1LimelightSim.html#a8a57c683a81821d8b0fb5fadbf885757a5e47044b3ef187a02d61876813f3d4ab">WPIRED</a>
+, <a class="el" href="classlimelight_1_1sim_1_1LimelightSim.html#a8a57c683a81821d8b0fb5fadbf885757a21c97af368df9b59d1244bd698506814">CENTERED</a>
+ }</td></tr>
+<tr class="memdesc:a8a57c683a81821d8b0fb5fadbf885757"><td class="mdescLeft">&#160;</td><td class="mdescRight">Field coordinate origin used by <a class="el" href="classlimelight_1_1sim_1_1LimelightSim.html#a5d4d63bb0f0b1d67759120260af333ae" title="Advances the simulation with the true 2D robot pose in the configured Origin (default Origin::WPIBLUE...">Update()</a> and <a class="el" href="classlimelight_1_1sim_1_1LimelightSim.html#ab530f4dca4a691664bfe98595902a2e4" title="Logs this simulator to WPILib Telemetry under its configured telemetry path.">LogTelemetry()</a>.  <a href="classlimelight_1_1sim_1_1LimelightSim.html#a8a57c683a81821d8b0fb5fadbf885757">More...</a><br /></td></tr>
+<tr class="separator:a8a57c683a81821d8b0fb5fadbf885757"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
 <tr class="memitem:ac41cbdb0b483a92b16a7b2f72fcb1702" id="r_ac41cbdb0b483a92b16a7b2f72fcb1702"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classlimelight_1_1sim_1_1LimelightSim.html#ac41cbdb0b483a92b16a7b2f72fcb1702">LimelightSim</a> (const <a class="el" href="classlimelight_1_1Limelight.html">Limelight</a> &amp;camera, const <a class="el" href="classlimelight_1_1sim_1_1LimelightHardware.html">LimelightHardware</a> &amp;hardware)</td></tr>
@@ -159,6 +169,9 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a532f692030f27cfe0a9f97b10d28e719" id="r_a532f692030f27cfe0a9f97b10d28e719"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classlimelight_1_1sim_1_1LimelightSim.html#a532f692030f27cfe0a9f97b10d28e719">SetConnected</a> (bool connected)</td></tr>
 <tr class="memdesc:a532f692030f27cfe0a9f97b10d28e719"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sets whether this simulated camera is connected.  <br /></td></tr>
 <tr class="separator:a532f692030f27cfe0a9f97b10d28e719"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a65f69d643ef231cc9e6e6c6aefe1c743" id="r_a65f69d643ef231cc9e6e6c6aefe1c743"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classlimelight_1_1sim_1_1LimelightSim.html">LimelightSim</a> &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classlimelight_1_1sim_1_1LimelightSim.html#a65f69d643ef231cc9e6e6c6aefe1c743">WithOrigin</a> (<a class="el" href="classlimelight_1_1sim_1_1LimelightSim.html#a8a57c683a81821d8b0fb5fadbf885757">Origin</a> origin)</td></tr>
+<tr class="memdesc:a65f69d643ef231cc9e6e6c6aefe1c743"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sets the field coordinate origin used by <a class="el" href="classlimelight_1_1sim_1_1LimelightSim.html#a5d4d63bb0f0b1d67759120260af333ae" title="Advances the simulation with the true 2D robot pose in the configured Origin (default Origin::WPIBLUE...">Update()</a> and <a class="el" href="classlimelight_1_1sim_1_1LimelightSim.html#ab530f4dca4a691664bfe98595902a2e4" title="Logs this simulator to WPILib Telemetry under its configured telemetry path.">LogTelemetry()</a> (default <a class="el" href="classlimelight_1_1sim_1_1LimelightSim.html#a8a57c683a81821d8b0fb5fadbf885757ae72784c0c462d9a6befd2e56d69bb023" title="WPI Blue alliance origin (default).">Origin::WPIBLUE</a>).  <br /></td></tr>
+<tr class="separator:a65f69d643ef231cc9e6e6c6aefe1c743"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:aff14889ab5e4766b09c40dac13302c41" id="r_aff14889ab5e4766b09c40dac13302c41"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classlimelight_1_1sim_1_1LimelightSim.html">LimelightSim</a> &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classlimelight_1_1sim_1_1LimelightSim.html#aff14889ab5e4766b09c40dac13302c41">WithTelemetryPath</a> (std::string_view path)</td></tr>
 <tr class="memdesc:aff14889ab5e4766b09c40dac13302c41"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sets the telemetry path used by <a class="el" href="classlimelight_1_1sim_1_1LimelightSim.html#ab530f4dca4a691664bfe98595902a2e4" title="Logs this simulator to WPILib Telemetry under its configured telemetry path.">LogTelemetry()</a> (default <code>limelight_sim/&lt;name&gt;</code>).  <br /></td></tr>
 <tr class="separator:aff14889ab5e4766b09c40dac13302c41"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -169,10 +182,10 @@ Public Member Functions</h2></td></tr>
 <tr class="memdesc:a55b6a9dfb414d112359042b138d267bd"><td class="mdescLeft">&#160;</td><td class="mdescRight">Logs visualization topics to the given telemetry table.  <br /></td></tr>
 <tr class="separator:a55b6a9dfb414d112359042b138d267bd"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a5d4d63bb0f0b1d67759120260af333ae" id="r_a5d4d63bb0f0b1d67759120260af333ae"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classlimelight_1_1sim_1_1LimelightSim.html#a5d4d63bb0f0b1d67759120260af333ae">Update</a> (const wpi::math::Pose2d &amp;robotPose)</td></tr>
-<tr class="memdesc:a5d4d63bb0f0b1d67759120260af333ae"><td class="mdescLeft">&#160;</td><td class="mdescRight">Advances the simulation with the true 2D robot pose (blue origin).  <br /></td></tr>
+<tr class="memdesc:a5d4d63bb0f0b1d67759120260af333ae"><td class="mdescLeft">&#160;</td><td class="mdescRight">Advances the simulation with the true 2D robot pose in the configured Origin (default <a class="el" href="classlimelight_1_1sim_1_1LimelightSim.html#a8a57c683a81821d8b0fb5fadbf885757ae72784c0c462d9a6befd2e56d69bb023" title="WPI Blue alliance origin (default).">Origin::WPIBLUE</a>).  <br /></td></tr>
 <tr class="separator:a5d4d63bb0f0b1d67759120260af333ae"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a65d6cbac657665fda8eb6e76c2c9909f" id="r_a65d6cbac657665fda8eb6e76c2c9909f"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classlimelight_1_1sim_1_1LimelightSim.html#a65d6cbac657665fda8eb6e76c2c9909f">Update</a> (const wpi::math::Pose3d &amp;robotPose)</td></tr>
-<tr class="memdesc:a65d6cbac657665fda8eb6e76c2c9909f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Advances the simulation with the true 3D robot pose (blue origin).  <br /></td></tr>
+<tr class="memdesc:a65d6cbac657665fda8eb6e76c2c9909f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Advances the simulation with the true 3D robot pose in the configured Origin (default <a class="el" href="classlimelight_1_1sim_1_1LimelightSim.html#a8a57c683a81821d8b0fb5fadbf885757ae72784c0c462d9a6befd2e56d69bb023" title="WPI Blue alliance origin (default).">Origin::WPIBLUE</a>).  <br /></td></tr>
 <tr class="separator:a65d6cbac657665fda8eb6e76c2c9909f"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a5a3e7dc86885d520e5551a28a920c78a" id="r_a5a3e7dc86885d520e5551a28a920c78a"><td class="memItemLeft" align="right" valign="top">const std::vector&lt; int &gt; &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classlimelight_1_1sim_1_1LimelightSim.html#a5a3e7dc86885d520e5551a28a920c78a">GetVisibleTagIds</a> () const</td></tr>
 <tr class="memdesc:a5a3e7dc86885d520e5551a28a920c78a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns the tag IDs visible in the most recent simulated frame.  <br /></td></tr>
@@ -180,8 +193,41 @@ Public Member Functions</h2></td></tr>
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Simulated <a class="el" href="classlimelight_1_1Limelight.html" title="Interface to one Limelight camera or Systemcore vision instance over NetworkTables.">Limelight</a> camera for desktop simulation. </p>
-<p>Publishes real <code>results_msgpack</code> envelopes and reads the same NetworkTables control keys as a physical camera. Timing uses WPILib's simulated NetworkTables/HAL clock, so <code>wpi::sim::PauseTiming()</code> and <code>wpi::sim::StepTiming()</code> advance frames deterministically. Only AprilTag pipelines are simulated; other pipeline types report no targets. </p>
-</div><h2 class="groupheader">Constructor &amp; Destructor Documentation</h2>
+<p>Publishes real <code>results_msgpack</code> envelopes and reads the same NetworkTables control keys as a physical camera. 3D poses use right-handed NWU, pixel coordinates use top-left origin, and <code>tx</code>/<code>ty</code> use the centered <a class="el" href="classlimelight_1_1Limelight.html" title="Interface to one Limelight camera or Systemcore vision instance over NetworkTables.">Limelight</a> optical frame (+tx right, +ty up). Timing uses WPILib's simulated NetworkTables/HAL clock, so <code>wpi::sim::PauseTiming()</code> and <code>wpi::sim::StepTiming()</code> advance frames deterministically. Only AprilTag pipelines are simulated; other pipeline types report no targets. </p>
+</div><h2 class="groupheader">Member Enumeration Documentation</h2>
+<a id="a8a57c683a81821d8b0fb5fadbf885757" name="a8a57c683a81821d8b0fb5fadbf885757"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a8a57c683a81821d8b0fb5fadbf885757">&#9670;&#160;</a></span>Origin</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">enum class <a class="el" href="classlimelight_1_1sim_1_1LimelightSim.html#a8a57c683a81821d8b0fb5fadbf885757">limelight::sim::LimelightSim::Origin</a></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">strong</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Field coordinate origin used by <a class="el" href="classlimelight_1_1sim_1_1LimelightSim.html#a5d4d63bb0f0b1d67759120260af333ae" title="Advances the simulation with the true 2D robot pose in the configured Origin (default Origin::WPIBLUE...">Update()</a> and <a class="el" href="classlimelight_1_1sim_1_1LimelightSim.html#ab530f4dca4a691664bfe98595902a2e4" title="Logs this simulator to WPILib Telemetry under its configured telemetry path.">LogTelemetry()</a>. </p>
+<table class="fieldtable">
+<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="a8a57c683a81821d8b0fb5fadbf885757ae72784c0c462d9a6befd2e56d69bb023" name="a8a57c683a81821d8b0fb5fadbf885757ae72784c0c462d9a6befd2e56d69bb023"></a>WPIBLUE&#160;</td><td class="fielddoc"><p>WPI Blue alliance origin (default). </p>
+</td></tr>
+<tr><td class="fieldname"><a id="a8a57c683a81821d8b0fb5fadbf885757a5e47044b3ef187a02d61876813f3d4ab" name="a8a57c683a81821d8b0fb5fadbf885757a5e47044b3ef187a02d61876813f3d4ab"></a>WPIRED&#160;</td><td class="fielddoc"><p>WPI Red alliance origin. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="a8a57c683a81821d8b0fb5fadbf885757a21c97af368df9b59d1244bd698506814" name="a8a57c683a81821d8b0fb5fadbf885757a21c97af368df9b59d1244bd698506814"></a>CENTERED&#160;</td><td class="fielddoc"><p>Field-center origin. </p>
+</td></tr>
+</table>
+
+</div>
+</div>
+<h2 class="groupheader">Constructor &amp; Destructor Documentation</h2>
 <a id="ac41cbdb0b483a92b16a7b2f72fcb1702" name="ac41cbdb0b483a92b16a7b2f72fcb1702"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#ac41cbdb0b483a92b16a7b2f72fcb1702">&#9670;&#160;</a></span>LimelightSim() <span class="overload">[1/4]</span></h2>
 
@@ -669,7 +715,27 @@ Public Member Functions</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Sets whether this simulated camera is connected. </p>
-<p>While disconnected, <a class="el" href="classlimelight_1_1sim_1_1LimelightSim.html#a5d4d63bb0f0b1d67759120260af333ae" title="Advances the simulation with the true 2D robot pose (blue origin).">Update()</a> stops publishing frames. </p>
+<p>While disconnected, <a class="el" href="classlimelight_1_1sim_1_1LimelightSim.html#a5d4d63bb0f0b1d67759120260af333ae" title="Advances the simulation with the true 2D robot pose in the configured Origin (default Origin::WPIBLUE...">Update()</a> stops publishing frames. </p>
+
+</div>
+</div>
+<a id="a65f69d643ef231cc9e6e6c6aefe1c743" name="a65f69d643ef231cc9e6e6c6aefe1c743"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a65f69d643ef231cc9e6e6c6aefe1c743">&#9670;&#160;</a></span>WithOrigin()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classlimelight_1_1sim_1_1LimelightSim.html">LimelightSim</a> &amp; limelight::sim::LimelightSim::WithOrigin </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="classlimelight_1_1sim_1_1LimelightSim.html#a8a57c683a81821d8b0fb5fadbf885757">Origin</a>&#160;</td>
+          <td class="paramname"><em>origin</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Sets the field coordinate origin used by <a class="el" href="classlimelight_1_1sim_1_1LimelightSim.html#a5d4d63bb0f0b1d67759120260af333ae" title="Advances the simulation with the true 2D robot pose in the configured Origin (default Origin::WPIBLUE...">Update()</a> and <a class="el" href="classlimelight_1_1sim_1_1LimelightSim.html#ab530f4dca4a691664bfe98595902a2e4" title="Logs this simulator to WPILib Telemetry under its configured telemetry path.">LogTelemetry()</a> (default <a class="el" href="classlimelight_1_1sim_1_1LimelightSim.html#a8a57c683a81821d8b0fb5fadbf885757ae72784c0c462d9a6befd2e56d69bb023" title="WPI Blue alliance origin (default).">Origin::WPIBLUE</a>). </p>
 
 </div>
 </div>
@@ -762,7 +828,7 @@ Public Member Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p>Advances the simulation with the true 2D robot pose (blue origin). </p>
+<p>Advances the simulation with the true 2D robot pose in the configured Origin (default <a class="el" href="classlimelight_1_1sim_1_1LimelightSim.html#a8a57c683a81821d8b0fb5fadbf885757ae72784c0c462d9a6befd2e56d69bb023" title="WPI Blue alliance origin (default).">Origin::WPIBLUE</a>). </p>
 
 </div>
 </div>
@@ -782,7 +848,7 @@ Public Member Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p>Advances the simulation with the true 3D robot pose (blue origin). </p>
+<p>Advances the simulation with the true 3D robot pose in the configured Origin (default <a class="el" href="classlimelight_1_1sim_1_1LimelightSim.html#a8a57c683a81821d8b0fb5fadbf885757ae72784c0c462d9a6befd2e56d69bb023" title="WPI Blue alliance origin (default).">Origin::WPIBLUE</a>). </p>
 
 </div>
 </div>

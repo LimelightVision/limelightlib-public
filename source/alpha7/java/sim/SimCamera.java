@@ -7,8 +7,9 @@ package com.limelightvision.sim;
 import org.wpilib.math.geometry.Translation3d;
 
 /**
- * Pinhole camera model with OpenCV distortion. Points are given in the camera's NWU frame: x
- * forward, y left, z up. Pixels are image coordinates with the origin at the top-left corner.
+ * Pinhole camera model with OpenCV distortion. 3D points are in the camera's right-handed NWU frame
+ * (x forward, y left, z up), pixels use top-left origin (+u right, +v down), and targeting angles
+ * (tx, ty) use the centered Limelight optical frame (+tx right, +ty up).
  */
 final class SimCamera {
   final int width;
@@ -49,6 +50,9 @@ final class SimCamera {
 
   // Largest undistorted r^2 where radial distortion stays strictly increasing and positive.
   private double computeMaxMonotonicR2() {
+    if (k1 == 0.0 && k2 == 0.0 && p1 == 0.0 && p2 == 0.0 && k3 == 0.0) {
+      return Double.POSITIVE_INFINITY;
+    }
     double maxR = 4.0;
     double step = 0.01;
     for (double r = step; r <= maxR; r += step) {

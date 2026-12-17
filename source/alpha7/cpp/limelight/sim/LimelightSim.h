@@ -26,13 +26,25 @@ namespace limelight::sim {
 /**
  * Simulated Limelight camera for desktop simulation. Publishes real
  * `results_msgpack` envelopes and reads the same NetworkTables control keys as
- * a physical camera. Timing uses WPILib's simulated NetworkTables/HAL clock, so
+ * a physical camera. 3D poses use right-handed NWU, pixel coordinates use
+ * top-left origin, and `tx`/`ty` use the centered Limelight optical frame (+tx
+ * right, +ty up). Timing uses WPILib's simulated NetworkTables/HAL clock, so
  * `wpi::sim::PauseTiming()` and `wpi::sim::StepTiming()` advance frames
  * deterministically. Only AprilTag pipelines are simulated; other pipeline
  * types report no targets.
  */
 class LimelightSim : public wpi::telemetry::TelemetryLoggable {
  public:
+  /** Field coordinate origin used by Update() and LogTelemetry(). */
+  enum class Origin {
+    /** WPI Blue alliance origin (default). */
+    WPIBLUE,
+    /** WPI Red alliance origin. */
+    WPIRED,
+    /** Field-center origin. */
+    CENTERED
+  };
+
   /** Creates a simulated camera matching an existing Limelight instance. */
   LimelightSim(const Limelight& camera, const LimelightHardware& hardware);
 
@@ -91,6 +103,12 @@ class LimelightSim : public wpi::telemetry::TelemetryLoggable {
   void SetConnected(bool connected);
 
   /**
+   * Sets the field coordinate origin used by Update() and LogTelemetry()
+   * (default Origin::WPIBLUE).
+   */
+  LimelightSim& WithOrigin(Origin origin);
+
+  /**
    * Sets the telemetry path used by LogTelemetry() (default
    * `limelight_sim/<name>`).
    *
@@ -105,10 +123,12 @@ class LimelightSim : public wpi::telemetry::TelemetryLoggable {
   /** Logs visualization topics to the given telemetry table. */
   void LogTo(wpi::telemetry::TelemetryTable& table) const override;
 
-  /** Advances the simulation with the true 2D robot pose (blue origin). */
+  /** Advances the simulation with the true 2D robot pose in the configured
+   * Origin (default Origin::WPIBLUE). */
   void Update(const wpi::math::Pose2d& robotPose);
 
-  /** Advances the simulation with the true 3D robot pose (blue origin). */
+  /** Advances the simulation with the true 3D robot pose in the configured
+   * Origin (default Origin::WPIBLUE). */
   void Update(const wpi::math::Pose3d& robotPose);
 
   /** Returns the tag IDs visible in the most recent simulated frame. */
